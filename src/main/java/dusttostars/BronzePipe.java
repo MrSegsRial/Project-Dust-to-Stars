@@ -19,10 +19,12 @@ public class BronzePipe extends Block {
         for (EnumFacing face : EnumFacing.values()) LINKS[face.getIndex()] = PropertyBool.create(face.getName());
     }
 
-    BronzePipe() {
+    BronzePipe() { this("bronze_pipe"); }
+
+    BronzePipe(String name) {
         super(Material.IRON);
-        setRegistryName(DustToStars.ID, "bronze_pipe");
-        setTranslationKey("dusttostars.bronze_pipe");
+        setRegistryName(DustToStars.ID, name);
+        setTranslationKey("dusttostars." + name);
         setHardness(1.5F);
         setCreativeTab(DustToStars.TAB);
     }
@@ -36,7 +38,8 @@ public class BronzePipe extends Block {
         for (EnumFacing side : EnumFacing.values()) {
             Block b = world.getBlockState(pos.offset(side)).getBlock();
             state = state.withProperty(LINKS[side.getIndex()],
-                    b == this || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
+                    this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(world.getBlockState(pos.offset(side))) :
+                    b == this || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }
@@ -49,32 +52,37 @@ public class BronzePipe extends Block {
     }
 
     static void transfer(World world, BlockPos source, FluidTank steam) {
-        int sent = SteamRoute.send(source, Math.min(200, steam.getFluidAmount()),
-            p -> world.isBlockLoaded(p) && world.getBlockState(p).getBlock() == DustToStars.PIPE,
-            (p, amount) -> {
-                if (!world.isBlockLoaded(p) || world.getBlockState(p).getBlock() != DustToStars.CONTROLLER) return 0;
-                TileEntity tile = world.getTileEntity(p);
-                if (!(tile instanceof SteamTank.TankTile)) return 0;
-                return ((SteamTank.TankTile) tile).tank.fill(steam.drain(amount, false), true);
-            });
-        if (sent > 0) steam.drain(sent, true);
+        int sent = SteamRoute.send(FactoryWorld.routes(world,source,PipeGraph.Use.STORE),
+                Math.min(200,steam.getFluidAmount()), (p,amount) -> {
+            if (!world.isBlockLoaded(p)) return 0;
+            TileEntity tile = world.getTileEntity(p);
+            if (!(tile instanceof SteamTank.TankTile)) return 0;
+            return ((SteamTank.TankTile)tile).tank.fill(steam.drain(amount,false),true);
+        });
+        if (sent > 0) steam.drain(sent,true);
     }
 
-    // A working machine requests steam from the same pipe graph used to fill tanks.
     static int draw(World world, BlockPos machine, int requested) {
-        return SteamRoute.send(machine, requested,
-            p -> world.isBlockLoaded(p) && world.getBlockState(p).getBlock() == DustToStars.PIPE,
-            (p, amount) -> {
-                if (!world.isBlockLoaded(p)) return 0;
-                Block b = world.getBlockState(p).getBlock();
-                if (b != DustToStars.CONTROLLER && b != DustToStars.BOILER) return 0;
-                TileEntity tile = world.getTileEntity(p);
-                FluidTank source;
-                if (tile instanceof SteamTank.TankTile) source = ((SteamTank.TankTile) tile).tank;
-                else if (tile instanceof PrimitiveSteamBoiler.BoilerTile) source = ((PrimitiveSteamBoiler.BoilerTile) tile).steam;
-                else return 0;
-                net.minecraftforge.fluids.FluidStack taken = source.drain(amount, true);
-                return taken == null ? 0 : taken.amount;
-            });
+        java.util.List<PipeGraph.Port> ports = FactoryWorld.routes(world,machine,PipeGraph.Use.DRAW);
+        // Cover one second of work first. Only top off from a nearby surplus, so one
+        // hungry machine cannot take two boilers' entire production in one pass.
+        int received = SteamRoute.send(ports, Math.min(requested,100),
+                (p,amount) -> take(world,p,amount,0));
+        if (received == 100 && requested > received)
+            received += take(world,ports.get(0).pos,requested-received,100);
+        return received;
+    }
+
+    private static int take(World world, BlockPos p, int amount, int reserve) {
+        if (!world.isBlockLoaded(p)) return 0;
+        TileEntity tile = world.getTileEntity(p);
+        FluidTank source;
+        if (tile instanceof SteamTank.TankTile) source = ((SteamTank.TankTile) tile).tank;
+        else if (tile instanceof PrimitiveSteamBoiler.BoilerTile) source = ((PrimitiveSteamBoiler.BoilerTile) tile).steam;
+        else return 0;
+        int available = source.getFluidAmount()-reserve;
+        if (available <= 0) return 0;
+        net.minecraftforge.fluids.FluidStack taken = source.drain(Math.min(available,amount),true);
+        return taken == null ? 0 : taken.amount;
     }
 }

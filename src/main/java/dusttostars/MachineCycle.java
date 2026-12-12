@@ -8,7 +8,7 @@ final class MachineCycle {
     int progress;
     String input = "";
 
-    enum State { IDLE, BLOCKED, NO_STEAM, RUNNING, FINISHED }
+    enum State { IDLE, BLOCKED, NO_STEAM, RUNNING, FINISHED, MORE_INPUT, NEED_WATER }
 
     // Charge independently of crafting, including when there is no input.
     void refill(IntUnaryOperator draw) {

@@ -62,8 +62,13 @@ public class SteamMachine extends BlockHorizontal {
         return new MachineTile();
     }
 
+    @Override public void onBlockPlacedBy(World w, BlockPos p, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        Milestones.operate(w,p,placer);
+    }
+
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
             EntityPlayer player, EnumHand hand, EnumFacing face, float x, float y, float z) {
+        Milestones.operate(world,pos,player);
         if (!world.isRemote) player.openGui(DustToStars.instance, 1, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
@@ -78,17 +83,30 @@ public class SteamMachine extends BlockHorizontal {
         super.breakBlock(world, pos, state);
     }
 
-    public static class MachineTile extends TileEntity implements ITickable {
+    public static class MachineTile extends Milestones.Station implements ITickable {
         final MachineCycle cycle = new MachineCycle();
         MachineCycle.State status = MachineCycle.State.IDLE;
-        private int cooldown;
-        final ItemStackHandler inventory = new ItemStackHandler(2) {
+        int water;
+        private ItemStack lastInput = ItemStack.EMPTY, result = ItemStack.EMPTY;
+        private String key = "";
+        final ItemStackHandler inventory = new ItemStackHandler(3) {
             @Override public boolean isItemValid(int slot, ItemStack stack) {
-                return slot == 0 && MachineParts.recipe(kind(), stack) != null;
+                if (slot == 2) return kind() == MachineKind.MIXER && stack.getItem() == DustToStars.DUSTS[1];
+                return slot == 0 && !MachineParts.result(kind(), stack).isEmpty();
             }
 
             @Override protected void onContentsChanged(int slot) { MachineTile.this.markDirty(); }
         };
+
+        private final Ports ports = new Ports(inventory,5,2);
+        @Override public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> cap,EnumFacing side) {
+            return cap == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(cap,side);
+        }
+        @Override public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> cap,EnumFacing side) {
+            if (cap == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+                return net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(ports);
+            return super.getCapability(cap,side);
+        }
 
         MachineKind kind() { return ((SteamMachine) getBlockType()).kind; }
 
@@ -105,6 +123,10 @@ public class SteamMachine extends BlockHorizontal {
                 case CRUSHER: sound = SoundEvents.BLOCK_STONE_BREAK; break;
                 case ROLLER: sound = SoundEvents.BLOCK_PISTON_EXTEND; break;
                 case CUTTER: sound = SoundEvents.ENTITY_SHEEP_SHEAR; break;
+                case MIXER: sound = SoundEvents.BLOCK_GRAVEL_STEP; break;
+                case COMPRESSOR: sound = SoundEvents.BLOCK_PISTON_CONTRACT; break;
+                case FURNACE: sound = SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE; break;
+                case WASHER: sound = SoundEvents.ENTITY_GENERIC_SPLASH; break;
                 default: return;
             }
             world.playSound(null, pos, sound, SoundCategory.BLOCKS, 0.38F, 0.9F + world.rand.nextFloat() * 0.15F);
@@ -122,30 +144,46 @@ public class SteamMachine extends BlockHorizontal {
         @Override public void update() {
             if (world.isRemote) return;
 
+            if ((world.getTotalWorldTime()+pos.hashCode()) % 20 == 0) {
+                int stored = cycle.steam;
+                cycle.refill(amount -> BronzePipe.draw(world, pos, amount));
+                if (stored != cycle.steam) markDirty();
+            }
             IBlockState state = world.getBlockState(pos);
             if (!(state.getBlock() instanceof SteamMachine)) return;
+            if (inventory.getStackInSlot(0).isEmpty() && status == MachineCycle.State.IDLE &&
+                    cycle.input.isEmpty() && !state.getValue(LIT)) return;
             MachineKind kind = ((SteamMachine) state.getBlock()).kind;
             ItemStack in = inventory.getStackInSlot(0), out = inventory.getStackInSlot(1);
-            MachineKind.Product product = MachineParts.recipe(kind, in);
-            ItemStack result = product == null ? ItemStack.EMPTY : MachineParts.output(product);
+            if (!ItemStack.areItemsEqual(lastInput,in) || !ItemStack.areItemStackTagsEqual(lastInput,in)) {
+                lastInput = in.copy();
+                result = MachineParts.result(kind,in);
+                key = result.isEmpty() ? "" : in.getItem().getRegistryName() + "/" + in.getMetadata();
+            }
             boolean fits = out.isEmpty() || (ItemStack.areItemsEqual(out, result)
                     && ItemStack.areItemStackTagsEqual(out, result)
                     && out.getCount() + result.getCount() <= out.getMaxStackSize());
-            String key = product == null ? "" : in.getItem().getRegistryName().toString();
-            int previous = cycle.progress, stored = cycle.steam;
-            if (--cooldown <= 0) {
-                cooldown = 20;
-                cycle.refill(amount -> BronzePipe.draw(world, pos, amount));
-            }
-            status = cycle.tick(kind, key, fits);
+            int previous = cycle.progress;
+            boolean enough = in.getCount() >= kind.inputCount() &&
+                    (kind != MachineKind.MIXER || !inventory.getStackInSlot(2).isEmpty());
+            boolean wet = kind != MachineKind.WASHER || water >= 250;
+            status = cycle.tick(kind, key, fits && enough && wet);
+            if (status == MachineCycle.State.BLOCKED && fits)
+                status = enough ? MachineCycle.State.NEED_WATER : MachineCycle.State.MORE_INPUT;
             if (status == MachineCycle.State.RUNNING && cycle.progress % 20 == 1) workSound(kind);
             if (status == MachineCycle.State.FINISHED) {
-                inventory.extractItem(0, 1, false);
-                result.grow(out.getCount());
-                inventory.setStackInSlot(1, result);
+                inventory.extractItem(0, kind.inputCount(), false);
+                if (kind == MachineKind.MIXER) inventory.extractItem(2,1,false);
+                if (kind == MachineKind.WASHER) water -= 250;
+                ItemStack produced = result.copy();
+                produced.grow(out.getCount());
+                inventory.setStackInSlot(1, produced);
+                complete("end_of_manual_labor",1);
+                if (kind == MachineKind.PRESS) complete("from_dust",2);
+                if (produced.getItem() == DustToStars.ITEMS[5]) complete("heart_of_steel",4);
                 vent(state.getValue(FACING));
             }
-            if (previous != cycle.progress || stored != cycle.steam) markDirty();
+            if (previous != cycle.progress) markDirty();
             boolean active = status == MachineCycle.State.RUNNING || status == MachineCycle.State.FINISHED;
             if (state.getValue(LIT) != active) world.setBlockState(pos, state.withProperty(LIT, active), 3);
         }
@@ -154,6 +192,7 @@ public class SteamMachine extends BlockHorizontal {
             super.writeToNBT(tag);
             tag.setTag("Items", inventory.serializeNBT());
             tag.setString("Input", cycle.input);
+            tag.setInteger("Water",water);
             tag.setInteger("Progress", cycle.progress);
             tag.setInteger("Steam", cycle.steam);
             return tag;
@@ -161,8 +200,12 @@ public class SteamMachine extends BlockHorizontal {
 
         @Override public void readFromNBT(NBTTagCompound tag) {
             super.readFromNBT(tag);
-            inventory.deserializeNBT(tag.getCompoundTag("Items"));
+            NBTTagCompound items = tag.getCompoundTag("Items");
+            items.setInteger("Size",3);
+            inventory.deserializeNBT(items);
+            water = tag.getInteger("Water");
             cycle.input = tag.getString("Input");
+            if (!cycle.input.isEmpty() && !cycle.input.contains("/")) cycle.input += "/0";
             cycle.progress = tag.getInteger("Progress");
             cycle.steam = Math.max(0, Math.min(MachineCycle.BUFFER, tag.getInteger("Steam")));
         }

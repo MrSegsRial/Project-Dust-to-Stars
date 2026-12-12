@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "IRI",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "dusttostars:steel_plate"
+    },
+    "R": {
+      "item": "dusttostars:iron_bearing"
+    },
+    "I": {
+      "item": "dusttostars:steel_rod"
+    }
+  },
+  "result": {
+    "item": "dusttostars:mechanical_bearing",
+    "count": 2
+  }
+}

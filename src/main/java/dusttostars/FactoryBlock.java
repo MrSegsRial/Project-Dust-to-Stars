@@ -1,0 +1,394 @@
+package dusttostars;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.properties.*;
+import net.minecraft.block.state.*;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.*;
+import net.minecraft.init.Blocks;
+import net.minecraft.inventory.*;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.*;
+import net.minecraft.util.*;
+import net.minecraft.util.math.*;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.world.*;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.items.*;
+
+public class FactoryBlock extends Block {
+    static final PropertyDirection FACE = PropertyDirection.create("facing");
+    static final PropertyBool OPEN = PropertyBool.create("open");
+    private static final AxisAlignedBB BELT_BOX = new AxisAlignedBB(0, 0, 0, 1, .375, 1);
+
+    // Block queries opacity during construction, before the registry field is assigned.
+    static final class Conveyor extends FactoryBlock {
+        Conveyor() {
+            super("mechanical_conveyor");
+        }
+
+        @Override
+        public boolean isFullCube(IBlockState s) {
+            return false;
+        }
+
+        @Override
+        public boolean isOpaqueCube(IBlockState s) {
+            return false;
+        }
+    }
+
+    FactoryBlock(String id) {
+        super(Material.IRON);
+        setHardness(2.5F);
+        setCreativeTab(DustToStars.TAB);
+        setRegistryName(DustToStars.ID, id);
+        setTranslationKey("dusttostars." + id);
+        setDefaultState(
+                blockState
+                        .getBaseState()
+                        .withProperty(FACE, EnumFacing.NORTH)
+                        .withProperty(OPEN, true));
+    }
+
+    @Override
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACE, OPEN);
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState s) {
+        return s.getValue(FACE).getIndex() | (s.getValue(OPEN) ? 0 : 8);
+    }
+
+    @Override
+    public IBlockState getStateFromMeta(int meta) {
+        return getDefaultState()
+                .withProperty(FACE, EnumFacing.byIndex(meta & 7))
+                .withProperty(OPEN, (meta & 8) == 0);
+    }
+
+    @Override
+    public IBlockState getStateForPlacement(
+            World w,
+            BlockPos p,
+            EnumFacing side,
+            float x,
+            float y,
+            float z,
+            int meta,
+            EntityLivingBase player,
+            EnumHand hand) {
+        return getDefaultState()
+                .withProperty(FACE, this == Factory.BELT ? player.getHorizontalFacing() : side);
+    }
+
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) {
+        return this == Factory.BELT ? BELT_BOX : FULL_BLOCK_AABB;
+    }
+
+    @Override
+    public boolean hasTileEntity(IBlockState s) {
+        return this != Factory.VALVE;
+    }
+
+    @Override
+    public TileEntity createTileEntity(World w, IBlockState s) {
+        if (this == Factory.CRATE) return new Crate();
+        if (this == Factory.INPUT || this == Factory.OUTPUT) return new Hatch();
+        return this == Factory.VALVE ? null : new Drive();
+    }
+
+    @Override
+    public boolean onBlockActivated(
+            World w,
+            BlockPos p,
+            IBlockState s,
+            EntityPlayer player,
+            EnumHand hand,
+            EnumFacing side,
+            float x,
+            float y,
+            float z) {
+        if (this == Factory.INPUT || this == Factory.OUTPUT || this == Factory.BELT) return false;
+        if (w.isRemote) return true;
+        TileEntity t = w.getTileEntity(p);
+        String key;
+        if (t instanceof Crate) {
+            player.displayGUIChest((Crate) t);
+            return true;
+        } else if (this == Factory.VALVE) {
+            boolean open = !s.getValue(OPEN);
+            w.setBlockState(p, s.withProperty(OPEN, open), 3);
+            key = open ? "open" : "closed";
+        } else if (this == Factory.FILTER && t instanceof Drive) {
+            Drive drive = (Drive) t;
+            if (player.isSneaking() && player.getHeldItem(hand).isEmpty()) {
+                if (!drive.cargo.getStackInSlot(0).isEmpty()) {
+                    player.sendStatusMessage(
+                            new TextComponentTranslation("dusttostars.filter.busy"), true);
+                    return true;
+                }
+                drive.receiver = !drive.receiver;
+            } else {
+                drive.sample = player.getHeldItem(hand).copy();
+                if (!drive.sample.isEmpty()) drive.sample.setCount(1);
+            }
+            drive.markDirty();
+            player.sendStatusMessage(
+                    new TextComponentTranslation(
+                            drive.receiver ? "dusttostars.receiver" : "dusttostars.filter",
+                            drive.sample.isEmpty() ? "*" : drive.sample.getDisplayName()),
+                    true);
+            return true;
+        } else key = "pump";
+        player.sendStatusMessage(new TextComponentTranslation("dusttostars." + key), true);
+        return true;
+    }
+
+    @Override
+    public void breakBlock(World w, BlockPos p, IBlockState s) {
+        TileEntity t = w.getTileEntity(p);
+        if (!w.isRemote && t instanceof Crate) InventoryHelper.dropInventoryItems(w, p, (Crate) t);
+        if (!w.isRemote && t instanceof Drive) {
+            ItemStack cargo = ((Drive) t).cargo.getStackInSlot(0);
+            if (!cargo.isEmpty()) spawnAsEntity(w, p, cargo);
+        }
+        super.breakBlock(w, p, s);
+    }
+
+    @Override
+    public void onEntityCollision(World w, BlockPos p, IBlockState s, Entity e) {
+        if (this != Factory.BELT || w.isRemote || !(e instanceof EntityItem)) return;
+        TileEntity t = w.getTileEntity(p);
+        if (!(t instanceof Drive) || e.isDead) return;
+        EntityItem dropped = (EntityItem) e;
+        ItemStack left = ((Drive) t).cargo.insertItem(0, dropped.getItem(), false);
+        if (left.isEmpty()) dropped.setDead();
+        else dropped.setItem(left);
+    }
+
+    public static class Crate extends TileEntityLockableLoot {
+        private final NonNullList<ItemStack> contents = NonNullList.withSize(54, ItemStack.EMPTY);
+
+        @Override
+        protected NonNullList<ItemStack> getItems() {
+            return contents;
+        }
+
+        @Override
+        public int getSizeInventory() {
+            return contents.size();
+        }
+
+        @Override
+        public int getInventoryStackLimit() {
+            return 64;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            for (ItemStack s : contents) if (!s.isEmpty()) return false;
+            return true;
+        }
+
+        @Override
+        public String getName() {
+            return "tile.dusttostars.storage_crate.name";
+        }
+
+        @Override
+        public String getGuiID() {
+            return "minecraft:chest";
+        }
+
+        @Override
+        public Container createContainer(InventoryPlayer inv, EntityPlayer player) {
+            return new ContainerChest(inv, this, player);
+        }
+
+        @Override
+        public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+            return ItemStackHelper.saveAllItems(super.writeToNBT(tag), contents);
+        }
+
+        @Override
+        public void readFromNBT(NBTTagCompound tag) {
+            super.readFromNBT(tag);
+            contents.clear();
+            ItemStackHelper.loadAllItems(tag, contents);
+        }
+    }
+
+    public static class Hatch extends TileEntity {
+        private Ports ports() {
+            IBlockState s = world.getBlockState(pos);
+            if (!(s.getBlock() instanceof FactoryBlock)) return null;
+            BlockPos target = pos.offset(s.getValue(FACE).getOpposite());
+            if (!world.isBlockLoaded(target)) return null;
+            BlockPos center = target.offset(s.getValue(FACE).getOpposite());
+            Kiln.KilnTile controller = null;
+            for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
+                BlockPos p = center.offset(side);
+                if (!world.isBlockLoaded(p)) continue;
+                IBlockState candidate = world.getBlockState(p);
+                if (!(candidate.getBlock() instanceof Kiln)
+                        || candidate.getValue(Kiln.FACING) != side) continue;
+                TileEntity t = world.getTileEntity(p);
+                if (t instanceof Kiln.KilnTile && ((Kiln.KilnTile) t).checkShell(candidate)) {
+                    controller = (Kiln.KilnTile) t;
+                    break;
+                }
+            }
+            if (controller == null) return null;
+            ItemStackHandler inv = controller.inventory;
+            return s.getBlock() == Factory.INPUT ? new Ports(inv, 3, 0) : new Ports(inv, 0, 12);
+        }
+
+        @Override
+        public boolean hasCapability(Capability<?> cap, EnumFacing side) {
+            return cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                    ? ports() != null
+                    : super.hasCapability(cap, side);
+        }
+
+        @Override
+        public <T> T getCapability(Capability<T> cap, EnumFacing side) {
+            if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(ports());
+            return super.getCapability(cap, side);
+        }
+    }
+
+    public static class Drive extends TileEntity implements ITickable {
+        ItemStack sample = ItemStack.EMPTY;
+        boolean receiver;
+        final ItemStackHandler cargo =
+                new ItemStackHandler(1) {
+                    @Override
+                    public boolean isItemValid(int slot, ItemStack stack) {
+                        return !receiver
+                                || sample.isEmpty()
+                                || ItemStack.areItemsEqual(stack, sample);
+                    }
+
+                    @Override
+                    protected void onContentsChanged(int i) {
+                        Drive.this.markDirty();
+                    }
+                };
+        private int cursor;
+        private final Ports beltInput = new Ports(cargo, 1, 0);
+
+        @Override
+        public boolean hasCapability(Capability<?> cap, EnumFacing side) {
+            return cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                            && (getBlockType() == Factory.BELT || receiver)
+                    || super.hasCapability(cap, side);
+        }
+
+        @Override
+        public <T> T getCapability(Capability<T> cap, EnumFacing side) {
+            if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                    && (getBlockType() == Factory.BELT || receiver))
+                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(beltInput);
+            return super.getCapability(cap, side);
+        }
+
+        @Override
+        public void update() {
+            if (world.isRemote || (world.getTotalWorldTime() + pos.hashCode()) % 10 != 0) return;
+            IBlockState s = world.getBlockState(pos);
+            if (!(s.getBlock() instanceof FactoryBlock)) return;
+            EnumFacing direction = s.getValue(FACE);
+            if (s.getBlock() == Factory.PUMP) {
+                pump();
+                return;
+            }
+            BlockPos behind = pos.offset(direction.getOpposite());
+            boolean belt = s.getBlock() == Factory.BELT;
+            ItemStack stack = cargo.getStackInSlot(0);
+            if (receiver) {
+                if (!stack.isEmpty()) insert(Ports.at(world, behind, direction));
+                return;
+            }
+            if (!stack.isEmpty()) {
+                if (belt) {
+                    insert(Ports.at(world, pos.offset(direction), direction.getOpposite()));
+                } else {
+                    for (PipeGraph.Port port :
+                            FactoryWorld.routes(world, pos, PipeGraph.Use.ITEMS)) {
+                        if (!port.pos.equals(behind)) insert(Ports.at(world, port.pos, port.side));
+                        if (cargo.getStackInSlot(0).isEmpty()) break;
+                    }
+                }
+            }
+            if (!cargo.getStackInSlot(0).isEmpty()) return;
+            IItemHandler from = Ports.at(world, behind, direction);
+            if (from == null || from.getSlots() == 0) return;
+            for (int i = 0; i < from.getSlots(); i++) {
+                int slot = Math.floorMod(cursor++, from.getSlots());
+                ItemStack offered = from.extractItem(slot, 8, true);
+                if (offered.isEmpty()
+                        || (!sample.isEmpty() && !ItemStack.areItemsEqual(sample, offered)))
+                    continue;
+                cargo.setStackInSlot(0, from.extractItem(slot, 8, false));
+                break;
+            }
+        }
+
+        private void insert(IItemHandler dest) {
+            if (dest == null) return;
+            ItemStack current = cargo.getStackInSlot(0);
+            ItemStack left = ItemHandlerHelper.insertItem(dest, current, false);
+            if (left.getCount() != current.getCount()) cargo.setStackInSlot(0, left);
+        }
+
+        private void pump() {
+            BlockPos below = pos.down();
+            if (!world.isBlockLoaded(below)
+                    || world.getBlockState(below).getBlock() != Blocks.WATER
+                    || world.getBlockState(below).getValue(net.minecraft.block.BlockLiquid.LEVEL)
+                            != 0) return;
+            int left = 250;
+            for (PipeGraph.Port port : FactoryWorld.routes(world, pos, PipeGraph.Use.WATER)) {
+                if (!world.isBlockLoaded(port.pos)) continue;
+                TileEntity t = world.getTileEntity(port.pos);
+                int accepted;
+                if (t instanceof PrimitiveSteamBoiler.BoilerTile) {
+                    BoilerCycle c = ((PrimitiveSteamBoiler.BoilerTile) t).cycle;
+                    accepted = Math.min(left, BoilerCycle.WATER_CAPACITY - c.water);
+                    c.water += accepted;
+                } else if (t instanceof SteamMachine.MachineTile) {
+                    SteamMachine.MachineTile machine = (SteamMachine.MachineTile) t;
+                    accepted = Math.min(left, 2000 - machine.water);
+                    machine.water += accepted;
+                } else continue;
+                if (accepted > 0) t.markDirty();
+                if ((left -= accepted) == 0) break;
+            }
+        }
+
+        @Override
+        public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+            super.writeToNBT(tag);
+            tag.setBoolean("Receiver", receiver);
+            tag.setTag("Cargo", cargo.serializeNBT());
+            tag.setTag("Filter", sample.writeToNBT(new NBTTagCompound()));
+            return tag;
+        }
+
+        @Override
+        public void readFromNBT(NBTTagCompound tag) {
+            super.readFromNBT(tag);
+            receiver = tag.getBoolean("Receiver");
+            cargo.deserializeNBT(tag.getCompoundTag("Cargo"));
+            sample = new ItemStack(tag.getCompoundTag("Filter"));
+        }
+    }
+}

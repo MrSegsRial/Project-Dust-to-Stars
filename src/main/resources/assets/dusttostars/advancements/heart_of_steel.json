@@ -1,0 +1,23 @@
+{
+  "parent": "dusttostars:end_of_manual_labor",
+  "display": {
+    "icon": {
+      "item": "dusttostars:steel_ingot"
+    },
+    "title": {
+      "text": "Heart of Steel"
+    },
+    "description": {
+      "text": "Produce your first steel ingot."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

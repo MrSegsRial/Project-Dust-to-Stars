@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FRF",
+    "IDI",
+    "FRF"
+  ],
+  "key": {
+    "F": {
+      "item": "dusttostars:refractory_bricks"
+    },
+    "R": {
+      "item": "dusttostars:steel_rod"
+    },
+    "I": {
+      "item": "dusttostars:dense_iron_plate"
+    },
+    "D": {
+      "item": "dusttostars:dense_steel_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:reinforced_casing",
+    "count": 4
+  }
+}

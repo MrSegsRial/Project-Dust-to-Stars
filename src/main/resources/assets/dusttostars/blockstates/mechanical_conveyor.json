@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 0
+    },
+    "facing=north,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 0
+    },
+    "facing=east,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 0,
+      "y": 270
+    },
+    "facing=up,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 270,
+      "y": 0
+    },
+    "facing=up,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 270,
+      "y": 0
+    },
+    "facing=down,open=false": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 90,
+      "y": 0
+    },
+    "facing=down,open=true": {
+      "model": "dusttostars:mechanical_conveyor",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

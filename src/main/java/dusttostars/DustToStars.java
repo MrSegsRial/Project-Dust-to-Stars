@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.9",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.1.0",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -70,6 +70,7 @@ public class DustToStars {
   for(int i=0;i<METALS.length;i++) VEINS[i]=c.getInt(METALS[i]+"Veins","worldgen",VEINS[i],0,32,"Attempts per chunk");
   if(c.hasChanged()) c.save();
   PrimitiveSteamBoiler.registerSteam();
+  Factory.tiles();
   GameRegistry.registerTileEntity(Kiln.KilnTile.class,new net.minecraft.util.ResourceLocation(ID,"kiln"));
   GameRegistry.registerTileEntity(SteamMachine.MachineTile.class,new net.minecraft.util.ResourceLocation(ID,"steam_machine"));
   GameRegistry.registerTileEntity(SteamTank.TankTile.class,new net.minecraft.util.ResourceLocation(ID,"steam_tank_controller"));
@@ -77,6 +78,7 @@ public class DustToStars {
   GameRegistry.registerWorldGenerator(new Generator(),0);
  }
  @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){
+  Factory.register(e.getRegistry());
   WORKS[0]=new Kiln(false);
   WORKS[1]=new Kiln(true);
   WORKS[2]=REFRACTORY=new Block(Material.ROCK).setHardness(3).setCreativeTab(TAB).setRegistryName(ID,"refractory_bricks").setTranslationKey(ID+".refractory_bricks");
@@ -102,6 +104,7 @@ public class DustToStars {
  }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
   List<Item> pending = new ArrayList<>();
+  Factory.prepare(pending);
   for(Block b:WORKS) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   COKE=preparePart(pending,new Item(),"coke");
   FIRECLAY=preparePart(pending,new Item(),"fireclay");
@@ -148,6 +151,8 @@ public class DustToStars {
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
   @SubscribeEvent public static void models(ModelRegistryEvent e){
+   for(Block b:Factory.blocks) model(Item.getItemFromBlock(b));
+   for(Item i:Factory.items) model(i);
    for(Block b:WORKS) model(Item.getItemFromBlock(b));
    model(COKE);model(FIRECLAY);
    for(String name:new String[]{"crushed_stone","coal_dust"}) model(Item.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(ID,name)));

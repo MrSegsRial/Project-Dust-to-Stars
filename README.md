@@ -1,16 +1,44 @@
-# Project Dust to Stars v0.0.9
+# Project Dust to Stars v0.1.0
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
 In Creative mode, look for the Project Dust to Stars tab with the primitive steam boiler icon. It contains all the mod’s blocks, tools and materials.
 
-The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
+The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
+
+## The Steam Revolution
+
+Back up your world and replace the old mod JAR before loading v0.1.0. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
+
+### First automatic line
+
+1. Place a **storage crate** and load it with iron ore. Each crate holds 54 stacks.
+2. Sneak and place an **item filter** directly on the crate. Place one or more **item pipes** between the filter and an **ore washer**. The filter draws from the block it was placed against. The pipe must touch the washer.
+3. Place a **bronze pump** directly over a still water source. Connect it to the washer and boiler using bronze pipes. The pump leaves the source intact and moves up to 500 mB/s. Water and steam use separate channels in the same pipes. Right-click a **bronze valve** in the line to close or reopen both channels.
+4. Connect a steam furnace, roller and wire cutter to the steam line. One fully heated boiler sustains one continuously working machine. Add a steam tank to handle bursts.
+5. Connect the item outputs as shown below. For each arrow use a separate filter followed by at least one item pipe, or a line of conveyors. Keep separate item lines from touching. You can share one bronze fluid network across the whole line.
+
+```text
+Ore crate → Washer → Steam furnace → Roller → Wire cutter → Wire crate
+  1 ore     3 dusts     3 ingots      6 rods     12 wires
+```
+
+Machines accept valid inputs and release only their products. A boiler accepts solid fuel and releases ash. Use a second line to collect ash. A backup at the output pauses processing without wasting steam on the blocked job.
+
+### Sorting and transport
+
+- **Extract** is the default filter mode. Right-click with a sample item to match the item and its metadata. The sample stays in your hand. Right-click empty-handed to clear the selection. A wildcard accepts everything.
+- **Receive** directs matching items into the inventory behind the filter. Sneak and right-click with an empty hand to switch between modes when the buffer is empty. For example, use one wildcard extractor on a mixed crate, branch its item pipe to two receiving filters, and set those filters to copper and tin. Avoid a second unfiltered path directly into those crates.
+- **Item pipes** route to the nearest compatible destinations. Filters pull up to eight items per half second and hold undelivered cargo. A blocked line may need a separate route for each output. Breaking a loaded filter or belt drops its buffer.
+- **Mechanical conveyors** follow the direction you face when placing them. Put a source behind the first belt and a destination in front of the last. Use straight runs or turns with the arrow pointing into the next belt. Cargo travels in saved inventory slots to avoid spawning item entities.
+- **Hatches** attach to the outside center of a complete coke oven or steel smelter face. Keep all 25 wall blocks. For example, put the input hatch against the center of the left wall and output hatch against the right wall. Run pipes into the input and put an extractor on the output. Both hatch types also accept compatible Forge item transport.
+- **Networks** only use loaded blocks. Each route searches at most 4,096 pipes. A closed valve, disconnected pipe or unloaded chunk can stop transfers. Opening the valve, reconnecting pipes or reloading chunks rebuilds affected routes on demand.
 
 ## Steam machines
 
 Run bronze pipes from a boiler or a completed steam tank controller to any machine face. Use at least one pipe. Sneak while placing a pipe against a machine. Right-click the machine and put metal in the left slot. Collect the result on the right.
 
-| Machine | One input | Output | Steam per job | Time |
+| Machine | Input | Output | Steam per job | Time |
 | --- | --- | --- | ---: | ---: |
 | Steam Press | Ingot | 1 plate | 200 mB | 2 s |
 | Steam Crusher | Ore | 2 dusts | 300 mB | 3 s |
@@ -18,6 +46,10 @@ Run bronze pipes from a boiler or a completed steam tank controller to any machi
 | Steam Roller | Ingot | 2 rods | 200 mB | 2 s |
 | Steam Roller | Plate | 1 sheet | 200 mB | 2 s |
 | Steam Wire Cutter | Rod | 2 wires | 100 mB | 1 s |
+| Steam Mixer | 3 copper dust + 1 tin dust | 4 bronze dust | 400 mB | 4 s |
+| Steam Compressor | 4 iron or steel plates | 1 matching dense plate | 500 mB | 5 s |
+| Steam Furnace | Smeltable item | Furnace recipe output | 500 mB | 5 s |
+| Ore Washer | Ore + 250 mB water | 3 dusts | 400 mB | 4 s |
 
 The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Make your first steel ingots in the steel smelter.
 
@@ -32,7 +64,7 @@ Use the manual anvil for your first plates. These parts need no steam.
 - **Piston** — place three plates along the top, an ingot in the middle and a bearing below it. Use iron or bronze throughout.
 - **Bronze machine casing** — surround an empty center with eight bronze plates.
 
-For each steam machine, place a bronze machine casing in the center, bronze pipes on either side and bronze plates in all four corners. Fill the remaining two positions as follows.
+The **bronze assembly** takes a bronze gear above a piston, a bearing on each side and a plate below, all bronze. No steam is required. For all eight steam machines use four bronze plates in the corners and a bronze machine casing in the center. Put the bronze assembly and a bronze pipe on opposite sides of the casing. Fill the remaining two positions as follows.
 
 | Machine | Top center | Bottom center |
 | --- | --- | --- |
@@ -40,6 +72,10 @@ For each steam machine, place a bronze machine casing in the center, bronze pipe
 | Steam Crusher | Iron gear | Iron piston |
 | Steam Roller | Bronze gear | Bronze bearing |
 | Steam Wire Cutter | Shears | Iron bearing |
+| Steam Mixer | Bronze gear | Bucket |
+| Steam Compressor | Bronze piston | Iron piston |
+| Steam Furnace | Furnace | Refractory bricks |
+| Ore Washer | Bronze pump | Bronze valve |
 
 ## Coke and steel
 
@@ -47,14 +83,41 @@ Build two hollow 3×3×3 cubes. Each needs 25 wall blocks and one controller. Le
 
 | Structure | Walls | Input | Output | Time |
 | --- | --- | --- | --- | --- |
-| Coke Oven | Brick blocks | 1 coal | 1 coke | 15 s |
+| Coke Oven | Brick blocks | 1 coal | 1 coke + 1 coke residue | 15 s |
 | Steel Smelter | Refractory bricks | 1 iron ingot + 1 coke | 1 steel ingot | 30 s |
+| Improved Steel Smelter | Reinforced casings | 4 iron ingots + 4 coke | 4 steel ingots | 30 s |
+
+Combine four coke residues in a square for one charcoal. To automate steel, set one extractor to coke and a second one to residue on separate output hatches. Route only coke and iron into the smelter.
 
 Craft the coke oven controller by surrounding a furnace with eight brick blocks. Use regular coal, not charcoal.
 
 For the smelter, crush stone or cobblestone into crushed stone and coal into coal dust in the Steam Crusher. Mix one clay ball, one crushed stone and one coal dust anywhere on the crafting grid for four fireclay. Fire each fireclay in a furnace for one refractory brick block. Eight batches yield 32 blocks, enough for the shell and controller.
 
-Craft the steel smelter controller with a furnace in the center, four refractory bricks in the corners, iron gears above and below, and iron pistons on the left and right. Neither structure requires steam. Ingredients are consumed only when a job finishes. Incomplete walls, missing ingredients or blocked output pause the timer.
+Craft the steel smelter controller with a furnace in the center, four refractory bricks in the corners, iron gears above and below, and iron pistons on the left and right. These structures require no steam. Ingredients are consumed only when a job finishes. Incomplete walls, missing ingredients or blocked output pause the timer.
+
+### Advanced assemblies
+
+Make mechanical bearings from iron bearings, steel rods and steel plates. Use them with steel gears, iron pistons and dense steel plates for steel assemblies. Each reinforced casing recipe yields four. Upgrade a steel smelter controller using two steel assemblies, two dense steel plates and four reinforced casings. Build the new 3×3×3 shell from another 25 reinforced casings.
+
+Craft a steel rotor from four steel sheets around a mechanical bearing. Wrap eight copper wires around an iron rod for two copper coils. The final **Steam Revolution Assembly** uses this grid.
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Copper coil | Bronze valve | Copper coil |
+| Steel assembly | Steel rotor | Steel assembly |
+| Mechanical bearing | Reinforced casing | Mechanical bearing |
+
+### Advancements
+
+| Advancement | Trigger |
+| --- | --- |
+| From Dust | Finish a manual plate or a steam press job |
+| Under Pressure | Generate steam |
+| The End of Manual Labor | Complete a job in a powered steam machine |
+| Heart of Steel | Produce a steel ingot |
+| The Steam Revolution | Craft the Steam Revolution Assembly |
+
+Machine milestones go to the player who placed or most recently operated the controller, while present in that dimension. Open existing machines once after upgrading to associate them with your player. The final assembly is the end of Tier 1. Electricity belongs to Tier 2.
 
 ## Primitive Steam Boiler
 
@@ -85,10 +148,10 @@ B = bronze plate, G = glass block, P = bronze pipe, C = casing, R = redstone dus
 
 Place the controller anywhere on the outside. Leave the center of the large tank empty. Keep separate tanks from touching face to face. Right-click the controller to check assembly and stored steam.
 
-Sneak while placing a bronze pipe against the boiler. Run at least one pipe from any boiler face to the controller. Pipes connect in all six directions and can branch. Each boiler sends up to 200 mB per second to the nearest available tanks, searching up to 256 loaded pipes. A full tank stops accepting steam. Use Forge fluid extraction on the controller to draw steam out.
+Sneak while placing a bronze pipe against the boiler. Run at least one pipe from any boiler face to the controller. Pipes connect in all six directions and can branch. Each boiler sends up to 200 mB per second to the nearest available tanks, searching up to 4,096 loaded pipes. A full tank stops accepting steam. Use Forge fluid extraction on the controller to draw steam out.
 
 A missing casing pauses access without losing steam. Repair the shell to resume. Breaking the controller discards its steam.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.9.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.0.jar` in the Minecraft mods folder.

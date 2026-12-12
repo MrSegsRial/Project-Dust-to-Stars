@@ -45,6 +45,14 @@ final class MachineParts {
         return kind.recipes.get(input.getItem().getRegistryName().toString());
     }
 
+    static ItemStack result(MachineKind kind, ItemStack in) {
+        if (in.isEmpty()) return ItemStack.EMPTY;
+        if (kind == MachineKind.FURNACE)
+            return net.minecraft.item.crafting.FurnaceRecipes.instance().getSmeltingResult(in).copy();
+        MachineKind.Product product = recipe(kind,in);
+        return product == null ? ItemStack.EMPTY : output(product);
+    }
+
     static ItemStack output(MachineKind.Product product) {
         Item item = Item.REGISTRY.getObject(new ResourceLocation(DustToStars.ID, product.name));
         return new ItemStack(item, product.count);

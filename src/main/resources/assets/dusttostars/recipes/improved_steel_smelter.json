@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HDH",
+    "SKS",
+    "HDH"
+  ],
+  "key": {
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    },
+    "D": {
+      "item": "dusttostars:dense_steel_plate"
+    },
+    "S": {
+      "item": "dusttostars:steel_assembly"
+    },
+    "K": {
+      "item": "dusttostars:steel_smelter"
+    }
+  },
+  "result": {
+    "item": "dusttostars:improved_steel_smelter",
+    "count": 1
+  }
+}

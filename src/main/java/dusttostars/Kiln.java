@@ -24,10 +24,10 @@ public class Kiln extends BlockHorizontal {
     final boolean steel;
     private static final PropertyBool LIT = PropertyBool.create("lit");
 
-    Kiln(boolean steel) {
+    Kiln(boolean steel) { this(steel,steel ? "steel_smelter" : "coke_oven"); }
+    Kiln(boolean steel, String name) {
         super(Material.IRON);
         this.steel = steel;
-        String name = steel ? "steel_smelter" : "coke_oven";
         setRegistryName(DustToStars.ID, name);
         setTranslationKey(DustToStars.ID + "." + name);
         setCreativeTab(DustToStars.TAB);
@@ -60,8 +60,13 @@ public class Kiln extends BlockHorizontal {
         return new KilnTile();
     }
 
+    @Override public void onBlockPlacedBy(World w, BlockPos p, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        Milestones.operate(w,p,placer);
+    }
+
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
             EntityPlayer player, EnumHand hand, EnumFacing face, float x, float y, float z) {
+        Milestones.operate(world,pos,player);
         if (!world.isRemote) player.openGui(DustToStars.instance, 2, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
@@ -76,10 +81,10 @@ public class Kiln extends BlockHorizontal {
         super.breakBlock(world, pos, state);
     }
 
-    public static class KilnTile extends TileEntity implements ITickable {
+    public static class KilnTile extends Milestones.Station implements ITickable {
         final KilnCycle cycle = new KilnCycle();
         KilnCycle.State status = KilnCycle.State.INCOMPLETE;
-        final ItemStackHandler inventory = new ItemStackHandler(3) {
+        final ItemStackHandler inventory = new ItemStackHandler(4) {
             @Override public boolean isItemValid(int slot, ItemStack stack) {
                 if (stack.isEmpty()) return false;
                 if (slot == 1) return steel() && stack.getItem() == DustToStars.COKE;
@@ -89,6 +94,22 @@ public class Kiln extends BlockHorizontal {
             @Override protected void onContentsChanged(int slot) { KilnTile.this.markDirty(); }
         };
 
+        private long revision = -1, nextCheck;
+        private boolean formed;
+
+        boolean checkShell(IBlockState state) {
+            long current = FactoryWorld.revision(world,pos);
+            if (revision != current || world.getTotalWorldTime() >= nextCheck) {
+                revision = current;
+                nextCheck = world.getTotalWorldTime() + 40;
+                net.minecraft.block.Block material = state.getBlock() == Factory.IMPROVED ? Factory.REINFORCED :
+                        steel() ? DustToStars.REFRACTORY : Blocks.BRICK_BLOCK;
+                formed = KilnCycle.formed(pos,state.getValue(FACING),
+                    p -> world.isBlockLoaded(p) && world.isAirBlock(p),
+                    p -> world.isBlockLoaded(p) && world.getBlockState(p).getBlock() == material);
+            }
+            return formed;
+        }
         boolean steel() { return ((Kiln)getBlockType()).steel; }
 
         @Override public boolean shouldRefresh(World w, BlockPos p, IBlockState before, IBlockState after) {
@@ -100,19 +121,26 @@ public class Kiln extends BlockHorizontal {
             IBlockState state = world.getBlockState(pos);
             if (!(state.getBlock() instanceof Kiln)) return;
             boolean steel = steel();
-            boolean formed = KilnCycle.formed(pos, state.getValue(FACING),
-                    p -> world.isBlockLoaded(p) && world.isAirBlock(p),
-                    p -> world.isBlockLoaded(p) && world.getBlockState(p).getBlock()
-                            == (steel ? DustToStars.REFRACTORY : Blocks.BRICK_BLOCK));
+            boolean formed = checkShell(state);
+            int batch = state.getBlock() == Factory.IMPROVED ? 4 : 1;
             ItemStack out = inventory.getStackInSlot(2);
             net.minecraft.item.Item product = steel ? DustToStars.ITEMS[5] : DustToStars.COKE;
-            boolean room = out.isEmpty() || (out.getItem() == product && out.getCount() < out.getMaxStackSize());
-            status = cycle.tick(steel, formed, inventory.isItemValid(0, inventory.getStackInSlot(0)),
-                    inventory.isItemValid(1, inventory.getStackInSlot(1)), room);
+            boolean room = out.isEmpty() || (out.getItem() == product && out.getCount() + batch <= out.getMaxStackSize());
+            ItemStack residue = inventory.getStackInSlot(3);
+            if (!steel && residue.getCount() >= 64) room = false;
+            status = cycle.tick(steel, formed, inventory.getStackInSlot(0).getCount() >= batch,
+                    inventory.getStackInSlot(1).getCount() >= batch, room);
             if (status == KilnCycle.State.DONE) {
-                inventory.extractItem(0, 1, false);
-                if (steel) inventory.extractItem(1, 1, false);
-                inventory.setStackInSlot(2, new ItemStack(product, out.getCount() + 1));
+                inventory.extractItem(0, batch, false);
+                if (steel) {
+                    inventory.extractItem(1,batch,false);
+                    complete("heart_of_steel",1);
+                } else {
+                    ItemStack extra = MachineParts.output(new MachineKind.Product("coke_residue",1));
+                    extra.grow(residue.getCount());
+                    inventory.setStackInSlot(3,extra);
+                }
+                inventory.setStackInSlot(2, new ItemStack(product, out.getCount() + batch));
             }
             boolean active = status == KilnCycle.State.WORKING || status == KilnCycle.State.DONE;
             if (active) markDirty();
@@ -128,7 +156,9 @@ public class Kiln extends BlockHorizontal {
 
         @Override public void readFromNBT(NBTTagCompound tag) {
             super.readFromNBT(tag);
-            inventory.deserializeNBT(tag.getCompoundTag("Items"));
+            NBTTagCompound items = tag.getCompoundTag("Items");
+            items.setInteger("Size",4);
+            inventory.deserializeNBT(items);
             cycle.progress = tag.getInteger("Progress");
         }
     }

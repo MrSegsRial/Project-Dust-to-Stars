@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "dusttostars:blocks/bronze_valve_closed"
+  }
+}

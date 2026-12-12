@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WRW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "dusttostars:copper_wire"
+    },
+    "R": {
+      "item": "dusttostars:iron_rod"
+    }
+  },
+  "result": {
+    "item": "dusttostars:copper_coil",
+    "count": 2
+  }
+}

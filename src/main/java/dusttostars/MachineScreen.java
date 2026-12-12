@@ -63,7 +63,7 @@ class MachineScreen extends GuiContainer {
 
     @Override protected void drawGuiContainerForegroundLayer(int mx, int my) {
         label(I18n.format("tile.dusttostars." + kind.id + ".name"), 88, 7, 0xFFDA95);
-        label(I18n.format("dusttostars." + kind.id + ".hint"), 100, 23, 0xE8DECA);
+        label(kind == MachineKind.WASHER ? I18n.format("dusttostars.ore_washer.hint",values[3]) : I18n.format("dusttostars." + kind.id + ".hint"), 100, 23, 0xE8DECA);
         MachineCycle.State state = MachineCycle.State.values()[values[2]];
         String status = I18n.format("dusttostars.machine." + state.name().toLowerCase(java.util.Locale.ROOT));
         label(status + "  |  " + kind.ticks * MachineKind.STEAM_PER_TICK + " mB", 100, 61, 0xFFDA95);

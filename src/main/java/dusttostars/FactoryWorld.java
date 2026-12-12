@@ -1,0 +1,187 @@
+package dusttostars;
+
+import static dusttostars.PipeGraph.Kind;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.*;
+import net.minecraft.util.math.*;
+import net.minecraft.world.*;
+import net.minecraftforge.event.world.*;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid = DustToStars.ID)
+public final class FactoryWorld implements IWorldEventListener {
+    private static final Map<World, FactoryWorld> worlds = new WeakHashMap<>();
+    private final PipeGraph fluid = new PipeGraph(), items = new PipeGraph();
+    private long structures;
+    private final Map<Long, Long> regions = new HashMap<>();
+
+    private static FactoryWorld get(World w) {
+        return worlds.computeIfAbsent(
+                w,
+                world -> {
+                    FactoryWorld state = new FactoryWorld();
+                    world.addEventListener(state);
+                    return state;
+                });
+    }
+
+    static long revision(World w, BlockPos controller) {
+        FactoryWorld cache = get(w);
+        long key = ChunkPos.asLong(controller.getX() >> 4, controller.getZ() >> 4);
+        return cache.regions.computeIfAbsent(key, k -> cache.structures);
+    }
+
+    // A tank can inspect up to three blocks beyond its controller, including
+    // adjacent shells. Edits far from controllers should not wake every kiln.
+    private void dirty(int x0, int z0, int x1, int z1) {
+        if (regions.isEmpty()) return;
+        ++structures;
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                long key = ChunkPos.asLong(x, z);
+                if (regions.containsKey(key)) regions.put(key, structures);
+            }
+    }
+
+    static List<PipeGraph.Port> routes(World w, BlockPos source, PipeGraph.Use use) {
+        boolean item = use == PipeGraph.Use.ITEMS;
+        FactoryWorld state = get(w);
+        PipeGraph graph = item ? state.items : state.fluid;
+        return graph.ports(
+                source,
+                use,
+                p -> {
+                    if (!w.isBlockLoaded(p)) return Kind.NONE;
+                    IBlockState s = w.getBlockState(p);
+                    Block b = s.getBlock();
+                    if (item) {
+                        if (b == Factory.ITEM_PIPE) return Kind.PIPE;
+                        return b.hasTileEntity(s) ? Kind.INVENTORY : Kind.NONE;
+                    }
+                    if (b == DustToStars.PIPE
+                            || (b == Factory.VALVE && s.getValue(FactoryBlock.OPEN)))
+                        return Kind.PIPE;
+                    if (b == DustToStars.BOILER) return Kind.BOILER;
+                    if (b == DustToStars.CONTROLLER) return Kind.TANK;
+                    if (b instanceof SteamMachine && ((SteamMachine) b).kind == MachineKind.WASHER)
+                        return Kind.WASHER;
+                    return Kind.NONE;
+                });
+    }
+
+    @Override
+    public void notifyBlockUpdate(
+            World w, BlockPos p, IBlockState before, IBlockState after, int flags) {
+        if (before.getBlock() == after.getBlock() && before.getBlock() != Factory.VALVE) return;
+        Block a = before.getBlock(), b = after.getBlock();
+        if (a instanceof BronzePipe
+                || b instanceof BronzePipe
+                || a == Factory.VALVE
+                || b == Factory.VALVE
+                || a == DustToStars.CONTROLLER
+                || b == DustToStars.CONTROLLER
+                || a == DustToStars.BOILER
+                || b == DustToStars.BOILER
+                || a instanceof SteamMachine
+                || b instanceof SteamMachine) fluid.changed(p);
+        if (a == Factory.ITEM_PIPE
+                || b == Factory.ITEM_PIPE
+                || a.hasTileEntity(before)
+                || b.hasTileEntity(after)) items.changed(p);
+        dirty((p.getX() - 3) >> 4, (p.getZ() - 3) >> 4, (p.getX() + 3) >> 4, (p.getZ() + 3) >> 4);
+    }
+
+    @SubscribeEvent
+    public static void chunkLoad(ChunkEvent.Load event) {
+        chunk(event);
+    }
+
+    @SubscribeEvent
+    public static void chunkUnload(ChunkEvent.Unload event) {
+        chunk(event);
+    }
+
+    private static void chunk(ChunkEvent event) {
+        if (event.getWorld().isRemote) return;
+        FactoryWorld f = worlds.get(event.getWorld());
+        if (f == null) return;
+        ChunkPos pos = event.getChunk().getPos();
+        long key = ChunkPos.asLong(pos.x, pos.z);
+        f.fluid.chunk(key);
+        f.items.chunk(key);
+        f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);
+        if (event instanceof ChunkEvent.Unload) f.regions.remove(key);
+    }
+
+    @SubscribeEvent
+    public static void unload(WorldEvent.Unload e) {
+        if (!e.getWorld().isRemote) worlds.remove(e.getWorld());
+    }
+
+    @Override
+    public void notifyLightSet(BlockPos p) {}
+
+    @Override
+    public void markBlockRangeForRenderUpdate(int a, int b, int c, int d, int e, int f) {}
+
+    @Override
+    public void playSoundToAllNearExcept(
+            EntityPlayer p,
+            SoundEvent s,
+            SoundCategory c,
+            double x,
+            double y,
+            double z,
+            float v,
+            float pitch) {}
+
+    @Override
+    public void playRecord(SoundEvent s, BlockPos p) {}
+
+    @Override
+    public void spawnParticle(
+            int i,
+            boolean a,
+            double x,
+            double y,
+            double z,
+            double u,
+            double v,
+            double w,
+            int... args) {}
+
+    @Override
+    public void spawnParticle(
+            int i,
+            boolean a,
+            boolean b,
+            double x,
+            double y,
+            double z,
+            double u,
+            double v,
+            double w,
+            int... args) {}
+
+    @Override
+    public void onEntityAdded(Entity e) {}
+
+    @Override
+    public void onEntityRemoved(Entity e) {}
+
+    @Override
+    public void broadcastSound(int i, BlockPos p, int data) {}
+
+    @Override
+    public void playEvent(EntityPlayer player, int i, BlockPos p, int data) {}
+
+    @Override
+    public void sendBlockBreakProgress(int i, BlockPos p, int data) {}
+}

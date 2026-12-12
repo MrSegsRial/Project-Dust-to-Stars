@@ -44,10 +44,16 @@ public class SteamNetworkTest {
         assertEquals(0, size());
     }
 
+    private int send(int amount, java.util.function.Predicate<BlockPos> pipe,
+                     java.util.function.ToIntBiFunction<BlockPos,Integer> move) {
+        return SteamRoute.send(new PipeGraph().ports(origin,PipeGraph.Use.STORE, p ->
+                pipe.test(p) ? PipeGraph.Kind.PIPE : PipeGraph.Kind.TANK),amount,move);
+    }
+
     @Test public void loopSplitsOnlyTheRemainingSteam() {
         BlockPos near = origin.east(2), far = origin.south(3);
         Map<BlockPos,Integer> received = new HashMap<>();
-        int sent = SteamRoute.send(origin, 200, p -> p.equals(origin.east()) || p.equals(origin.south())
+        int sent = send(200, p -> p.equals(origin.east()) || p.equals(origin.south())
                 || p.equals(origin.south().east()) || p.equals(origin.south(2)), (p, offered) -> {
             if (!p.equals(near) && !p.equals(far)) return 0;
             int accepted = p.equals(near) ? Math.min(35, offered) : offered;
@@ -60,8 +66,8 @@ public class SteamNetworkTest {
     }
 
     @Test public void fullOrDisconnectedDestinationsConsumeNothing() {
-        assertEquals(0, SteamRoute.send(origin, 200, p -> false, (p, n) -> n));
-        assertEquals(0, SteamRoute.send(origin, 200, p -> p.equals(origin.east()), (p, n) -> 0));
+        assertEquals(0, send(200, p -> false, (p, n) -> n));
+        assertEquals(0, send(200, p -> p.equals(origin.east()), (p, n) -> 0));
     }
 
     @Test public void everyShellPositionAcceptsAController() {
@@ -79,7 +85,7 @@ public class SteamNetworkTest {
 
     @Test public void aNearlyFullTankOnlyTakesAvailableSpace() {
         BlockPos tank = origin.up(3);
-        int sent = SteamRoute.send(origin, 200, p -> p.equals(origin.up()) || p.equals(origin.up(2)),
+        int sent = send(200, p -> p.equals(origin.up()) || p.equals(origin.up(2)),
                 (p, amount) -> p.equals(tank) ? Math.min(amount, 17) : 0);
         assertEquals(17, sent);
     }

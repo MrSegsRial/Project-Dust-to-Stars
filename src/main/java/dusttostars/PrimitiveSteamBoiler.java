@@ -75,8 +75,13 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         }
     }
 
+    @Override public void onBlockPlacedBy(World w, BlockPos p, IBlockState state, EntityLivingBase placer, ItemStack stack) {
+        Milestones.operate(w,p,placer);
+    }
+
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
             EntityPlayer player, EnumHand hand, EnumFacing face, float x, float y, float z) {
+        Milestones.operate(world,pos,player);
         if (world.isRemote) return true;
         TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof BoilerTile)) return false;
@@ -104,7 +109,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         super.breakBlock(world, pos, state);
     }
 
-    public static class BoilerTile extends TileEntity implements ITickable {
+    public static class BoilerTile extends Milestones.Station implements ITickable {
         final BoilerCycle cycle = new BoilerCycle();
         final ItemStackHandler inventory = new ItemStackHandler(4) {
             @Override public boolean isItemValid(int slot, ItemStack stack) { return slot < 3 && isFuel(stack); }
@@ -113,7 +118,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         final FluidTank steam = new FluidTank(BoilerCycle.STEAM_CAPACITY) {
             @Override protected void onContentsChanged() { BoilerTile.this.markDirty(); }
         };
-        private int ticks;
+        private final Ports ports = new Ports(inventory,7,8);
 
         public BoilerTile() { steam.setCanFill(false); }
 
@@ -139,25 +144,28 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         }
 
         @Override public void update() {
-            if (world.isRemote || ++ticks < 20) return;
-            ticks = 0;
+            if (world.isRemote || (world.getTotalWorldTime()+pos.hashCode()) % 20 != 0) return;
             IBlockState state = world.getBlockState(pos);
             if (state.getBlock() != DustToStars.BOILER) return;
             if (steam.getFluidAmount() > 0) BronzePipe.transfer(world, pos, steam);
             int oldHeat = cycle.heat;
             int ashSpace = DustToStars.ASH.getItemStackLimit() - inventory.getStackInSlot(3).getCount();
             boolean active = cycle.advance(steam.getFluidAmount(), ashSpace, this::consumeFuel, this::addAsh);
-            if (active && cycle.heat >= BoilerCycle.BOILING)
+            if (active && cycle.heat >= BoilerCycle.BOILING) {
+                complete("under_pressure",1);
                 steam.fillInternal(new FluidStack(FluidRegistry.getFluid("steam"), BoilerCycle.STEAM_PER_BATCH), true);
+            }
             if (active || oldHeat != cycle.heat) markDirty();
             if (state.getValue(LIT) != active) world.setBlockState(pos, state.withProperty(LIT, active), 3);
         }
 
         @Override public boolean hasCapability(Capability<?> capability, EnumFacing side) {
-            return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY || super.hasCapability(capability, side);
+            return capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY || super.hasCapability(capability, side);
         }
 
         @Override public <T> T getCapability(Capability<T> capability, EnumFacing side) {
+            if (capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+                return net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(ports);
             if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(steam);
             return super.getCapability(capability, side);
         }

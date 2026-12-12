@@ -12,14 +12,16 @@ import net.minecraftforge.items.SlotItemHandler;
 class KilnContainer extends Container {
     private final KilnTile tile;
     final int[] values = new int[3];
-    final boolean steel;
+    final boolean steel, improved;
 
     KilnContainer(InventoryPlayer player, KilnTile tile) {
         this.tile = tile;
         steel = tile.steel();
+        improved = tile.getBlockType() == Factory.IMPROVED;
         addSlotToContainer(new SlotItemHandler(tile.inventory, 0, steel ? 18 : 38, 38));
         if (steel) addSlotToContainer(new SlotItemHandler(tile.inventory, 1, 59, 38));
-        addSlotToContainer(new SlotItemHandler(tile.inventory, 2, 136, 38));
+        addSlotToContainer(new SlotItemHandler(tile.inventory, 2, steel ? 136 : 124, 38));
+        if (!steel) addSlotToContainer(new SlotItemHandler(tile.inventory,3,145,38));
         for (int i = 0; i < 27; i++)
             addSlotToContainer(new Slot(player, i + 9, 8 + i % 9 * 18, 100 + i / 9 * 18));
         for (int i = 0; i < 9; i++) addSlotToContainer(new Slot(player, i, 8 + i * 18, 158));
@@ -50,7 +52,7 @@ class KilnContainer extends Container {
         Slot slot = inventorySlots.get(index);
         if (!slot.getHasStack()) return ItemStack.EMPTY;
         ItemStack stack = slot.getStack(), original = stack.copy();
-        int start = steel ? 3 : 2;
+        int start = 3;
         if (index < start) {
             if (!mergeItemStack(stack, start, start + 36, true)) return ItemStack.EMPTY;
         } else {

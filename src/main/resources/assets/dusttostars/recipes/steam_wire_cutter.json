@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "BAB",
-    "PCP",
+    "TCP",
     "BDB"
   ],
   "key": {
@@ -20,6 +20,9 @@
     },
     "D": {
       "item": "dusttostars:iron_bearing"
+    },
+    "T": {
+      "item": "dusttostars:bronze_assembly"
     }
   },
   "result": {

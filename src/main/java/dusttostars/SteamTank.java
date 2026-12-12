@@ -66,10 +66,17 @@ public class SteamTank extends Block {
             return world.isAirBlock(p) ? TankShape.Part.AIR : TankShape.Part.OTHER;
         }
 
+        private long revision = -1, nextCheck;
+        private int cachedSize;
         int validateShell() {
+            if (world == null || isInvalid()) return 0;
+            long current = world.isRemote ? -1 : FactoryWorld.revision(world,pos);
+            if (current == revision && world.getTotalWorldTime() < nextCheck) return cachedSize;
+            revision = current;
+            nextCheck = world.getTotalWorldTime()+40;
             int size = world == null || isInvalid() ? 0 : TankShape.size(pos, this::part);
             tank.setCapacity(size == 3 ? 256000 : size == 2 ? 64000 : 0);
-            return size;
+            return cachedSize = size;
         }
 
         @Override public boolean hasCapability(Capability<?> cap, EnumFacing side) {

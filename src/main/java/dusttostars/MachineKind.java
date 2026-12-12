@@ -7,7 +7,11 @@ enum MachineKind {
     PRESS("steam_press", 40),
     CRUSHER("steam_crusher", 60),
     ROLLER("steam_roller", 40),
-    CUTTER("steam_wire_cutter", 20);
+    CUTTER("steam_wire_cutter", 20),
+    MIXER("steam_mixer", 80),
+    COMPRESSOR("steam_compressor", 100),
+    FURNACE("steam_furnace", 100),
+    WASHER("ore_washer", 80);
 
     static final int STEAM_PER_TICK = 5;
     static final String[] METALS = {"iron", "gold", "copper", "tin", "bronze", "lead", "tungsten", "steel"};
@@ -24,7 +28,12 @@ enum MachineKind {
         return ("iron".equals(metal) || "gold".equals(metal) ? "minecraft:" : "dusttostars:") + metal;
     }
 
+    int inputCount() { return this == MIXER ? 3 : this == COMPRESSOR ? 4 : 1; }
+
     static {
+        MIXER.recipes.put("dusttostars:copper_dust", new Product("bronze_dust",4));
+        COMPRESSOR.recipes.put("dusttostars:iron_plate", new Product("dense_iron_plate",1));
+        COMPRESSOR.recipes.put("dusttostars:steel_plate", new Product("dense_steel_plate",1));
         CRUSHER.recipes.put("minecraft:cobblestone", new Product("crushed_stone", 1));
         CRUSHER.recipes.put("minecraft:stone", new Product("crushed_stone", 1));
         CRUSHER.recipes.put("minecraft:coal", new Product("coal_dust", 1));
@@ -33,8 +42,10 @@ enum MachineKind {
             String part = "dusttostars:" + metal;
             PRESS.recipes.put(ingot, new Product(metal + "_plate", 1));
             CRUSHER.recipes.put(ingot, new Product(metal + "_dust", 1));
-            if (!metal.equals("bronze") && !metal.equals("steel"))
+            if (!metal.equals("bronze") && !metal.equals("steel")) {
+                WASHER.recipes.put(base(metal) + "_ore",new Product(metal + "_dust",3));
                 CRUSHER.recipes.put(base(metal) + "_ore", new Product(metal + "_dust", 2));
+            }
             ROLLER.recipes.put(ingot, new Product(metal + "_rod", 2));
             ROLLER.recipes.put(part + "_plate", new Product(metal + "_sheet", 1));
             CUTTER.recipes.put(part + "_rod", new Product(metal + "_wire", 2));

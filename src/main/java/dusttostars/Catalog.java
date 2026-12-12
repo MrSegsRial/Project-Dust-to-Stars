@@ -16,6 +16,10 @@ final class Catalog {
         add("bronze_bearing", "bronze_piston", "iron_bearing", "iron_piston", "ash",
                 "coke_oven", "coke", "refractory_bricks", "steel_smelter");
 
+        add("item_pipe", "item_filter", "mechanical_conveyor", "storage_crate", "input_hatch", "output_hatch",
+                "bronze_pump", "bronze_valve", "reinforced_casing");
+        add("steam_mixer", "steam_compressor", "steam_furnace", "ore_washer", "improved_steel_smelter");
+        add(Factory.COMPONENTS);
         for (String metal : new String[]{"copper", "tin", "bronze", "iron", "gold", "lead", "steel", "tungsten"}) {
             if (metal.equals("tungsten")) add("tungsten_ore");
             add(metal + "_dust");

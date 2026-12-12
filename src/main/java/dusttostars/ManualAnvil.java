@@ -65,7 +65,7 @@ public class ManualAnvil {
   if(now-a.last<cooldown[tier])return;
   a.last=now;a.progress+=points[tier];s.damageItem(1,e.getEntityPlayer());
   w.playSound(null,p,SoundEvents.BLOCK_ANVIL_HIT,SoundCategory.BLOCKS,1.0f,1f);
-  if(a.progress>=24){d.work.remove(p.toLong());drop(w,p,new ItemStack(DustToStars.PLATES[a.plate]));}d.markDirty();
+  if(a.progress>=24){Milestones.grant(e.getEntityPlayer(),"from_dust");d.work.remove(p.toLong());drop(w,p,new ItemStack(DustToStars.PLATES[a.plate]));}d.markDirty();
  }
  @SubscribeEvent public static void broken(BlockEvent.BreakEvent e){
   World w=e.getWorld();if(w.isRemote||e.getState().getBlock()!=Blocks.ANVIL)return;
