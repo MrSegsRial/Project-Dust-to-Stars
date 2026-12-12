@@ -37,7 +37,7 @@ public class BronzePipe extends Block {
         for (EnumFacing side : EnumFacing.values()) {
             Block b = world.getBlockState(pos.offset(side)).getBlock();
             state = state.withProperty(LINKS[side.getIndex()],
-                    b == this || b == DustToStars.BOILER || b == DustToStars.CONTROLLER);
+                    b == this || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }
@@ -59,5 +59,23 @@ public class BronzePipe extends Block {
                 return ((SteamTank.TankTile) tile).tank.fill(steam.drain(amount, false), true);
             });
         if (sent > 0) steam.drain(sent, true);
+    }
+
+    // A working machine requests steam from the same pipe graph used to fill tanks.
+    static int draw(World world, BlockPos machine, int requested) {
+        return SteamRoute.send(machine, requested,
+            p -> world.isBlockLoaded(p) && world.getBlockState(p).getBlock() == DustToStars.PIPE,
+            (p, amount) -> {
+                if (!world.isBlockLoaded(p)) return 0;
+                Block b = world.getBlockState(p).getBlock();
+                if (b != DustToStars.CONTROLLER && b != DustToStars.BOILER) return 0;
+                TileEntity tile = world.getTileEntity(p);
+                FluidTank source;
+                if (tile instanceof SteamTank.TankTile) source = ((SteamTank.TankTile) tile).tank;
+                else if (tile instanceof PrimitiveSteamBoiler.BoilerTile) source = ((PrimitiveSteamBoiler.BoilerTile) tile).steam;
+                else return 0;
+                net.minecraftforge.fluids.FluidStack taken = source.drain(amount, true);
+                return taken == null ? 0 : taken.amount;
+            });
     }
 }

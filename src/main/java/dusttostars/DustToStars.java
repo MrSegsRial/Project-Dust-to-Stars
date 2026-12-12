@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.5",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.6",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -39,6 +39,7 @@ public class DustToStars {
  static Item ASH;
  static PrimitiveSteamBoiler BOILER;
  static Block PIPE, CASING, CONTROLLER;
+ static final Block[] MACHINES=new Block[MachineKind.values().length];
  static final Block[] ORES=new Block[4];
  static final Item[] ITEMS=new Item[6];
  static final int[] VEINS={8,6,5,3}, HEIGHTS={64,48,32,16}, SIZES={7,6,5,3};
@@ -50,11 +51,16 @@ public class DustToStars {
   for(int i=0;i<METALS.length;i++) VEINS[i]=c.getInt(METALS[i]+"Veins","worldgen",VEINS[i],0,32,"Attempts per chunk");
   if(c.hasChanged()) c.save();
   PrimitiveSteamBoiler.registerSteam();
+  GameRegistry.registerTileEntity(SteamMachine.MachineTile.class,new net.minecraft.util.ResourceLocation(ID,"steam_machine"));
   GameRegistry.registerTileEntity(SteamTank.TankTile.class,new net.minecraft.util.ResourceLocation(ID,"steam_tank_controller"));
   GameRegistry.registerTileEntity(PrimitiveSteamBoiler.BoilerTile.class,new net.minecraft.util.ResourceLocation(ID,PrimitiveSteamBoiler.NAME));
   GameRegistry.registerWorldGenerator(new Generator(),0);
  }
  @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){
+  for(MachineKind kind:MachineKind.values()){
+   MACHINES[kind.ordinal()]=new SteamMachine(kind);
+   e.getRegistry().register(MACHINES[kind.ordinal()]);
+  }
   PIPE=new BronzePipe();
   CASING=new Block(Material.IRON).setHardness(3.5F).setCreativeTab(CreativeTabs.DECORATIONS)
       .setRegistryName(ID,"steam_tank_casing").setTranslationKey(ID+".steam_tank_casing");
@@ -70,6 +76,8 @@ public class DustToStars {
   }
  }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
+  for(Block b:MACHINES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  MachineParts.register(e);
   for(Block b:new Block[]{PIPE,CASING,CONTROLLER}) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   e.getRegistry().register(new ItemBlock(BOILER).setRegistryName(BOILER.getRegistryName()));
   for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
@@ -89,6 +97,7 @@ public class DustToStars {
  }
  static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}
  @Mod.EventHandler public void init(FMLInitializationEvent e){
+  MachineParts.init();
   net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(instance,new BoilerGuiHandler());
   for(int i=0;i<METALS.length;i++){
    OreDictionary.registerOre("ore"+cap(METALS[i]),ORES[i]);
@@ -101,6 +110,8 @@ public class DustToStars {
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
   @SubscribeEvent public static void models(ModelRegistryEvent e){
+   for(Block b:MACHINES) model(Item.getItemFromBlock(b));
+   for(Item part:MachineParts.added.values()) model(part);
    for(Block b:new Block[]{PIPE,CASING,CONTROLLER}) model(Item.getItemFromBlock(b));
    model(Item.getItemFromBlock(BOILER));
    for(Block b:ORES) model(Item.getItemFromBlock(b));

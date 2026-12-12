@@ -1,6 +1,34 @@
-# Project Dust to Stars v0.0.5
+# Project Dust to Stars v0.0.6
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
+
+## Steam machines
+
+Run bronze pipes from a boiler or a completed steam tank controller to any machine face. Use at least one pipe. Sneak while placing a pipe against a machine. Right-click the machine and put metal in the left slot. Collect the result on the right.
+
+| Machine | One input | Output | Steam per job | Time |
+| --- | --- | --- | ---: | ---: |
+| Steam Press | Ingot | 1 plate | 200 mB | 2 s |
+| Steam Crusher | Ore | 2 dusts | 300 mB | 3 s |
+| Steam Crusher | Ingot | 1 dust | 300 mB | 3 s |
+| Steam Roller | Ingot | 2 rods | 200 mB | 2 s |
+| Steam Roller | Plate | 1 sheet | 200 mB | 2 s |
+| Steam Wire Cutter | Rod | 2 wires | 100 mB | 1 s |
+
+The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Steel still needs an existing ingot supply.
+
+The orange arrow shows job progress. The blue bar shows stored steam, up to 100 mB. Each running machine needs 100 mB per second, the output of one continuously boiling boiler. If steam runs out or the output slot is blocked, progress pauses. Replacing the input with another material resets progress. Breaking a machine drops its items and loses buffered steam and progress.
+
+### Crafting the machines
+
+| Machine | Top row | Middle row | Bottom row |
+| --- | --- | --- | --- |
+| Steam Press | BIB | PTP | BIB |
+| Steam Crusher | BIB | PFP | BIB |
+| Steam Roller | BRB | PTP | BRB |
+| Steam Wire Cutter | BSB | PTP | BIB |
+
+B = bronze plate, I = iron plate, P = bronze pipe, T = piston, F = furnace, R = iron block, S = shears.
 
 ## Primitive Steam Boiler
 
@@ -37,4 +65,4 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.5.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.6.jar` in the Minecraft mods folder.

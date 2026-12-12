@@ -1,0 +1,49 @@
+package dusttostars;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+enum MachineKind {
+    PRESS("steam_press", 40),
+    CRUSHER("steam_crusher", 60),
+    ROLLER("steam_roller", 40),
+    CUTTER("steam_wire_cutter", 20);
+
+    static final int STEAM_PER_TICK = 5;
+    static final String[] METALS = {"iron", "gold", "copper", "tin", "bronze", "lead", "tungsten", "steel"};
+    final String id;
+    final int ticks;
+    final Map<String, Product> recipes = new LinkedHashMap<>();
+
+    MachineKind(String id, int ticks) {
+        this.id = id;
+        this.ticks = ticks;
+    }
+
+    static String base(String metal) {
+        return ("iron".equals(metal) || "gold".equals(metal) ? "minecraft:" : "dusttostars:") + metal;
+    }
+
+    static {
+        for (String metal : METALS) {
+            String ingot = base(metal) + "_ingot";
+            String part = "dusttostars:" + metal;
+            PRESS.recipes.put(ingot, new Product(metal + "_plate", 1));
+            CRUSHER.recipes.put(ingot, new Product(metal + "_dust", 1));
+            if (!metal.equals("bronze") && !metal.equals("steel"))
+                CRUSHER.recipes.put(base(metal) + "_ore", new Product(metal + "_dust", 2));
+            ROLLER.recipes.put(ingot, new Product(metal + "_rod", 2));
+            ROLLER.recipes.put(part + "_plate", new Product(metal + "_sheet", 1));
+            CUTTER.recipes.put(part + "_rod", new Product(metal + "_wire", 2));
+        }
+    }
+
+    static final class Product {
+        final String name;
+        final int count;
+        Product(String name, int count) {
+            this.name = name;
+            this.count = count;
+        }
+    }
+}

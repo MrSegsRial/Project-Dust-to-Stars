@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BSB",
+    "PTP",
+    "BIB"
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "S": {
+      "item": "minecraft:shears"
+    },
+    "P": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "T": {
+      "item": "minecraft:piston"
+    },
+    "I": {
+      "item": "dusttostars:iron_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steam_wire_cutter"
+  }
+}
