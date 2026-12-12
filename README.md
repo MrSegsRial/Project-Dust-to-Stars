@@ -1,8 +1,10 @@
-# Project Dust to Stars v0.0.8
+# Project Dust to Stars v0.0.9
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
 In Creative mode, look for the Project Dust to Stars tab with the primitive steam boiler icon. It contains all the mod’s blocks, tools and materials.
+
+The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
 ## Steam machines
 
@@ -89,4 +91,4 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.8.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.9.jar` in the Minecraft mods folder.

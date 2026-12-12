@@ -1,5 +1,9 @@
 package dusttostars;
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.util.NonNullList;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
@@ -26,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.8",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.9",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -45,6 +49,12 @@ public class DustToStars {
  @SubscribeEvent public static void sounds(RegistryEvent.Register<net.minecraft.util.SoundEvent> e){ e.getRegistry().register(STRIKE); }
  static PrimitiveSteamBoiler BOILER;
  static final CreativeTabs TAB = new CreativeTabs(ID) {
+  @Override public void displayAllRelevantItems(NonNullList<ItemStack> stacks) {
+   int start = stacks.size();
+   super.displayAllRelevantItems(stacks);
+   // Keep the tab stable even when an existing world restores earlier numeric IDs.
+   stacks.subList(start, stacks.size()).sort(Comparator.comparingInt(stack -> catalogRank(stack.getItem())));
+  }
   @Override public ItemStack createIcon() { return new ItemStack(BOILER); }
  };
  static Block PIPE, CASING, CONTROLLER;
@@ -91,29 +101,36 @@ public class DustToStars {
   }
  }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
-  for(Block b:WORKS) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
-  COKE=registerPart(e,new Item(),"coke");
-  FIRECLAY=registerPart(e,new Item(),"fireclay");
-  registerPart(e,new Item(),"crushed_stone");
-  registerPart(e,new Item(),"coal_dust");
-  for(Block b:MACHINES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
-  MachineParts.register(e);
-  for(Block b:new Block[]{PIPE,CASING,CONTROLLER}) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
-  e.getRegistry().register(new ItemBlock(BOILER).setRegistryName(BOILER.getRegistryName()));
-  for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  List<Item> pending = new ArrayList<>();
+  for(Block b:WORKS) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  COKE=preparePart(pending,new Item(),"coke");
+  FIRECLAY=preparePart(pending,new Item(),"fireclay");
+  preparePart(pending,new Item(),"crushed_stone");
+  preparePart(pending,new Item(),"coal_dust");
+  for(Block b:MACHINES) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  MachineParts.prepare(pending);
+  for(Block b:new Block[]{PIPE,CASING,CONTROLLER}) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  pending.add(new ItemBlock(BOILER).setRegistryName(BOILER.getRegistryName()));
+  for(Block b:ORES) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   for(int i=0;i<INGOTS.length;i++){
    Item a=new Item().setCreativeTab(DustToStars.TAB).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
-   ITEMS[i]=a; e.getRegistry().register(a);
+   ITEMS[i]=a; pending.add(a);
   }
-  for(int i=0;i<PLATES.length;i++) PLATES[i]=registerPart(e,new Item(),PLATE_METALS[i]+"_plate");
+  for(int i=0;i<PLATES.length;i++) PLATES[i]=preparePart(pending,new Item(),PLATE_METALS[i]+"_plate");
   String[] names={"stone","iron","diamond"}; int[] durability={256,576,576};
-  for(int i=0;i<3;i++) HAMMERS[i]=registerPart(e,new Metallurgy.Hammer(i).setMaxStackSize(1).setMaxDamage(durability[i]),names[i]+"_hammer");
-  for(int i=0;i<3;i++) DUSTS[i]=registerPart(e,new Item(),new String[]{"copper","tin","bronze"}[i]+"_dust");
-  ASH=registerPart(e,new Item(),"ash");
+  for(int i=0;i<3;i++) HAMMERS[i]=preparePart(pending,new Metallurgy.Hammer(i).setMaxStackSize(1).setMaxDamage(durability[i]),names[i]+"_hammer");
+  for(int i=0;i<3;i++) DUSTS[i]=preparePart(pending,new Item(),new String[]{"copper","tin","bronze"}[i]+"_dust");
+  ASH=preparePart(pending,new Item(),"ash");
+  // JEI 4 discovers our items via the vanilla Search tab in registry order.
+  pending.sort(Comparator.comparingInt(DustToStars::catalogRank));
+  for(Item item : pending) e.getRegistry().register(item);
  }
- static Item registerPart(RegistryEvent.Register<Item> e,Item a,String name){
+ private static int catalogRank(Item item) {
+  return Catalog.rank(item.getRegistryName().getPath());
+ }
+ static Item preparePart(List<Item> pending,Item a,String name){
  a.setRegistryName(ID,name).setTranslationKey(ID+"."+name).setCreativeTab(DustToStars.TAB);
- e.getRegistry().register(a);return a;
+ pending.add(a);return a;
  }
  static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}
  @Mod.EventHandler public void init(FMLInitializationEvent e){
