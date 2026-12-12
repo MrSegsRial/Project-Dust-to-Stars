@@ -48,14 +48,14 @@ public class DustToStars {
   for(int i=0;i<METALS.length;i++){
    Block b=new Block(Material.ROCK).setHardness(3).setResistance(5).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
    b.setHarvestLevel("pickaxe",i==3?2:1);
-   b.setRegistryName(ID,METALS[i]+"_ore").setUnlocalizedName(ID+"."+METALS[i]+"_ore");
+   b.setRegistryName(ID,METALS[i]+"_ore").setTranslationKey(ID+"."+METALS[i]+"_ore");
    ORES[i]=b; e.getRegistry().register(b);
   }
  }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
   for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   for(int i=0;i<INGOTS.length;i++){
-   Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setUnlocalizedName(ID+"."+INGOTS[i]+"_ingot");
+   Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
    ITEMS[i]=a; e.getRegistry().register(a);
   }
  }
