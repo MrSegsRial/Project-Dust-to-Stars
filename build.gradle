@@ -3,7 +3,7 @@ buildscript {
  dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
-version = '0.0.3'
+version = '0.0.4'
 group = 'dusttostars'
 archivesBaseName = 'dusttostars'
 sourceCompatibility = targetCompatibility = '1.8'
@@ -12,3 +12,4 @@ minecraft {
  runDir = 'run'
  mappings = 'stable_39'
 }
+dependencies { testCompile 'junit:junit:4.13.2' }

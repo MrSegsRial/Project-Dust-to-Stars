@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "dusttostars:blocks/primitive_steam_boiler_front",
+    "side": "dusttostars:blocks/primitive_steam_boiler_side",
+    "top": "dusttostars:blocks/primitive_steam_boiler_top"
+  }
+}

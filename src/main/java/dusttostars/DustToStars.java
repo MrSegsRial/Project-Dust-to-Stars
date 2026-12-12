@@ -26,16 +26,18 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.3",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.4",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
+ @Mod.Instance(ID) public static DustToStars instance;
  static final String[] METALS={"copper","tin","lead","tungsten"};
  static final String[] INGOTS={"copper","tin","lead","tungsten","bronze","steel"};
  static final String[] PLATE_METALS={"iron","gold","copper","tin","lead","bronze","tungsten"};
  static final Item[] PLATES=new Item[7], HAMMERS=new Item[3];
  static final Item[] DUSTS=new Item[3];
  static Item ASH;
+ static PrimitiveSteamBoiler BOILER;
  static final Block[] ORES=new Block[4];
  static final Item[] ITEMS=new Item[6];
  static final int[] VEINS={8,6,5,3}, HEIGHTS={64,48,32,16}, SIZES={7,6,5,3};
@@ -46,9 +48,13 @@ public class DustToStars {
   generate=c.getBoolean("enabled","worldgen",true,"Generate ores in new overworld chunks");
   for(int i=0;i<METALS.length;i++) VEINS[i]=c.getInt(METALS[i]+"Veins","worldgen",VEINS[i],0,32,"Attempts per chunk");
   if(c.hasChanged()) c.save();
+  PrimitiveSteamBoiler.registerSteam();
+  GameRegistry.registerTileEntity(PrimitiveSteamBoiler.BoilerTile.class,new net.minecraft.util.ResourceLocation(ID,PrimitiveSteamBoiler.NAME));
   GameRegistry.registerWorldGenerator(new Generator(),0);
  }
  @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){
+  BOILER=new PrimitiveSteamBoiler();
+  e.getRegistry().register(BOILER);
   for(int i=0;i<METALS.length;i++){
    Block b=new Block(Material.ROCK).setHardness(3).setResistance(5).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
    b.setHarvestLevel("pickaxe",i==3?2:1);
@@ -57,6 +63,7 @@ public class DustToStars {
   }
  }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
+  e.getRegistry().register(new ItemBlock(BOILER).setRegistryName(BOILER.getRegistryName()));
   for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   for(int i=0;i<INGOTS.length;i++){
    Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
@@ -74,6 +81,7 @@ public class DustToStars {
  }
  static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}
  @Mod.EventHandler public void init(FMLInitializationEvent e){
+  net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(instance,new BoilerGuiHandler());
   for(int i=0;i<METALS.length;i++){
    OreDictionary.registerOre("ore"+cap(METALS[i]),ORES[i]);
    if(i<3) GameRegistry.addSmelting(ORES[i],new ItemStack(ITEMS[i]),0.5f);
@@ -85,6 +93,7 @@ public class DustToStars {
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
   @SubscribeEvent public static void models(ModelRegistryEvent e){
+   model(Item.getItemFromBlock(BOILER));
    for(Block b:ORES) model(Item.getItemFromBlock(b));
    for(Item i:ITEMS) model(i);
    for(Item i:PLATES) model(i);
