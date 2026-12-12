@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LDL",
+    "CHC",
+    "LDL"
+  ],
+  "key": {
+    "L": {
+      "item": "dusttostars:lead_plate"
+    },
+    "D": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "dusttostars:copper_coil"
+    },
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    }
+  },
+  "result": {
+    "item": "dusttostars:basic_energy_storage",
+    "count": 1
+  }
+}

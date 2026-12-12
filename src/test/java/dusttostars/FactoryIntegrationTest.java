@@ -93,6 +93,7 @@ public class FactoryIntegrationTest {
     @org.junit.BeforeClass
     @SuppressWarnings("unchecked")
     public static void bootstrap() throws Exception {
+        if (!Factory.blocks.isEmpty()) return;
         // Forge normally injects this field during mod loading. No mod loader runs in JUnit.
         Bootstrap.register();
         CapabilityItemHandler.register();

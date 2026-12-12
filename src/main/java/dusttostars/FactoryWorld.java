@@ -19,6 +19,22 @@ import java.util.*;
 public final class FactoryWorld implements IWorldEventListener {
     private static final Map<World, FactoryWorld> worlds = new WeakHashMap<>();
     private final PipeGraph fluid = new PipeGraph(), items = new PipeGraph();
+    private final PowerGrid grid = new PowerGrid();
+
+    static PowerGrid grid(World w) {
+        return get(w).grid;
+    }
+
+    @SubscribeEvent
+    public static void tick(
+            net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent event) {
+        if (event.world.isRemote
+                || event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END)
+            return;
+        FactoryWorld state = worlds.get(event.world);
+        if (state != null) state.grid.tick(event.world);
+    }
+
     private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
@@ -81,8 +97,12 @@ public final class FactoryWorld implements IWorldEventListener {
             World w, BlockPos p, IBlockState before, IBlockState after, int flags) {
         if (before.getBlock() == after.getBlock() && before.getBlock() != Factory.VALVE) return;
         Block a = before.getBlock(), b = after.getBlock();
-        if (a instanceof BronzePipe
-                || b instanceof BronzePipe
+        if (a instanceof PowerGrid.Cable
+                || b instanceof PowerGrid.Cable
+                || a instanceof PowerGrid.Connector
+                || b instanceof PowerGrid.Connector) grid.changed(p);
+        if (a == DustToStars.PIPE
+                || b == DustToStars.PIPE
                 || a == Factory.VALVE
                 || b == Factory.VALVE
                 || a == DustToStars.CONTROLLER
@@ -114,6 +134,7 @@ public final class FactoryWorld implements IWorldEventListener {
         if (f == null) return;
         ChunkPos pos = event.getChunk().getPos();
         long key = ChunkPos.asLong(pos.x, pos.z);
+        f.grid.chunk(key);
         f.fluid.chunk(key);
         f.items.chunk(key);
         f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);

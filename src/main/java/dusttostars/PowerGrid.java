@@ -1,0 +1,291 @@
+package dusttostars;
+
+import net.minecraft.block.Block;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.*;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import java.util.*;
+
+/**
+ * Fixed-point energy. One unit is one watt-tick (1/20 joule). A rating in watts is consequently the
+ * exact transfer budget for a tick.
+ */
+final class PowerGrid {
+    static final int HZ = 20;
+
+    static long units(long joules) {
+        return Math.multiplyExact(joules, HZ);
+    }
+
+    enum Role {
+        SOURCE,
+        STORAGE,
+        LOAD
+    }
+
+    interface Connector {}
+
+    interface Endpoint {
+        Port power();
+    }
+
+    interface Cable {
+        int tier();
+
+        long watts();
+    }
+
+    static final class Port {
+        final int tier;
+        final Role role;
+        final long capacity, limit;
+        long energy;
+        private long epoch = Long.MIN_VALUE, used;
+
+        Port(int tier, Role role, long joules, long watts) {
+            if (joules <= 0 || watts <= 0) throw new IllegalArgumentException();
+            this.tier = tier;
+            this.role = role;
+            capacity = units(joules);
+            limit = watts;
+        }
+
+        long remaining(long tick) {
+            if (epoch != tick) {
+                epoch = tick;
+                used = 0;
+            }
+            return limit - used;
+        }
+    }
+
+    private static class Wire {
+        final int tier;
+        final long limit;
+        long epoch = Long.MIN_VALUE, used;
+
+        Wire(Cable c) {
+            tier = c.tier();
+            limit = c.watts();
+        }
+
+        long remaining(long tick) {
+            if (epoch != tick) {
+                epoch = tick;
+                used = 0;
+            }
+            return limit - used;
+        }
+    }
+
+    // Share prefixes of routes. Every path using a cable sees the same meter.
+    private static final class Path {
+        final Path previous;
+        final Wire wire;
+        final BlockPos pos;
+
+        Path(BlockPos p, Path prev, Wire w) {
+            pos = p;
+            previous = prev;
+            wire = w;
+        }
+    }
+
+    private static final class Route {
+        final BlockPos target;
+        final Path path;
+
+        Route(BlockPos target, Path path) {
+            this.target = target;
+            this.path = path;
+        }
+    }
+
+    private final Map<BlockPos, Wire> meters = new HashMap<>();
+
+    private static final class Wiring {
+        final List<Route> links = new ArrayList<>();
+        final Set<Long> chunks = new HashSet<>();
+    }
+
+    private final Map<BlockPos, Wiring> routes = new HashMap<>();
+    private final Map<Long, Set<BlockPos>> watched = new HashMap<>();
+
+    private static long key(BlockPos p) {
+        return ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4);
+    }
+
+    private void watch(Wiring wiring, BlockPos p) {
+        long k = key(p);
+        wiring.chunks.add(k);
+        watched.computeIfAbsent(k, x -> new HashSet<>()).add(p);
+    }
+
+    void changed(BlockPos p) {
+        long k = key(p);
+        Set<BlockPos> affected = watched.get(k);
+        if (affected == null || !affected.remove(p)) return;
+        routes.values().removeIf(r -> r.chunks.contains(k));
+        meters.remove(p);
+    }
+
+    void chunk(long k) {
+        Set<BlockPos> positions = watched.remove(k);
+        if (positions == null) return;
+        routes.values().removeIf(r -> r.chunks.contains(k));
+        for (BlockPos p : positions) meters.remove(p);
+    }
+
+    private List<Route> find(World world, BlockPos start, int tier) {
+        Wiring wiring = routes.get(start);
+        if (wiring != null) return wiring.links;
+        wiring = new Wiring();
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<Path> queue = new ArrayDeque<>();
+        queue.add(new Path(start, null, null));
+        seen.add(start);
+        watch(wiring, start);
+        while (!queue.isEmpty()) {
+            Path path = queue.remove();
+            for (EnumFacing face : EnumFacing.values()) {
+                BlockPos p = path.pos.offset(face);
+                if (!seen.add(p)) continue;
+                watch(wiring, p);
+                if (!world.isBlockLoaded(p)) continue;
+                Block b = world.getBlockState(p).getBlock();
+                if (b instanceof Cable) {
+                    Cable cable = (Cable) b;
+                    if (cable.tier() == tier)
+                        queue.add(
+                                new Path(p, path, meters.computeIfAbsent(p, k -> new Wire(cable))));
+                } else if (path.wire != null && b instanceof Connector)
+                    wiring.links.add(new Route(p, path));
+                else if (path.wire == null)
+                    seen.remove(p); // a neighboring machine can also be wired
+            }
+        }
+        routes.put(start, wiring);
+        return wiring.links;
+    }
+
+    // Consumers pull from generation first. Only the remaining surplus charges storage.
+    long exchange(World w, BlockPos start, Port own, Role other, long requested) {
+        boolean pull = own.role == Role.LOAD;
+        if (pull ? other == Role.LOAD : own.role != Role.SOURCE || other == Role.SOURCE) return 0;
+        long tick = w.getTotalWorldTime();
+        long left =
+                Math.min(
+                        Math.min(requested, own.remaining(tick)),
+                        pull ? own.capacity - own.energy : own.energy);
+        if (left <= 0) return 0;
+        long initial = left;
+        for (Route route : find(w, start, own.tier)) {
+            if (!w.isBlockLoaded(route.target)) continue;
+            TileEntity tile = w.getTileEntity(route.target);
+            if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
+            Port peer = ((Endpoint) tile).power();
+            if (peer.role != other || peer.tier != own.tier || peer == own) continue;
+            Port src = pull ? peer : own, dst = pull ? own : peer;
+            long n =
+                    Math.min(
+                            Math.min(left, peer.remaining(tick)),
+                            Math.min(src.energy, dst.capacity - dst.energy));
+            for (Path p = route.path; n > 0 && p.wire != null; p = p.previous)
+                n = Math.min(n, p.wire.remaining(tick));
+            if (n <= 0) continue;
+            for (Path p = route.path; p.wire != null; p = p.previous) p.wire.used += n;
+            src.energy -= n;
+            dst.energy += n;
+            src.used += n;
+            dst.used += n;
+            w.markChunkDirty(route.target, tile);
+            if (pull && src.role == Role.SOURCE) wake(route.target, Role.SOURCE);
+            left -= n;
+            if (left == 0) break;
+        }
+        return initial - left;
+    }
+
+    // Retain positions only. Empty and blocked furnaces wake on inventory changes.
+    private final Set<BlockPos> generators = new LinkedHashSet<>(), jobs = new LinkedHashSet<>();
+    private final List<ElectricTile> sources = new ArrayList<>(), loads = new ArrayList<>();
+    // Stagger dry and saturated turbines. A power draw wakes a parked source immediately.
+    private final Map<Integer, Set<BlockPos>> parked = new HashMap<>();
+
+    private int bucket(BlockPos p) {
+        return Math.floorMod(-p.hashCode(), HZ);
+    }
+
+    void wake(BlockPos p, Role role) {
+        if (role == Role.SOURCE && generators.add(p)) {
+            Set<BlockPos> set = parked.get(bucket(p));
+            if (set != null) set.remove(p);
+        }
+        if (role == Role.LOAD) jobs.add(p);
+    }
+
+    void forget(BlockPos p) {
+        generators.remove(p);
+        jobs.remove(p);
+        Set<BlockPos> set = parked.get(bucket(p));
+        if (set != null) set.remove(p);
+    }
+
+    void park(BlockPos p) {
+        generators.remove(p);
+        parked.computeIfAbsent(bucket(p), k -> new HashSet<>()).add(p);
+    }
+
+    private void collect(World w, Set<BlockPos> set, List<ElectricTile> list) {
+        for (Iterator<BlockPos> it = set.iterator(); it.hasNext(); ) {
+            BlockPos p = it.next();
+            TileEntity t = w.isBlockLoaded(p) ? w.getTileEntity(p) : null;
+            if (!(t instanceof ElectricTile) || t.isInvalid()) {
+                it.remove();
+                continue;
+            }
+            list.add((ElectricTile) t);
+        }
+    }
+
+    void tick(World w) {
+        Set<BlockPos> due = parked.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
+        if (due != null && !due.isEmpty()) {
+            generators.addAll(due);
+            due.clear();
+        }
+        if (jobs.isEmpty() && generators.isEmpty()) return;
+        collect(w, generators, sources);
+        collect(w, jobs, loads);
+        try {
+            for (ElectricTile t : sources) t.generate();
+            // Rotate priority when supply is limited.
+            int count = loads.size();
+            for (int i = 0; i < count; i++) {
+                ElectricTile t =
+                        loads.get((int) Math.floorMod(w.getTotalWorldTime() + i, (long) count));
+                if (!t.run(this)) jobs.remove(t.getPos());
+            }
+            for (ElectricTile t : sources) {
+                Port p = t.power();
+                if (p.energy == 0) {
+                    if (t.steam == 0) park(t.getPos());
+                    continue;
+                }
+                long moved = exchange(w, t.getPos(), p, Role.STORAGE, p.limit);
+                // After storage fills, surplus may precharge otherwise idle machines.
+                moved += exchange(w, t.getPos(), p, Role.LOAD, p.limit - moved);
+                if (moved > 0) w.markChunkDirty(t.getPos(), t);
+                else if (p.capacity - p.energy < p.limit
+                        || (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit))
+                    park(t.getPos());
+            }
+        } finally {
+            sources.clear();
+            loads.clear();
+        }
+    }
+}

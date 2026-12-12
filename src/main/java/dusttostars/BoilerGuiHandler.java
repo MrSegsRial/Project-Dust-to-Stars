@@ -12,6 +12,7 @@ public class BoilerGuiHandler implements IGuiHandler {
     @Override public Container getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
 if(id==4)return new Journal.Menu(player,null);
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
+if(id==5 && tile instanceof ElectricTile)return new PowerMenu(player.inventory,(ElectricTile)tile);
 if(id==3 && tile instanceof FactoryBlock.Drive)return new Journal.Menu(player,(FactoryBlock.Drive)tile);
         if (id == 2 && tile instanceof Kiln.KilnTile) return new KilnContainer(player.inventory, (Kiln.KilnTile)tile);
         if (id == 1 && tile instanceof SteamMachine.MachineTile)
@@ -21,6 +22,7 @@ if(id==3 && tile instanceof FactoryBlock.Drive)return new Journal.Menu(player,(F
 
     @Override public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
         Container container = getServerGuiElement(id, player, world, x, y, z);
+if(container instanceof PowerMenu)return new PowerScreen((PowerMenu)container);
 if(container instanceof Journal.Menu)return new FieldScreen((Journal.Menu)container);
         if (container instanceof KilnContainer) return new KilnScreen((KilnContainer)container);
         if (container instanceof MachineContainer) return new MachineScreen((MachineContainer) container);

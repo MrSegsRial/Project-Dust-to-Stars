@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.1.2
+# Project Dust to Stars v0.2.0
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,13 +6,50 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## Tier 2 · The Electrical Revolution
+
+Back up your v0.1.2 world and replace the old JAR. The Star Atlas still covers Tiers 0 and 1. The four new blocks are in the Creative tab and JEI.
+
+### First electrical line
+
+1. Run a bronze pipe from a hot boiler or a steam tank controller to a **Primitive Steam Turbine**. One continuously boiling boiler can supply one turbine. A tank can fill the turbine's steam reserve faster.
+2. Connect the turbine to an **Electric Furnace** with at least one **Primitive Cable**. Sneak while placing cables against a machine. Attach **Basic Energy Storage** to the same cable as a branch. Machines accept connections on all faces. They do not relay electricity, so keep the cable run continuous.
+3. Right-click each block to inspect its buffer and rated power. Put iron ore in the furnace's left slot or feed it through the existing item pipes. Extract ingots from the right slot. A blocked output pauses work. Cutting power lets the furnace use its reserve before it pauses. Changing the input material resets progress.
+4. Stored energy, steam and job progress survive saving and reloading. Breaking a block drops its inventory and clears the internal buffers.
+
+| Block | Standard rating | Capacity or job |
+| --- | --- | --- |
+| Primitive Steam Turbine | 100 mB/s of steam produces 200 W | 2,000 mB steam and 2,000 J |
+| Primitive Cable | 400 W shared across transfers | Lossless |
+| Basic Energy Storage | 400 W combined charge and discharge | 60,000 J |
+| Electric Furnace | 160 W | 60 ticks (3 s), 480 J per item, 960 J buffer |
+
+One watt is one joule per second. At 20 ticks per second the turbine produces 10 J per tick and the furnace spends 8 J per active tick. With steady steam and room in storage, one furnace leaves 40 W for storage. Active loads take priority. Surplus charges storage, then furnace reserves. Batteries cannot charge one another. The turbine stops consuming steam when its buffer fills.
+
+### Crafting grids
+
+Read each row left to right. The cable recipe uses two rows and makes six cables. Each other grid makes one block.
+
+| Block | First row | Second row | Third row |
+| --- | --- | --- | --- |
+| Turbine | Bronze pipe, steel rotor, bronze pipe | Copper coil, Steam Revolution Assembly, copper coil | Bronze pipe, reinforced casing, bronze pipe |
+| Cable | 3 wool of any color | 3 copper wires | Empty |
+| Storage | Lead plate, redstone dust, lead plate | Copper coil, reinforced casing, copper coil | Lead plate, redstone dust, lead plate |
+| Furnace | Steel plate, copper coil, steel plate | Primitive cable, Steam Furnace, primitive cable | Steel plate, copper coil, steel plate |
+
+### Configuration and routing
+
+Edit the `electricity` section in `config/dusttostars.cfg` and restart. Use positive whole numbers for `turbineWatts`, `furnaceWatts`, `cableWatts`, `storageWatts`, `storageJoules`, `turbineBufferJoules`, `furnaceBufferJoules`, `steamCapacityMB`, `steamMBPerSecond` and `smeltTicks`. Machine buffers have a minimum of one tick of rated power. Lowering capacity clips excess stored energy on load.
+
+Transfers use 64-bit watt-ticks (1/20 J) and the mod's own electrical network. Each endpoint pair uses a cached shortest cable path in loaded chunks. Branches share the rating of each common segment. Parallel routes between the same endpoints do not stack. Edits to watched connections and chunk changes invalidate affected routes. Cables and storage have no ticking tile logic. Empty or blocked furnaces sleep until inventory changes. A dry or saturated turbine checks again within a second.
+
 ## The Star Atlas
 
 Right-click your quest book. Each player gets one on first login after updating. Craft a replacement with paper and coal. T0 contains six Foundations quests. T1 has 18 Steam Age quests. Drag the star chart to pan, scroll to zoom and click an item to read its quest. The arrows cycle through the chapter. Focus brings the selected node back into view. Lines suggest a progression and leave you free to claim quests in any order. T2 through T9 are reserved. Gold markers mean ready and teal means claimed. Carry the pictured item in your inventory and click Claim reward. It stays yours. Each reward is available once per player, in any order, even if you replace the book.
 
 ## The Steam Revolution
 
-Back up your world and replace the old mod JAR before loading v0.1.2. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
+Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
 
 ### First automatic line
 
@@ -160,6 +197,6 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.2.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.0.jar` in the Minecraft mods folder.
 
 The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.

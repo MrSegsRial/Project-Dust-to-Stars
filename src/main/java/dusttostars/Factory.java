@@ -56,7 +56,7 @@ final class Factory {
                                 .setRegistryName(DustToStars.ID, "reinforced_casing")
                                 .setTranslationKey("dusttostars.reinforced_casing"),
                 IMPROVED = new Kiln(true, "improved_steel_smelter"));
-        for (Block b : blocks) registry.register(b);
+        Electrical.register(blocks);for (Block b : blocks) registry.register(b);
     }
 
     static void prepare(List<Item> pending) {
@@ -66,7 +66,7 @@ final class Factory {
             items.add(DustToStars.preparePart(pending, new Item(), name));
     }
 
-    static void tiles() {
+    static void tiles() {Electrical.tiles();
         GameRegistry.registerTileEntity(
                 FactoryBlock.Drive.class, new ResourceLocation("dusttostars:drive"));
         GameRegistry.registerTileEntity(

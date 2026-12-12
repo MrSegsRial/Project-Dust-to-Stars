@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dusttostars:basic_energy_storage",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "dusttostars:basic_energy_storage",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dusttostars:basic_energy_storage",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dusttostars:basic_energy_storage",
+      "y": 270
+    }
+  }
+}

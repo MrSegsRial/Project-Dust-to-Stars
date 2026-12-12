@@ -146,3 +146,8 @@ dusttostars.filter.busy=Deliver buffered items before switching direction
 tile.dusttostars.extraction_pipe.name=Primitive Extraction Pipe
 tile.dusttostars.insertion_pipe.name=Primitive Insertion Pipe
 item.dusttostars.quest_book.name=Quest Book - The Star Atlas
+
+tile.dusttostars.primitive_steam_turbine.name=Primitive Steam Turbine
+tile.dusttostars.basic_energy_storage.name=Basic Energy Storage
+tile.dusttostars.electric_furnace.name=Electric Furnace
+tile.dusttostars.primitive_cable.name=Primitive Cable

@@ -38,8 +38,9 @@ public class BronzePipe extends Block {
         for (EnumFacing side : EnumFacing.values()) {
             Block b = world.getBlockState(pos.offset(side)).getBlock();
             state = state.withProperty(LINKS[side.getIndex()],
+                    this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector :
                     this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(world.getBlockState(pos.offset(side))) :
-                    b == this || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
+                    b == this || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }
@@ -73,7 +74,7 @@ public class BronzePipe extends Block {
         return received;
     }
 
-    private static int take(World world, BlockPos p, int amount, int reserve) {
+    static int take(World world, BlockPos p, int amount, int reserve) {
         if (!world.isBlockLoaded(p)) return 0;
         TileEntity tile = world.getTileEntity(p);
         FluidTank source;

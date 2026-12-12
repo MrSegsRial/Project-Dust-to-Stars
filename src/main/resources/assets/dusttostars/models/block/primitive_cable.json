@@ -1,0 +1,47 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bronze": "blocks/coal_block",
+    "rim": "blocks/gold_block",
+    "plate": "blocks/diamond_block",
+    "dark": "blocks/obsidian",
+    "light": "blocks/diamond_block",
+    "blue": "blocks/diamond_block",
+    "silver": "blocks/gold_block",
+    "particle": "#bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze"
+        },
+        "down": {
+          "texture": "#bronze"
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "north": {
+          "texture": "#bronze"
+        },
+        "south": {
+          "texture": "#bronze"
+        }
+      }
+    }
+  ]
+}

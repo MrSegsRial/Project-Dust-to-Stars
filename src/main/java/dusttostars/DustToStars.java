@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.1.2",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.0",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -65,7 +65,7 @@ public class DustToStars {
  static boolean generate=true;
  @Mod.EventHandler public void pre(FMLPreInitializationEvent e){
   Configuration c=new Configuration(e.getSuggestedConfigurationFile());
-  c.load();
+  c.load(); Electrical.configure(c);
   generate=c.getBoolean("enabled","worldgen",true,"Generate ores in new overworld chunks");
   for(int i=0;i<METALS.length;i++) VEINS[i]=c.getInt(METALS[i]+"Veins","worldgen",VEINS[i],0,32,"Attempts per chunk");
   if(c.hasChanged()) c.save();
