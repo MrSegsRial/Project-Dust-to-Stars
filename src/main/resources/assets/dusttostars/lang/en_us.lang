@@ -1,0 +1,10 @@
+tile.dusttostars.copper_ore.name=Copper Ore
+tile.dusttostars.tin_ore.name=Tin Ore
+tile.dusttostars.lead_ore.name=Lead Ore
+tile.dusttostars.tungsten_ore.name=Tungsten Ore
+item.dusttostars.copper_ingot.name=Copper Ingot
+item.dusttostars.tin_ingot.name=Tin Ingot
+item.dusttostars.lead_ingot.name=Lead Ingot
+item.dusttostars.tungsten_ingot.name=Tungsten Ingot
+item.dusttostars.bronze_ingot.name=Bronze Ingot
+item.dusttostars.steel_ingot.name=Steel Ingot

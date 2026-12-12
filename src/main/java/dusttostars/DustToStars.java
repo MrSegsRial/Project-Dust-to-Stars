@@ -1,0 +1,87 @@
+package dusttostars;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraft.world.gen.feature.WorldGenMinable;
+import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.IWorldGenerator;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.oredict.OreDictionary;
+
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.1",acceptedMinecraftVersions="[1.12.2]")
+@Mod.EventBusSubscriber(modid=DustToStars.ID)
+public class DustToStars {
+ public static final String ID="dusttostars";
+ static final String[] METALS={"copper","tin","lead","tungsten"};
+ static final String[] INGOTS={"copper","tin","lead","tungsten","bronze","steel"};
+ static final Block[] ORES=new Block[4];
+ static final Item[] ITEMS=new Item[6];
+ static final int[] VEINS={8,6,5,3}, HEIGHTS={64,48,32,16}, SIZES={7,6,5,3};
+ static boolean generate=true;
+ @Mod.EventHandler public void pre(FMLPreInitializationEvent e){
+  Configuration c=new Configuration(e.getSuggestedConfigurationFile());
+  c.load();
+  generate=c.getBoolean("enabled","worldgen",true,"Generate ores in new overworld chunks");
+  for(int i=0;i<METALS.length;i++) VEINS[i]=c.getInt(METALS[i]+"Veins","worldgen",VEINS[i],0,32,"Attempts per chunk");
+  if(c.hasChanged()) c.save();
+  GameRegistry.registerWorldGenerator(new Generator(),0);
+ }
+ @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){
+  for(int i=0;i<METALS.length;i++){
+   Block b=new Block(Material.ROCK).setHardness(3).setResistance(5).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
+   b.setHarvestLevel("pickaxe",i==3?2:1);
+   b.setRegistryName(ID,METALS[i]+"_ore").setUnlocalizedName(ID+"."+METALS[i]+"_ore");
+   ORES[i]=b; e.getRegistry().register(b);
+  }
+ }
+ @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){
+  for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
+  for(int i=0;i<INGOTS.length;i++){
+   Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setUnlocalizedName(ID+"."+INGOTS[i]+"_ingot");
+   ITEMS[i]=a; e.getRegistry().register(a);
+  }
+ }
+ static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}
+ @Mod.EventHandler public void init(FMLInitializationEvent e){
+  for(int i=0;i<METALS.length;i++){
+   OreDictionary.registerOre("ore"+cap(METALS[i]),ORES[i]);
+   if(i<3) GameRegistry.addSmelting(ORES[i],new ItemStack(ITEMS[i]),0.5f);
+  }
+  for(int i=0;i<INGOTS.length;i++) OreDictionary.registerOre("ingot"+cap(INGOTS[i]),ITEMS[i]);
+ }
+ @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
+ public static class Client {
+  @SubscribeEvent public static void models(ModelRegistryEvent e){
+   for(Block b:ORES) model(Item.getItemFromBlock(b));
+   for(Item i:ITEMS) model(i);
+  }
+  static void model(Item i){ModelLoader.setCustomModelResourceLocation(i,0,new ModelResourceLocation(i.getRegistryName(),"inventory"));}
+ }
+ static class Generator implements IWorldGenerator {
+  public void generate(Random r,int x,int z,World w,IChunkGenerator g,IChunkProvider p){
+   if(!generate||w.provider.getDimension()!=0)return;
+   for(int i=0;i<ORES.length;i++){
+    WorldGenMinable vein=new WorldGenMinable(ORES[i].getDefaultState(),SIZES[i]);
+    for(int j=0;j<VEINS[i];j++) vein.generate(w,r,new BlockPos(x*16+r.nextInt(16),5+r.nextInt(HEIGHTS[i]-4),z*16+r.nextInt(16)));
+   }
+  }
+ }
+}
