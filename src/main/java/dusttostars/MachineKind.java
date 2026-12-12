@@ -25,6 +25,9 @@ enum MachineKind {
     }
 
     static {
+        CRUSHER.recipes.put("minecraft:cobblestone", new Product("crushed_stone", 1));
+        CRUSHER.recipes.put("minecraft:stone", new Product("crushed_stone", 1));
+        CRUSHER.recipes.put("minecraft:coal", new Product("coal_dust", 1));
         for (String metal : METALS) {
             String ingot = base(metal) + "_ingot";
             String part = "dusttostars:" + metal;

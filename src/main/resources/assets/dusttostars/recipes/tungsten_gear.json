@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:tungsten_ingot"
+    },
+    "P": {
+      "item": "dusttostars:tungsten_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:tungsten_gear",
+    "count": 1
+  }
+}

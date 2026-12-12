@@ -99,7 +99,9 @@ public class SteamMachine extends BlockHorizontal {
         private void workSound(MachineKind kind) {
             SoundEvent sound;
             switch (kind) {
-                case PRESS: sound = SoundEvents.BLOCK_ANVIL_HIT; break;
+                case PRESS:
+                    world.playSound(null, pos, DustToStars.STRIKE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    return;
                 case CRUSHER: sound = SoundEvents.BLOCK_STONE_BREAK; break;
                 case ROLLER: sound = SoundEvents.BLOCK_PISTON_EXTEND; break;
                 case CUTTER: sound = SoundEvents.ENTITY_SHEEP_SHEAR; break;

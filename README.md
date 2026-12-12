@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.0.7
+# Project Dust to Stars v0.0.8
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -17,20 +17,42 @@ Run bronze pipes from a boiler or a completed steam tank controller to any machi
 | Steam Roller | Plate | 1 sheet | 200 mB | 2 s |
 | Steam Wire Cutter | Rod | 2 wires | 100 mB | 1 s |
 
-The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Steel still needs an existing ingot supply.
+The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Make your first steel ingots in the steel smelter.
 
 The orange arrow shows job progress. The vertical gauge on the left shows the 2,000 mB internal steam reserve. Connected machines draw up to 200 mB per second even while idle, until full. A charged machine can keep working after disconnecting the pipe. Each running machine needs 100 mB per second, the output of one continuously boiling boiler. If steam runs out or the output slot is blocked, progress pauses. Replacing the input with another material resets progress. Each machine has its own working sound. Every completed job releases a white puff and a hiss from the front. Breaking a machine drops its items and loses buffered steam and progress.
 
-### Crafting the machines
+### Mechanical parts and machine recipes
 
-| Machine | Top row | Middle row | Bottom row |
-| --- | --- | --- | --- |
-| Steam Press | BIB | PTP | BIB |
-| Steam Crusher | BIB | PFP | BIB |
-| Steam Roller | BRB | PTP | BRB |
-| Steam Wire Cutter | BSB | PTP | BIB |
+Use the manual anvil for your first plates. These parts need no steam.
 
-B = bronze plate, I = iron plate, P = bronze pipe, T = piston, F = furnace, R = iron block, S = shears.
+- **Gear** — surround a matching plate with four ingots in a cross. Works with all eight metals.
+- **Bearing** — put plates above and below the empty center and ingots on the left and right. Makes two. Use iron or bronze throughout.
+- **Piston** — place three plates along the top, an ingot in the middle and a bearing below it. Use iron or bronze throughout.
+- **Bronze machine casing** — surround an empty center with eight bronze plates.
+
+For each steam machine, place a bronze machine casing in the center, bronze pipes on either side and bronze plates in all four corners. Fill the remaining two positions as follows.
+
+| Machine | Top center | Bottom center |
+| --- | --- | --- |
+| Steam Press | Bronze piston | Iron plate |
+| Steam Crusher | Iron gear | Iron piston |
+| Steam Roller | Bronze gear | Bronze bearing |
+| Steam Wire Cutter | Shears | Iron bearing |
+
+## Coke and steel
+
+Build two hollow 3×3×3 cubes. Each needs 25 wall blocks and one controller. Leave the central block empty and put the controller in the center of a vertical face. Place it from outside so the front faces you. Right-click it to see progress, remaining time and missing requirements.
+
+| Structure | Walls | Input | Output | Time |
+| --- | --- | --- | --- | --- |
+| Coke Oven | Brick blocks | 1 coal | 1 coke | 15 s |
+| Steel Smelter | Refractory bricks | 1 iron ingot + 1 coke | 1 steel ingot | 30 s |
+
+Craft the coke oven controller by surrounding a furnace with eight brick blocks. Use regular coal, not charcoal.
+
+For the smelter, crush stone or cobblestone into crushed stone and coal into coal dust in the Steam Crusher. Mix one clay ball, one crushed stone and one coal dust anywhere on the crafting grid for four fireclay. Fire each fireclay in a furnace for one refractory brick block. Eight batches yield 32 blocks, enough for the shell and controller.
+
+Craft the steel smelter controller with a furnace in the center, four refractory bricks in the corners, iron gears above and below, and iron pistons on the left and right. Neither structure requires steam. Ingredients are consumed only when a job finishes. Incomplete walls, missing ingredients or blocked output pause the timer.
 
 ## Primitive Steam Boiler
 
@@ -67,4 +89,4 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.7.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.8.jar` in the Minecraft mods folder.

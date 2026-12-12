@@ -1,25 +1,29 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "BRB",
-    "PTP",
-    "BRB"
+    "BAB",
+    "PCP",
+    "BDB"
   ],
   "key": {
     "B": {
       "item": "dusttostars:bronze_plate"
     },
-    "R": {
-      "item": "minecraft:iron_block"
+    "A": {
+      "item": "dusttostars:bronze_gear"
     },
     "P": {
       "item": "dusttostars:bronze_pipe"
     },
-    "T": {
-      "item": "minecraft:piston"
+    "C": {
+      "item": "dusttostars:bronze_machine_casing"
+    },
+    "D": {
+      "item": "dusttostars:bronze_bearing"
     }
   },
   "result": {
-    "item": "dusttostars:steam_roller"
+    "item": "dusttostars:steam_roller",
+    "count": 1
   }
 }

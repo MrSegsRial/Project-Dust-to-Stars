@@ -1,25 +1,29 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "BIB",
-    "PTP",
-    "BIB"
+    "BAB",
+    "PCP",
+    "BDB"
   ],
   "key": {
     "B": {
       "item": "dusttostars:bronze_plate"
     },
-    "I": {
-      "item": "dusttostars:iron_plate"
+    "A": {
+      "item": "dusttostars:bronze_piston"
     },
     "P": {
       "item": "dusttostars:bronze_pipe"
     },
-    "T": {
-      "item": "minecraft:piston"
+    "C": {
+      "item": "dusttostars:bronze_machine_casing"
+    },
+    "D": {
+      "item": "dusttostars:iron_plate"
     }
   },
   "result": {
-    "item": "dusttostars:steam_press"
+    "item": "dusttostars:steam_press",
+    "count": 1
   }
 }

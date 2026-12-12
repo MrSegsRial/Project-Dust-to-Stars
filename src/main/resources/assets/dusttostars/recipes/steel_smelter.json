@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "PFP",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "item": "dusttostars:refractory_bricks"
+    },
+    "G": {
+      "item": "dusttostars:iron_gear"
+    },
+    "P": {
+      "item": "dusttostars:iron_piston"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steel_smelter",
+    "count": 1
+  }
+}

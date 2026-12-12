@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "dusttostars:crushed_stone"
+    },
+    {
+      "item": "dusttostars:coal_dust"
+    }
+  ],
+  "result": {
+    "item": "dusttostars:fireclay",
+    "count": 4
+  }
+}

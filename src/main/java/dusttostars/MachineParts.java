@@ -14,6 +14,11 @@ final class MachineParts {
 
     static void register(RegistryEvent.Register<Item> event) {
         for (String metal : MachineKind.METALS) {
+            for (String form : new String[]{"gear","bearing","piston"}) {
+                if (!form.equals("gear") && !metal.equals("bronze") && !metal.equals("iron")) continue;
+                String part = metal + "_" + form;
+                added.put(part, DustToStars.registerPart(event, new Item(), part));
+            }
             for (String form : new String[]{"rod", "sheet", "wire", "plate", "dust"}) {
                 if (form.equals("plate") && !metal.equals("steel")) continue;
                 if (form.equals("dust") && (metal.equals("copper") || metal.equals("tin") || metal.equals("bronze"))) continue;
@@ -36,7 +41,7 @@ final class MachineParts {
     }
 
     static MachineKind.Product recipe(MachineKind kind, ItemStack input) {
-        if (input.isEmpty()) return null;
+        if (input.isEmpty() || input.getMetadata() != 0) return null;
         return kind.recipes.get(input.getItem().getRegistryName().toString());
     }
 
