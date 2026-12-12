@@ -7,13 +7,14 @@ public class BoilerCycleTest {
     private final BoilerCycle cycle = new BoilerCycle();
     private int ash;
 
-    @Test public void eachSlotAddsTwoDegreesPerSecond() {
+    @Test public void eachSlotAddsThreeDegreesOverTwoSeconds() {
         cycle.addBucket();
         for (int i = 0; i < 3; i++) {
             cycle.burn[i] = 80;
             int before = cycle.heat;
             assertTrue(cycle.advance(0, 64, slot -> 0, () -> ash++));
-            assertEquals(2 * (i + 1), cycle.heat - before);
+            assertTrue(cycle.advance(0, 64, slot -> 0, () -> ash++));
+            assertEquals(3 * (i + 1), cycle.heat - before);
         }
         assertEquals(1000, cycle.water);
     }
@@ -59,6 +60,14 @@ public class BoilerCycleTest {
         assertEquals(990, cycle.water);
         assertEquals(1, ash);
         assertFalse(cycle.advance(0, 64, i -> 0, () -> ash++));
-        assertEquals(99, cycle.heat);
+        assertEquals(100, cycle.heat);
+    }
+
+    @Test public void heatKeepsRisingWhileProducingSteam() {
+        cycle.addBucket();
+        cycle.heat = 99;
+        for (int i = 0; i < 75; i++) assertTrue(cycle.advance(0, 64, slot -> 80, () -> ash++));
+        assertEquals(200, cycle.heat);
+        assertEquals(250, cycle.water);
     }
 }

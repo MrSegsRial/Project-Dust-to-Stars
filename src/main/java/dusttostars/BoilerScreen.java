@@ -53,7 +53,8 @@ class BoilerScreen extends GuiContainer {
         tank(11, values[0], BoilerCycle.WATER_CAPACITY, 0xFF368DE0);
         tank(147, values[1], BoilerCycle.STEAM_CAPACITY, 0xFFC6DDE4);
         frame(39, 33, 98, 10, 0xFFAC7745, 0xFF1B1817);
-        drawRect(41, 35, 41 + 94 * values[2] / 100, 41, 0xFFFF8338);
+        drawRect(41, 35, 41 + 94 * values[2] / BoilerCycle.MAX_HEAT, 41, 0xFFFF8338);
+        drawRect(88, 34, 89, 42, 0xFFFFE5AB);
         for (Slot slot : inventorySlots.inventorySlots)
             frame(slot.xPos - 1, slot.yPos - 1, 18, 18, 0xFF181719, 0xFF817B75);
         for (int i = 0; i < 3; i++)

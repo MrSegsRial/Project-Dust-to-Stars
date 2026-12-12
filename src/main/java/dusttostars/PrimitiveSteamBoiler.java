@@ -9,6 +9,8 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraft.item.ItemStack;
@@ -84,6 +86,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         if (held.getItem() == Items.WATER_BUCKET && boiler.cycle.addBucket()) {
             if (!player.capabilities.isCreativeMode) player.setHeldItem(hand, new ItemStack(Items.BUCKET));
             boiler.markDirty();
+            world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.BLOCKS, 0.7F, 1.0F);
         } else if (held.isEmpty() && player.isSneaking()) {
             boiler.steam.drain(1000, true);
         } else {
@@ -141,10 +144,11 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
             ticks = 0;
             IBlockState state = world.getBlockState(pos);
             if (state.getBlock() != DustToStars.BOILER) return;
+            if (steam.getFluidAmount() > 0) BronzePipe.transfer(world, pos, steam);
             int oldHeat = cycle.heat;
             int ashSpace = DustToStars.ASH.getItemStackLimit() - inventory.getStackInSlot(3).getCount();
             boolean active = cycle.advance(steam.getFluidAmount(), ashSpace, this::consumeFuel, this::addAsh);
-            if (active && cycle.heat == BoilerCycle.BOILING)
+            if (active && cycle.heat >= BoilerCycle.BOILING)
                 steam.fillInternal(new FluidStack(FluidRegistry.getFluid("steam"), BoilerCycle.STEAM_PER_BATCH), true);
             if (active || oldHeat != cycle.heat) markDirty();
             if (state.getValue(LIT) != active) world.setBlockState(pos, state.withProperty(LIT, active), 3);
@@ -163,6 +167,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
             super.writeToNBT(tag);
             tag.setInteger("Water", cycle.water);
             tag.setInteger("Heat", cycle.heat);
+            tag.setInteger("HalfDegree", cycle.halfDegree);
             tag.setIntArray("Burn", cycle.burn.clone());
             tag.setTag("Fuel", inventory.serializeNBT());
             tag.setTag("Steam", steam.writeToNBT(new NBTTagCompound()));
@@ -173,6 +178,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
             super.readFromNBT(tag);
             cycle.water = tag.getInteger("Water");
             cycle.heat = tag.getInteger("Heat");
+            cycle.halfDegree = tag.getInteger("HalfDegree");
             int[] burn = tag.getIntArray("Burn");
             System.arraycopy(burn, 0, cycle.burn, 0, Math.min(burn.length, cycle.burn.length));
             inventory.deserializeNBT(tag.getCompoundTag("Fuel"));
