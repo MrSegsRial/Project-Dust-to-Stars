@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.2.1",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.3",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -34,6 +34,8 @@ public class DustToStars {
  static final String[] INGOTS={"copper","tin","lead","tungsten","bronze","steel"};
  static final String[] PLATE_METALS={"iron","gold","copper","tin","lead","bronze","tungsten"};
  static final Item[] PLATES=new Item[7], HAMMERS=new Item[3];
+ static final Item[] DUSTS=new Item[3];
+ static Item ASH;
  static final Block[] ORES=new Block[4];
  static final Item[] ITEMS=new Item[6];
  static final int[] VEINS={8,6,5,3}, HEIGHTS={64,48,32,16}, SIZES={7,6,5,3};
@@ -62,7 +64,9 @@ public class DustToStars {
   }
   for(int i=0;i<PLATES.length;i++) PLATES[i]=registerPart(e,new Item(),PLATE_METALS[i]+"_plate");
   String[] names={"stone","iron","diamond"}; int[] durability={256,576,576};
-  for(int i=0;i<3;i++) HAMMERS[i]=registerPart(e,new Item().setMaxStackSize(1).setMaxDamage(durability[i]),names[i]+"_hammer");
+  for(int i=0;i<3;i++) HAMMERS[i]=registerPart(e,new Metallurgy.Hammer(i).setMaxStackSize(1).setMaxDamage(durability[i]),names[i]+"_hammer");
+  for(int i=0;i<3;i++) DUSTS[i]=registerPart(e,new Item(),new String[]{"copper","tin","bronze"}[i]+"_dust");
+  ASH=registerPart(e,new Item(),"ash");
  }
  static Item registerPart(RegistryEvent.Register<Item> e,Item a,String name){
  a.setRegistryName(ID,name).setTranslationKey(ID+"."+name).setCreativeTab(CreativeTabs.MATERIALS);
@@ -76,6 +80,7 @@ public class DustToStars {
   }
   for(int i=0;i<INGOTS.length;i++) OreDictionary.registerOre("ingot"+cap(INGOTS[i]),ITEMS[i]);
   for(int i=0;i<PLATES.length;i++) OreDictionary.registerOre("plate"+cap(PLATE_METALS[i]),PLATES[i]);
+  for(int i=0;i<3;i++){OreDictionary.registerOre("dust"+new String[]{"Copper","Tin","Bronze"}[i],DUSTS[i]);GameRegistry.addSmelting(DUSTS[i],new ItemStack(ITEMS[i==2?4:i]),0.5f);}
  }
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
@@ -84,6 +89,7 @@ public class DustToStars {
    for(Item i:ITEMS) model(i);
    for(Item i:PLATES) model(i);
    for(Item i:HAMMERS) model(i);
+   for(Item i:DUSTS) model(i);model(ASH);
   }
   static void model(Item i){ModelLoader.setCustomModelResourceLocation(i,0,new ModelResourceLocation(i.getRegistryName(),"inventory"));}
  }
