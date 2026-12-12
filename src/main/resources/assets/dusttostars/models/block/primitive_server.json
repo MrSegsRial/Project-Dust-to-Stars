@@ -2,7 +2,7 @@
   "parent": "block/orientable",
   "textures": {
     "front": "dusttostars:blocks/primitive_server",
-    "side": "dusttostars:blocks/reinforced_casing",
-    "top": "dusttostars:blocks/reinforced_casing"
+    "side": "dusttostars:blocks/obsidian_side",
+    "top": "dusttostars:blocks/obsidian_top"
   }
 }

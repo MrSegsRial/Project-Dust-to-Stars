@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["QGQ", "BCB", "PDP"],
+  "key": {
+    "Q": {"item":"minecraft:quartz_block","data":0},
+    "G": {"item":"minecraft:glass"},
+    "B": {"item":"dusttostars:primitive_circuit_board"},
+    "C": {"item":"dusttostars:reinforced_casing"},
+    "P": {"item":"dusttostars:steel_plate"},
+    "D": {"item":"dusttostars:data_connector"}
+  },
+  "result": {"item":"dusttostars:central_research_station"}
+}

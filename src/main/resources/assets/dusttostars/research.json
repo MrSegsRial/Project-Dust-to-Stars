@@ -1,0 +1,16 @@
+[
+  {"id":"iron","title":"Iron structure","samples":{"minecraft:iron_ingot":2},"sd":[8,0,0],"seconds":6,"cpu":60,"ram":32},
+  {"id":"steel","title":"Steel microstructure","samples":{"steel_ingot":2},"sd":[20,4,0],"seconds":10,"cpu":90,"ram":32},
+  {"id":"bronze","title":"Bronze gearing","samples":{"bronze_gear":1},"sd":[2,10,0],"seconds":8,"cpu":60,"ram":32},
+  {"id":"coil","title":"Coil inductance","samples":{"copper_coil":1,"iron_rod":1},"sd":[0,18,0],"seconds":10,"cpu":90,"ram":64},
+  {"id":"wafer","title":"Wafer geometry","samples":{"silicon_wafer":2},"sd":[0,0,8],"seconds":8,"cpu":60,"ram":32},
+  {"id":"transistor","title":"Transistor response","samples":{"transistor":2,"diode":1},"sd":[0,4,20],"seconds":12,"cpu":120,"gpu":60,"ram":64},
+  {"id":"board","title":"Circuit diagnostics","samples":{"primitive_circuit_board":1,"capacitor":2,"resistor":2,"copper_contact":4},"sd":[0,12,40],"seconds":16,"cpu":180,"gpu":100,"ram":128,"latency":1100},
+
+  {"id":"metals","title":"Advanced Metallurgy","icon":"steel_ingot","sd":[32,0,0],"seconds":40,"cpu":60,"ram":32},
+  {"id":"power","title":"Electrical Engineering","icon":"copper_coil","sd":[8,30,0],"seconds":50,"cpu":80,"ram":32},
+  {"id":"silicon","title":"Semiconductor Engineering","icon":"silicon_wafer","requires":["metals","power"],"sd":[30,16,16],"seconds":70,"cpu":120,"gpu":60,"ram":64},
+  {"id":"theory","title":"Computational Theory","icon":"p4_200","requires":["power"],"sd":[0,20,32],"seconds":80,"cpu":140,"gpu":80,"ram":96,"latency":1250},
+  {"id":"circuits","title":"Advanced Circuit Design","icon":"primitive_circuit_board","requires":["silicon","theory"],"sd":[20,40,56],"seconds":110,"cpu":220,"gpu":160,"ram":128,"latency":1050},
+  {"id":"eight","title":"Foundations of 8-bit Computing","icon":"g4_500","requires":["circuits"],"sd":[32,60,96],"seconds":150,"cpu":350,"gpu":300,"ram":256,"latency":900}
+]

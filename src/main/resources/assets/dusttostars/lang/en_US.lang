@@ -186,6 +186,8 @@ item.dusttostars.cooling_fan.name=Cooling Fan
 item.dusttostars.computer_casing.name=Computer Casing
 item.dusttostars.server_casing.name=Server Casing
 item.dusttostars.data_connector.name=Data Connector
-tile.dusttostars.primitive_computer.name=Primitive Computer
-tile.dusttostars.primitive_server.name=Primitive Server
+tile.dusttostars.primitive_computer.name=Computer
+tile.dusttostars.primitive_server.name=Server
 tile.dusttostars.primitive_data_cable.name=Primitive Data Cable
+
+tile.dusttostars.central_research_station.name=Central Research Station

@@ -12,11 +12,14 @@ import java.util.*;
 /** One cached network per loaded connected component. No tile or World references retained. */
 final class DataBus {
     static boolean link(Block b) {
-        return b == Electrical.computer || b == Electrical.server || b == Electrical.dataCable;
+        return b == Electrical.station
+                || b == Electrical.computer
+                || b == Electrical.server
+                || b == Electrical.dataCable;
     }
 
     static class Pool {
-        long connected, online, cpu, gpu, bytes, watts;
+        long connected, online, cpu, gpu, bytes, watts, latency;
         boolean wired;
     }
 
@@ -24,6 +27,8 @@ final class DataBus {
         final Set<BlockPos> nodes = new HashSet<>(), servers = new HashSet<>();
         final Set<Long> chunks = new HashSet<>();
         Pool total;
+        BlockPos firstStation, owner;
+        long lastWork = Long.MIN_VALUE;
         boolean wired;
     }
 
@@ -55,6 +60,9 @@ final class DataBus {
         while (!q.isEmpty()) {
             BlockPos pos = q.remove();
             Block block = w.getBlockState(pos).getBlock();
+            if (block == Electrical.station
+                    && (n.firstStation == null || pos.compareTo(n.firstStation) < 0))
+                n.firstStation = pos;
             if (block == Electrical.server) n.servers.add(pos);
             boolean wire = block == Electrical.dataCable;
             n.wired |= wire;
@@ -71,6 +79,47 @@ final class DataBus {
             }
         }
         return n;
+    }
+
+    // Claims are made only after a successful power reservation. A station keeps
+    // priority for the next tick, then relinquishes it automatically on a stall.
+    boolean available(World w, BlockPos at) {
+        Network n = members.get(at);
+        long tick = w.getTotalWorldTime();
+        return n == null || n.lastWork < tick - 1 || (n.lastWork != tick && at.equals(n.owner));
+    }
+
+    void claim(World w, BlockPos at) {
+        Network n = members.get(at);
+        n.owner = at;
+        n.lastWork = w.getTotalWorldTime();
+    }
+
+    ResearchTile station(ComputerTile terminal) {
+        World w = terminal.getWorld();
+        BlockPos p = terminal.getPos();
+        if (!terminal.online || terminal.isInvalid() || !w.isBlockLoaded(p) || terminal.server())
+            return null;
+        Network n = members.get(p);
+        if (n == null) n = discover(w, p);
+        BlockPos addr = n.lastWork >= w.getTotalWorldTime() - 1 ? n.owner : n.firstStation;
+        if (addr == null || !w.isBlockLoaded(addr)) return null;
+        TileEntity t = w.getTileEntity(addr);
+        return t instanceof ResearchTile && !t.isInvalid() ? (ResearchTile) t : null;
+    }
+
+    boolean linked(ComputerTile terminal, ResearchTile station) {
+        World w = terminal.getWorld();
+        if (terminal.isInvalid()
+                || !terminal.online
+                || !w.isBlockLoaded(terminal.getPos())
+                || terminal.server()
+                || station.isInvalid()
+                || station.getWorld() != w
+                || !w.isBlockLoaded(station.getPos())) return false;
+        Network n = members.get(terminal.getPos());
+        if (n == null) n = discover(w, terminal.getPos());
+        return n.nodes.contains(station.getPos()) && w.getTileEntity(station.getPos()) == station;
     }
 
     Pool totals(World w, BlockPos start) {
@@ -93,6 +142,7 @@ final class DataBus {
             p.gpu += s.gpu;
             p.bytes += s.bytes;
             p.watts += s.watts;
+            p.latency = Math.max(p.latency, s.latency);
         }
         return n.total = p;
     }

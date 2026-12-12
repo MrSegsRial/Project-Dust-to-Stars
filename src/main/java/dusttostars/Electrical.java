@@ -26,9 +26,10 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
         "electric_crusher",
         "primitive_computer",
         "primitive_server",
-        "primitive_data_cable"
+        "primitive_data_cable",
+        "central_research_station"
     };
-    static Electrical computer, server;
+    static Electrical computer, server, station;
     static Block dataCable;
 
     boolean host() {
@@ -70,10 +71,14 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
         blocks.add(computer = new Electrical(names[5], PowerGrid.Role.LOAD));
         blocks.add(server = new Electrical(names[6], PowerGrid.Role.LOAD));
         blocks.add(dataCable = new BronzePipe(names[7]));
+        blocks.add(station = new Electrical(names[8], PowerGrid.Role.LOAD));
         blocks.add(crusher = new Electrical(names[4], PowerGrid.Role.LOAD));
     }
 
     static void tiles() {
+        GameRegistry.registerTileEntity(
+                ResearchTile.class,
+                new ResourceLocation(DustToStars.ID, "central_research_station"));
         GameRegistry.registerTileEntity(
                 ComputerTile.class, new ResourceLocation(DustToStars.ID, "computer"));
         GameRegistry.registerTileEntity(
@@ -199,6 +204,7 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
 
     @Override
     public TileEntity createTileEntity(World w, IBlockState s) {
+        if (this == station) return new ResearchTile();
         return host() ? new ComputerTile() : new ElectricTile();
     }
 
@@ -214,14 +220,21 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
             float y,
             float z) {
         if (!w.isRemote)
-            user.openGui(DustToStars.instance, host() ? 7 : 5, w, p.getX(), p.getY(), p.getZ());
+            user.openGui(
+                    DustToStars.instance,
+                    this == station ? 8 : host() ? 7 : 5,
+                    w,
+                    p.getX(),
+                    p.getY(),
+                    p.getZ());
         return true;
     }
 
     @Override
     public void breakBlock(World w, BlockPos p, IBlockState s) {
         TileEntity tile = w.getTileEntity(p);
-        if (!w.isRemote && tile instanceof ComputerTile) ((ComputerTile) tile).dropHardware();
+        if (!w.isRemote && tile instanceof ResearchTile) ((ResearchTile) tile).dropSamples();
+        else if (!w.isRemote && tile instanceof ComputerTile) ((ComputerTile) tile).dropHardware();
         else if (!w.isRemote && tile instanceof ElectricTile)
             for (int i = 0; i < 2; i++)
                 InventoryHelper.spawnItemStack(

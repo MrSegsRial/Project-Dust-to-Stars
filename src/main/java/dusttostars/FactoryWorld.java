@@ -25,6 +25,25 @@ public final class FactoryWorld implements IWorldEventListener {
         return get(w).bus;
     }
 
+    private Discoveries discoveries;
+
+    static Discoveries discoveries(World w) {
+        FactoryWorld state = get(w);
+        if (state.discoveries == null) {
+            net.minecraft.world.storage.MapStorage store = w.getMapStorage();
+            Discoveries d =
+                    store == null
+                            ? null
+                            : (Discoveries) store.getOrLoadData(Discoveries.class, Discoveries.KEY);
+            if (d == null) {
+                d = new Discoveries(Discoveries.KEY);
+                if (store != null) store.setData(Discoveries.KEY, d);
+            }
+            state.discoveries = d;
+        }
+        return state.discoveries;
+    }
+
     private final PowerGrid grid = new PowerGrid();
 
     static PowerGrid grid(World w) {

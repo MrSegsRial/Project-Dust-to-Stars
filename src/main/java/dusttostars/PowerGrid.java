@@ -236,7 +236,8 @@ final class PowerGrid {
             if (!w.isBlockLoaded(route.target)) continue;
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
-            if (!pull && tile instanceof ComputerTile) continue; // no idle precharging
+            if (!pull && (tile instanceof ComputerTile || tile instanceof ResearchTile))
+                continue; // no idle precharging
             Port peer = ((Endpoint) tile).power();
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;
             Port src = pull ? peer : own, dst = pull ? own : peer;
@@ -318,7 +319,11 @@ final class PowerGrid {
             for (int i = 0; i < count; i++) {
                 ElectricTile t =
                         loads.get((int) Math.floorMod(w.getTotalWorldTime() + i, (long) count));
-                if (!t.run(this)) jobs.remove(t.getPos());
+                if (!(t instanceof ResearchTile) && !t.run(this)) jobs.remove(t.getPos());
+            }
+            // Read this tick's server availability only after every server has paid for it.
+            for (ElectricTile t : loads) {
+                if (t instanceof ResearchTile) t.run(this);
             }
             for (ElectricTile t : sources) {
                 Port p = t.power();

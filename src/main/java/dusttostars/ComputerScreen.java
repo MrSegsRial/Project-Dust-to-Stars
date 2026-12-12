@@ -11,6 +11,15 @@ class ComputerScreen extends GuiContainer {
 
     @Override
     protected void mouseClicked(int x, int y, int b) throws java.io.IOException {
+        if (v[15] != 0
+                && x - guiLeft >= 218
+                && x - guiLeft < 271
+                && y - guiTop >= 144
+                && y - guiTop < 164) {
+            if (b == 0 && mc.player.inventory.getItemStack().isEmpty())
+                mc.playerController.sendEnchantPacket(menu.windowId, 1);
+            return;
+        }
         if (x - guiLeft >= 104 && x - guiLeft < 268 && y - guiTop >= 21 && y - guiTop < 125) {
             local = !local;
             return;
@@ -56,7 +65,7 @@ class ComputerScreen extends GuiContainer {
         box(2, 2, 270, 221, 0xff976446);
         box(3, 3, 268, 219, 0xff1b2a39);
         box(6, 6, 262, 12, 0xff0e1d29);
-        text(menu.tile.server() ? "SERVER  /  04" : "TERMINAL  /  04", 10, 8, GOLD);
+        text(menu.tile.server() ? "SERVER  /  04" : "COMPUTER  /  04", 10, 8, GOLD);
         String status = ComputerTile.Status.values()[(int) v[0]].label;
         text(status, 263 - fontRenderer.getStringWidth(status), 8, v[0] == 0 ? MINT : 0xffff9766);
         box(6, 21, 94, 104, 0xff263b4d);
@@ -109,6 +118,10 @@ class ComputerScreen extends GuiContainer {
                 10,
                 129,
                 SOFT);
+        if (!menu.tile.server()) {
+            box(220, 144, 49, 19, v[15] != 0 ? 0xff176056 : 0xff263b4d);
+            text("Research", 222, 150, v[15] != 0 ? MINT : SOFT);
+        }
         GlStateManager.popMatrix();
         GlStateManager.color(1, 1, 1, 1);
     }

@@ -28,6 +28,7 @@ public class DigitalTest {
     List<ItemStack> drops = new ArrayList<>();
     ElectricalTest.Circuit w =
             new ElectricalTest.Circuit() {
+                @Override public BlockPos getSpawnPoint() { return new BlockPos(0, 64, 0); }
                 @Override
                 public void removeTileEntity(BlockPos pos) {
                     net.minecraft.tileentity.TileEntity t = tiles.remove(pos);

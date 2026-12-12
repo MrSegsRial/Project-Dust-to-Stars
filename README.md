@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.2
+# Project Dust to Stars v0.2.3
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,18 +6,78 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## Tier 2 · The Age of Discovery · v0.2.3
+
+Back up your v0.2.2 world, then replace the mod on the client and server with `dusttostars-0.2.3.jar`. Computer and Server have new black cases, new display names and the same registry IDs as before. Existing machines, hardware and recipes remain available. No new terrain is required.
+
+### Your first discovery
+
+1. Craft one **Central Research Station** with the grid below. The white chamber shows a cyan scan line during work.
+2. Power it with **Primitive Cable**. Connect it to a powered Server with **Primitive Data Cable**. Start with 60 effective kHz and 32 B of RAM. The first project needs no GPU.
+3. Open the station. Choose **Iron structure** with the arrows, insert eight iron ingots in any of the four slots and click **Analyze** four times, waiting six seconds between batches. Each batch uses two ingots and adds 8 Material SD.
+4. Open **Tech tree**, select the steel ingot and click **Research**. At minimum speed, **Advanced Metallurgy** takes 40 seconds. The station spends 32 Material SD when it finishes.
+5. Connect a powered Computer to the data line and click **Research** on its hardware screen to control the lab remotely. Multiple terminals share the real sample slots, progress and balances. If several labs share a network, a new session opens the working station or, while idle, the first station in block position order. An open session stays with that lab. Breaking the data link or losing terminal power ends remote access.
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Block of Quartz | Glass | Block of Quartz |
+| Primitive Circuit Board | Reinforced Casing | Primitive Circuit Board |
+| Steel Plate | Data Connector | Steel Plate |
+
+**Storage and power.** Discoveries belong to the world and apply to all players. Each lab saves its own digital balances, samples, job and pause state. **Breaking the station drops unconsumed samples and clears that station's SD and unfinished work.** Place the lab somewhere permanent. Cancel requires confirmation and discards progress while leaving samples and SD untouched.
+
+The lab draws **5 W** idle, paused or waiting, and **40 W** total during analysis or research. That is 0.25 J or 2 J per tick. There is no charge for a tick without enough power for standby. One analysis or research job can advance per connected network at a time. A waiting lab can take over after the current one stops working. Losing power, samples or server capacity pauses the job automatically. Power and resources returning allow it to continue.
+
+### Analysis and technology costs
+
+All SD columns use **Material / Engineering / Computational** order. The lab shows these as M / E / C. CPU and GPU are effective totals in kHz and KFLOPS. RAM is in bytes. A latency limit in ns applies to the slowest effective RAM among all online servers. A dash means any latency. The exact definitions are in [research.json](src/main/resources/assets/dusttostars/research.json).
+
+Analysis takes a fixed time. Hover over the sample icons for names and quantities. Only the listed items are consumed, once per completed batch.
+
+| Analysis | Samples | SD earned | Time | CPU | GPU | RAM | Max ns |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Iron structure | 2 × iron ingot | 8 / 0 / 0 | 6 s | 60 | 0 | 32 | — |
+| Steel microstructure | 2 × steel ingot | 20 / 4 / 0 | 10 s | 90 | 0 | 32 | — |
+| Bronze gearing | 1 × bronze gear | 2 / 10 / 0 | 8 s | 60 | 0 | 32 | — |
+| Coil inductance | 1 × copper coil, 1 × iron rod | 0 / 18 / 0 | 10 s | 90 | 0 | 64 | — |
+| Wafer geometry | 2 × silicon wafer | 0 / 0 / 8 | 8 s | 60 | 0 | 32 | — |
+| Transistor response | 2 × transistor, 1 × diode | 0 / 4 / 20 | 12 s | 120 | 60 | 64 | — |
+| Circuit diagnostics | 1 × primitive circuit board, 2 × capacitor, 2 × resistor, 4 × copper contact | 0 / 12 / 40 | 16 s | 180 | 100 | 128 | 1100 |
+
+Drag the atlas to pan, scroll to zoom and click a node for requirements. Gray means locked, cyan available, gold in progress and green complete. A violet outline marks your selection. Tier 3–9 tabs are placeholders. The last discovery lays the groundwork for later hardware. This release adds no 8-bit parts, automated electronics, satellites or Tier 2 quests.
+
+| Technology | Prerequisites | SD spent | Base time | CPU | GPU | RAM | Max ns |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Advanced Metallurgy | — | 32 / 0 / 0 | 40 s | 60 | 0 | 32 | — |
+| Electrical Engineering | — | 8 / 30 / 0 | 50 s | 80 | 0 | 32 | — |
+| Semiconductor Engineering | Advanced Metallurgy, Electrical Engineering | 30 / 16 / 16 | 70 s | 120 | 60 | 64 | — |
+| Computational Theory | Electrical Engineering | 0 / 20 / 32 | 80 s | 140 | 80 | 96 | 1250 |
+| Advanced Circuit Design | Semiconductor Engineering, Computational Theory | 20 / 40 / 56 | 110 s | 220 | 160 | 128 | 1050 |
+| Foundations of 8-bit Computing | Advanced Circuit Design | 32 / 60 / 96 | 150 s | 350 | 300 | 256 | 900 |
+
+Each project has four equal shares of work. At 20 ticks per second, one base second is 2,000 work units. Each tick earns 100–300 units. CPU and GPU factors divide online performance by the project's minimum and cap at 3×. For optional GPUs, 60 KFLOPS is the reference. Stage speed has a 1× floor once all requirements are met. Fractions are rounded down to whole work units.
+
+| Stage | Speed factor |
+| --- | --- |
+| Theoretical calculations | CPU |
+| Simulation | 25% CPU + 75% GPU |
+| Error correction | CPU |
+| Validation | 50% CPU + 50% GPU |
+
+Computers manage jobs and never supply computation. The station reuses the cached data network and reads updated server totals after the grid accounts for server power. Only loaded connections count. Separate networks may research in parallel. If both finish the same technology, only the first spends SD.
+
 ## Tier 2 · The Digital Revolution · v0.2.2
 
-Back up your v0.2.1 world. Replace the old mod with `dusttostars-0.2.2.jar` on both client and server. Your existing silicon line, rated P4 processors, steam equipment and power grid still work. No new terrain is needed.
+Your existing silicon line, rated P4 processors, steam equipment and power grid still work. No new terrain is needed.
 
 ### Bring a server online
 
 1. Make two sets of components at the **Primitive Electronics Workbench**. Each set needs a motherboard, a P4 processor, at least one M4 memory module and a power supply. Start with a P4-100 and M4-32. The GPU and cooler are optional. Creative and JEI previews show ranges. Assemble a real part to give it permanent ratings.
-2. Craft a **Primitive Computer** and a **Primitive Server**. Connect both to your turbine or battery with **Primitive Cable**. Join their other faces with **Primitive Data Cable**. Sneak while placing cables against the blocks.
+2. Craft a **Computer** and a **Server**. Connect both to your turbine or battery with **Primitive Cable**. Join their other faces with **Primitive Data Cable**. Sneak while placing cables against the blocks.
 3. Right-click each machine. Install the motherboard first to unlock the card slots. A starter computer draws 13–16 W and the equivalent server draws 16–19 W. If both are online, the computer should report **1 / 1 servers** and **32 B**.
 4. Click the terminal's statistics panel to switch between local hardware and the server pool. A connected server without power still counts toward connected servers. Only online servers add kHz, KFLOPS, bytes and watts. Computers never contribute. To swap a board, remove the CPU, GPU and RAM first. Breaking a machine drops its parts with their ratings intact.
 
-Data cables can branch and loop. Two terminals can monitor the same pool. The mod caches connections in loaded chunks and counts each server once. Changes to slots or power refresh the totals. Cables have no ticking tile entities. There is no hardware emulation, research station or new quest tier in this release.
+Data cables can branch and loop. Two terminals can monitor the same pool. The mod caches connections in loaded chunks and counts each server once. Changes to slots or power refresh the totals. Cables have no ticking tile entities. Hardware performance uses abstract ratings.
 
 ### Hardware ratings and power budget
 
@@ -66,7 +126,7 @@ Click the output name to search the 24 recipes. Scroll with the mouse wheel, the
 | --- | --- |
 | Computer Casing | Fill the top and bottom rows with steel plates. Put a reinforced casing in the center. |
 | Server Casing | Use the computer casing pattern with a steel rod on either side of the reinforced casing. |
-| Primitive Computer or Server | In one column, place a primitive circuit board above the matching casing and a data connector below it. |
+| Computer or Server | In one column, place a primitive circuit board above the matching casing and a data connector below it. |
 | 8 Primitive Data Cables | Place a data connector between two rubber, with three copper wires directly below. |
 
 ### Model and sound fixes
@@ -307,7 +367,7 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.2.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.3.jar` in the Minecraft mods folder.
 
 The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 

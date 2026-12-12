@@ -15,6 +15,14 @@ public class BoilerGuiHandler implements IGuiHandler {
             int id, EntityPlayer player, World world, int x, int y, int z) {
         if (id == 4) return new Journal.Menu(player, null);
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
+        if (id == 8 && tile instanceof ResearchTile)
+            return new ResearchMenu(player.inventory, (ResearchTile) tile, null);
+        if (id == 9 && tile instanceof ComputerTile) {
+            ComputerTile terminal = (ComputerTile) tile;
+            ResearchTile target =
+                    world.isRemote ? new ResearchTile() : FactoryWorld.bus(world).station(terminal);
+            return target == null ? null : new ResearchMenu(player.inventory, target, terminal);
+        }
         if (id == 7 && tile instanceof ComputerTile)
             return new ComputerMenu(player.inventory, (ComputerTile) tile);
         if (id == 6 && tile instanceof Electronics.Bench)
@@ -36,6 +44,7 @@ public class BoilerGuiHandler implements IGuiHandler {
     public Object getClientGuiElement(
             int id, EntityPlayer player, World world, int x, int y, int z) {
         Container container = getServerGuiElement(id, player, world, x, y, z);
+        if (container instanceof ResearchMenu) return new ResearchScreen((ResearchMenu) container);
         if (container instanceof ComputerMenu) return new ComputerScreen((ComputerMenu) container);
         if (container instanceof BenchMenu) return new BenchScreen((BenchMenu) container);
         if (container instanceof PowerMenu) return new PowerScreen((PowerMenu) container);

@@ -5,9 +5,9 @@ import net.minecraft.inventory.*;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
 
-class ComputerMenu extends Container {
+class ComputerMenu extends TelemetryMenu {
     final ComputerTile tile;
-    final long[] values = new long[16];
+
     static final int[][] positions = {
         {12, 35}, {45, 35}, {78, 35}, {12, 69}, {34, 69}, {56, 69}, {78, 69}, {12, 103}, {60, 103}
     };
@@ -70,20 +70,16 @@ class ComputerMenu extends Container {
         return copy;
     }
 
-    private void sync(int i, long v) {
-        long diff = values[i] ^ v;
-        values[i] = v;
-        if (diff == 0) return;
-        for (int j = 0; j < 4; j++)
-            if (((diff >>> (16 * j)) & 65535) != 0)
-                for (IContainerListener l : listeners)
-                    l.sendWindowProperty(this, i * 4 + j, (int) (v >>> (16 * j)) & 65535);
-    }
-
     @Override
-    public void updateProgressBar(int id, int v) {
-        int shift = id % 4 * 16;
-        values[id / 4] = values[id / 4] & ~(65535L << shift) | (v & 65535L) << shift;
+    public boolean enchantItem(EntityPlayer p, int id) {
+        if (id != 1
+                || p.world.isRemote
+                || !canInteractWith(p)
+                || !p.inventory.getItemStack().isEmpty()
+                || FactoryWorld.bus(p.world).station(tile) == null) return false;
+        net.minecraft.util.math.BlockPos a = tile.getPos();
+        p.openGui(DustToStars.instance, 9, p.world, a.getX(), a.getY(), a.getZ());
+        return true;
     }
 
     @Override
@@ -108,5 +104,6 @@ class ComputerMenu extends Container {
         sync(12, pool.gpu);
         sync(13, pool.bytes);
         sync(14, pool.watts);
+        sync(15, FactoryWorld.bus(tile.getWorld()).station(tile) != null ? 1 : 0);
     }
 }

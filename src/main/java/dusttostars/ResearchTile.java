@@ -1,0 +1,173 @@
+package dusttostars;
+
+import static dusttostars.Research.*;
+
+import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.items.*;
+
+public class ResearchTile extends ElectricTile {
+    private final PowerGrid.Port draw =
+            new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 2, ACTIVE);
+    final long[] sd = new long[3];
+    Job job;
+    long work;
+    boolean paused;
+    int watts;
+    State status = State.POWER;
+    final ItemStackHandler samples =
+            new ItemStackHandler(4) {
+                @Override
+                public boolean isItemValid(int slot, ItemStack s) {
+                    return sample(s);
+                }
+
+                @Override
+                public ItemStack insertItem(int slot, ItemStack s, boolean pretend) {
+                    return isItemValid(slot, s) ? super.insertItem(slot, s, pretend) : s;
+                }
+
+                @Override
+                protected void onContentsChanged(int i) {
+                    if (world != null && !world.isRemote) markDirty();
+                }
+            };
+
+    @Override
+    public PowerGrid.Port power() {
+        return draw;
+    }
+
+    @Override
+    public boolean hasCapability(Capability<?> c, EnumFacing f) {
+        return c != CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && super.hasCapability(c, f);
+    }
+
+    @Override
+    public <T> T getCapability(Capability<T> c, EnumFacing f) {
+        return c == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                ? null
+                : super.getCapability(c, f);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!world.isRemote) FactoryWorld.bus(world).changed(pos);
+    }
+
+    @Override
+    public void invalidate() {
+        if (world != null && !world.isRemote) FactoryWorld.bus(world).changed(pos);
+        super.invalidate();
+    }
+
+    boolean start(Job next) {
+        if (job != null
+                || next == null
+                || next.check(
+                                FactoryWorld.bus(world).totals(world, pos),
+                                FactoryWorld.discoveries(world).flags,
+                                sd,
+                                samples)
+                        != State.RUN) return false;
+        job = next;
+        paused = false;
+        work = 0;
+        markDirty();
+        return true;
+    }
+
+    void clear() {
+        job = null;
+        work = 0;
+        paused = false;
+        markDirty();
+    }
+
+    private void finish(Discoveries ledger) {
+        // All validation, consumption and accounting are on the server thread.
+        if (job.analysis()) {
+            for (String id : job.samples.keySet()) {
+                int need = job.samples.get(id);
+                for (int i = 0; i < 4 && need > 0; i++)
+                    if (Job.matches(samples.getStackInSlot(i), id))
+                        need -= samples.extractItem(i, need, false).getCount();
+            }
+            for (int i = 0; i < 3; i++) sd[i] += job.sd[i];
+        } else {
+            for (int i = 0; i < 3; i++) sd[i] -= job.sd[i];
+            ledger.unlock(job);
+        }
+        clear();
+    }
+
+    @Override
+    boolean run(PowerGrid grid) {
+        status = paused ? State.PAUSED : State.IDLE;
+        watts = 0;
+        if (job != null && !paused) {
+            DataBus bus = FactoryWorld.bus(world);
+            DataBus.Pool pool = bus.totals(world, pos);
+            Discoveries ledger = FactoryWorld.discoveries(world);
+            status = job.check(pool, ledger.flags, sd, samples);
+            if (status == State.DONE) clear();
+            if (status == State.RUN) {
+                if (!bus.available(world, pos)) status = State.BUSY;
+                else if (!grid.supply(world, pos, draw, ACTIVE)) status = State.GRID;
+                else {
+                    bus.claim(world, pos);
+                    watts = ACTIVE;
+                    work += job.speed(pool, work);
+                    if (work >= job.total()) {
+                        finish(ledger);
+                        status = State.DONE;
+                    }
+                    world.markChunkDirty(pos, this);
+                }
+            }
+        }
+        if (watts == 0) {
+            if (grid.supply(world, pos, draw, IDLE)) watts = IDLE;
+            else status = State.POWER;
+        }
+        active(watts == ACTIVE);
+        return true;
+    }
+
+    void dropSamples() {
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = samples.extractItem(i, 64, false);
+            if (!stack.isEmpty())
+                InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+        }
+    }
+
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+        tag.setTag("Samples", samples.serializeNBT());
+        for (int i = 0; i < 3; i++) tag.setLong(FIELDS[i], sd[i]);
+        tag.setString("Research", job == null ? "" : job.id);
+        tag.setLong("ResearchWork", work);
+        tag.setBoolean("Paused", paused);
+        return super.writeToNBT(tag);
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        NBTTagCompound slots = tag.getCompoundTag("Samples");
+        slots.setInteger("Size", 4);
+        samples.deserializeNBT(slots);
+        for (int i = 0; i < 3; i++) sd[i] = Math.max(0, tag.getLong(FIELDS[i]));
+        job = index.get(tag.getString("Research"));
+        work =
+                job == null
+                        ? 0
+                        : Math.max(0, Math.min(job.total() - 1, tag.getLong("ResearchWork")));
+        paused = job != null && tag.getBoolean("Paused");
+    }
+}

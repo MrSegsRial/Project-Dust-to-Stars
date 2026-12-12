@@ -1,0 +1,488 @@
+package dusttostars;
+
+import static dusttostars.Research.*;
+
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.renderer.*;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
+
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+
+import java.io.IOException;
+import java.util.Locale;
+
+final class ResearchScreen extends GuiContainer {
+    static final int INK = 0xff091421,
+            PANEL = 0xff15273a,
+            EDGE = 0xff33516a,
+            WHITE = 0xffedf5fc,
+            DIM = 0xff9db7cc,
+            CYAN = 0xff66e2ee,
+            GOLD = 0xffffc466,
+            RED = 0xffff9179,
+            GREEN = 0xff6ce9aa,
+            PURPLE = 0xffbe9aff;
+    private final ResearchMenu menu;
+    private final long[] v;
+    private int mx, my, recipe, selected, tier = 2, dragX, dragY, panX, panY;
+    private double zoom = 1;
+    private boolean tree, dragging, confirm;
+    private String hint;
+    private Job last;
+    private static final int[][] MAP = {
+        {29, 64}, {29, 119}, {74, 64}, {74, 119}, {119, 91}, {119, 157}
+    };
+
+    ResearchScreen(ResearchMenu m) {
+        super(m);
+        menu = m;
+        v = m.values;
+        xSize = 316;
+        ySize = 232;
+    }
+
+    Job running() {
+        return ResearchMenu.decode((int) v[4]);
+    }
+
+    Job sampleJob() {
+        return analyses.get(recipe);
+    }
+
+    State check(Job j) {
+        return j.check(menu.snapshot(), v[3], v, menu.tile.samples);
+    }
+
+    String rate(long n) {
+        return n % 100 == 0 ? Long.toString(n / 100) : String.format(Locale.ROOT, "%.2f", n / 100d);
+    }
+
+    boolean over(int x, int y, int w, int h) {
+        return mx >= x && my >= y && mx < x + w && my < y + h;
+    }
+
+    void rect(int x, int y, int w, int h, int c) {
+        if (w > 0 && h > 0) drawRect(x, y, x + w, y + h, c);
+    }
+
+    void label(String s, int x, int y, int color) {
+        fontRenderer.drawString(s, x, y, color);
+    }
+
+    void right(String s, int x, int y, int color) {
+        label(s, x - fontRenderer.getStringWidth(s), y, color);
+    }
+
+    void fit(String s, int x, int y, int width, int color) {
+        int len = fontRenderer.getStringWidth(s);
+        if (len > width) {
+            float factor = width / (float) len;
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y + 1, 0);
+            GlStateManager.scale(factor, factor, 1);
+            label(s, 0, 0, color);
+            GlStateManager.popMatrix();
+        } else label(s, x, y, color);
+    }
+
+    void button(String s, int x, int y, int w, boolean enabled) {
+        boolean hot = enabled && over(x, y, w, 15);
+        rect(x, y, w, 15, enabled ? hot ? 0xff29627c : 0xff213d56 : 0xff1e2d40);
+        rect(x, y + 14, w, 1, enabled ? hot ? WHITE : CYAN : EDGE);
+        label(
+                s,
+                x + (w - fontRenderer.getStringWidth(s)) / 2,
+                y + 3,
+                enabled ? hot ? WHITE : CYAN : DIM);
+    }
+
+    void icon(ItemStack stack, int x, int y, boolean count) {
+        RenderHelper.enableGUIStandardItemLighting();
+        itemRender.renderItemAndEffectIntoGUI(stack, x, y);
+        if (count) itemRender.renderItemOverlayIntoGUI(fontRenderer, stack, x, y, null);
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableDepth();
+    }
+
+    void frame() {
+        rect(0, 0, 316, 232, 0xffa4b9c8);
+        rect(1, 1, 314, 230, INK);
+        rect(4, 4, 308, 17, PANEL);
+        rect(5, 5, 2, 15, CYAN);
+        label(tree ? "DISCOVERY   /   ATLAS" : "Central Research Station", 11, 9, WHITE);
+        if (menu.terminal != null) label("LINK", 181, 9, GREEN);
+        button(tree ? "Laboratory" : "Tech tree", 235, 5, 75, true);
+    }
+
+    void jobInfo(int x, int y, int width) {
+        Job j = running();
+        State state = State.values()[(int) v[6]];
+        fit(j == null ? "No active job" : j.title, x, y, width, WHITE);
+        if (j != null) {
+            String stage = j.analysis() ? "Sample analysis" : STAGES[(int) Math.min(3, v[5] / 250)];
+            fit(stage, x, y + 12, width - 30, PURPLE);
+            right(v[5] / 10 + "%", x + width, y + 12, CYAN);
+        }
+        rect(x, y + 24, width, 4, EDGE);
+        rect(x, y + 24, (int) (v[5] * width / 1000), 4, CYAN);
+        fit(
+                state == State.DONE ? "Complete" : state.text,
+                x,
+                y + 32,
+                width - 29,
+                state == State.RUN || state == State.IDLE || state == State.DONE ? GREEN : GOLD);
+        right(v[7] + " W", x + width, y + 32, DIM);
+    }
+
+    void lab() {
+        rect(5, 24, 168, 117, PANEL);
+        rect(177, 24, 134, 203, PANEL);
+        button("<", 8, 27, 15, true);
+        button(">", 155, 27, 15, true);
+        Job j = sampleJob();
+        fit(j.title, 27, 31, 124, WHITE);
+        for (Slot s : menu.inventorySlots) {
+            rect(s.xPos - 1, s.yPos - 1, 18, 18, EDGE);
+            rect(s.xPos, s.yPos, 16, 16, 0xff35475a);
+        }
+        State state = check(j);
+        button("Analyze", 108, 49, 60, running() == null && state == State.RUN);
+        label("Need", 10, 76, DIM);
+        int x = 40;
+        for (String key : j.samples.keySet()) {
+            ItemStack s = new ItemStack(Journal.item(key), j.samples.get(key));
+            icon(s, x, 70, true);
+            if (over(x, 70, 18, 17)) hint = s.getCount() + " x " + s.getDisplayName();
+            x += 23;
+        }
+        right(j.seconds + " s", 167, 76, DIM);
+        fit("Yield   M +" + j.sd[0] + "   E +" + j.sd[1] + "   C +" + j.sd[2], 10, 91, 158, CYAN);
+        fit("CPU " + j.cpu + " kHz    GPU " + j.gpu + " KFLOPS", 10, 103, 158, DIM);
+        fit(
+                "RAM " + j.ram + " B" + (j.latency > 0 ? "    Max " + j.latency + " ns" : ""),
+                10,
+                114,
+                158,
+                DIM);
+        fit(
+                running() != null
+                        ? "Station occupied"
+                        : state == State.RUN ? "Samples ready" : state.text,
+                10,
+                128,
+                158,
+                state == State.RUN ? GREEN : GOLD);
+        label("SCIENTIFIC DATA", 184, 29, CYAN);
+        for (int i = 0; i < 3; i++) {
+            label(FIELDS[i], 184, 41 + 11 * i, DIM);
+            String digits = Long.toString(v[i]);
+            if (digits.length() > 7) digits = String.format(Locale.ROOT, "%.1e", (double) v[i]);
+            right(digits, 305, 41 + 11 * i, WHITE);
+        }
+        rect(183, 76, 122, 1, EDGE);
+        label(v[16] == 0 ? "NO LINK" : "SERVERS", 184, 81, v[16] == 0 ? GOLD : CYAN);
+        right(v[10] + "/" + v[9], 305, 81, WHITE);
+        fit(rate(v[11]) + " kHz   " + rate(v[12]) + " KFLOPS", 184, 94, 122, WHITE);
+        fit(v[13] + " B   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
+        fit("Server draw   " + v[15] + " W", 184, 118, 122, DIM);
+        rect(183, 131, 122, 1, EDGE);
+        jobInfo(184, 137, 121);
+        button(v[8] != 0 ? "Resume" : "Pause", 183, 184, 58, running() != null);
+        button(confirm ? "Confirm" : "Cancel", 246, 184, 59, running() != null);
+        if (over(246, 184, 59, 15)) hint = "Cancel discards work. Samples and SD stay.";
+        fit("Breaking clears local SD", 183, 209, 122, GOLD);
+    }
+
+    int nx(int i) {
+        return 83 + panX + (int) ((MAP[i][0] - 83) * zoom);
+    }
+
+    int ny(int i) {
+        return 114 + panY + (int) ((MAP[i][1] - 114) * zoom);
+    }
+
+    int radius() {
+        return (int) (12 * zoom);
+    }
+
+    int hit() {
+        if (tier != 2 || !over(5, 44, 156, 142)) return -1;
+        int r = radius();
+        for (int i = 0; i < projects.size(); i++)
+            if (over(nx(i) - r, ny(i) - r, r * 2 + 1, r * 2 + 1)) return i;
+        return -1;
+    }
+
+    int color(Job j) {
+        if ((v[3] & j.bit) != 0) return GREEN;
+        if (j == running()) return GOLD;
+        return check(j) == State.RUN ? CYAN : 0xff74859e;
+    }
+
+    void map() {
+        int scale = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(
+                (guiLeft + 5) * scale,
+                mc.displayHeight - (guiTop + 186) * scale,
+                156 * scale,
+                142 * scale);
+        try {
+            drawGradientRect(5, 44, 161, 186, 0xff0e172e, 0xff241e42);
+            for (int i = 0; i < 90; i++) {
+                int x = 5 + Math.floorMod(i * i * 21 + i * 17 + panX / 4, 156),
+                        y = 44 + Math.floorMod(i * i * 11 + 17 * i + panY / 4, 142);
+                rect(x, y, 1, 1, i % 6 == 0 ? 0xffb4c1de : 0xff474779);
+            }
+            if (tier != 2) {
+                label("Tier " + tier + "   /   Uncharted", 27, 111, PURPLE);
+                return;
+            }
+            for (int i = 0; i < projects.size(); i++)
+                for (String pre : projects.get(i).requires) {
+                    Job parent = index.get(pre);
+                    int k = projects.indexOf(parent);
+                    int a = nx(k), b = ny(k), x = nx(i), y = ny(i), mid = (a + x) / 2;
+                    int ink = (parent.bit & v[3]) != 0 ? GREEN : 0xff565678;
+                    rect(a, b, mid - a + 1, 2, ink);
+                    rect(mid, Math.min(b, y), 2, Math.abs(y - b) + 1, ink);
+                    rect(mid, y, x - mid + 1, 2, ink);
+                }
+            int hover = hit();
+            for (int i = 0; i < projects.size(); i++) {
+                Job j = projects.get(i);
+                int x = nx(i), y = ny(i), r = radius();
+                if (selected == i || hover == i)
+                    rect(
+                            x - r - 2,
+                            y - r - 2,
+                            2 * r + 5,
+                            2 * r + 5,
+                            selected == i ? PURPLE : WHITE);
+                rect(x - r, y - r, 2 * r + 1, 2 * r + 1, color(j));
+                rect(x - r + 1, y - r + 1, 2 * r - 1, 2 * r - 1, INK);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(x, y, 0);
+                GlStateManager.scale(zoom, zoom, 1);
+                icon(new ItemStack(Journal.item(j.icon)), -8, -8, false);
+                GlStateManager.popMatrix();
+                if (hover == i) hint = j.title;
+            }
+        } finally {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
+    }
+
+    void requirement(String key, String value, int y, boolean ok) {
+        label(key, 171, y, DIM);
+        int start = 175 + fontRenderer.getStringWidth(key);
+        fit(
+                value,
+                Math.max(start, 305 - fontRenderer.getStringWidth(value)),
+                y,
+                305 - start,
+                ok ? GREEN : RED);
+    }
+
+    void atlas() {
+        for (int i = 2; i <= 9; i++) {
+            int x = 6 + (i - 2) * 38;
+            button("T" + i, x, 25, 36, true);
+            if (tier == i) rect(x, 39, 36, 2, GOLD);
+        }
+        map();
+        rect(165, 44, 146, 142, PANEL);
+        if (tier == 2) {
+            Job j = projects.get(selected);
+            State s = check(j);
+            fit(j.title, 171, 49, 134, WHITE);
+            fit(
+                    s == State.DONE
+                            ? "Completed"
+                            : running() == j
+                                    ? "Researching"
+                                    : s == State.RUN ? "Available" : "Locked / " + s.text,
+                    171,
+                    61,
+                    134,
+                    color(j));
+            requirement("CPU", rate(v[11]) + " / " + j.cpu + " kHz", 74, v[11] >= 100L * j.cpu);
+            requirement("GPU", rate(v[12]) + " / " + j.gpu + " KFLOPS", 85, v[12] >= 100L * j.gpu);
+            requirement("RAM", v[13] + " / " + j.ram + " B", 96, v[13] >= j.ram);
+            requirement(
+                    "Delay",
+                    j.latency == 0 ? "Any" : rate(v[14]) + " / " + j.latency + " ns",
+                    107,
+                    j.latency == 0 || v[14] <= 100L * j.latency);
+            for (int i = 0; i < 3; i++)
+                requirement(FIELDS[i], v[i] + " / " + j.sd[i], 118 + i * 10, v[i] >= j.sd[i]);
+            if (j.requires.length == 0) label("No prerequisites", 171, 149, DIM);
+            for (int i = 0; i < j.requires.length; i++) {
+                Job pre = index.get(j.requires[i]);
+                fit(pre.title, 171, 148 + i * 10, 134, (v[3] & pre.bit) != 0 ? GREEN : RED);
+            }
+            button(
+                    running() != null ? "In use" : "Research",
+                    170,
+                    169,
+                    77,
+                    s == State.RUN && running() == null);
+            right(j.seconds + " s", 304, 173, DIM);
+            if (over(248, 169, 58, 15)) hint = "Base time / up to 3x faster";
+            if (over(169, 84, 136, 11)) hint = "GPU performance in KFLOPS";
+        } else {
+            label("Future discoveries", 181, 91, PURPLE);
+            label("No projects yet", 187, 106, DIM);
+        }
+        rect(5, 188, 306, 40, PANEL);
+        label("Drag / wheel to zoom", 10, 192, DIM);
+        label("Servers  " + v[10] + " / " + v[9], 10, 204, WHITE);
+        fit("M " + v[0] + "   E " + v[1] + "   C " + v[2], 10, 216, 146, CYAN);
+        jobInfo(171, 187, 134);
+    }
+
+    @Override
+    protected void drawGuiContainerBackgroundLayer(float time, int x, int y) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(guiLeft, guiTop, 0);
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        frame();
+        if (tree) atlas();
+        else lab();
+        GlStateManager.enableDepth();
+        GlStateManager.color(1, 1, 1, 1);
+        GlStateManager.popMatrix();
+    }
+
+    @Override
+    public void drawScreen(int x, int y, float time) {
+        mx = x - guiLeft;
+        my = y - guiTop;
+        hint = null;
+        if (last != running()) {
+            last = running();
+            confirm = false;
+            if (last != null) {
+                if (last.analysis()) recipe = analyses.indexOf(last);
+                else selected = projects.indexOf(last);
+            }
+        }
+        drawDefaultBackground();
+        if (tree) drawGuiContainerBackgroundLayer(time, x, y);
+        else {
+            super.drawScreen(x, y, time);
+            renderHoveredToolTip(x, y);
+        }
+        if (hint != null) drawHoveringText(hint, x, y);
+    }
+
+    void action(int id) {
+        mc.playerController.sendEnchantPacket(menu.windowId, id);
+    }
+
+    void start(Job j) {
+        if (running() == null && check(j) == State.RUN) action(ResearchMenu.encode(j));
+    }
+
+    @Override
+    protected void mouseClicked(int x, int y, int b) throws IOException {
+        mx = x - guiLeft;
+        my = y - guiTop;
+        if (over(235, 5, 75, 15) && b == 0 && mc.player.inventory.getItemStack().isEmpty()) {
+            tree = !tree;
+            confirm = false;
+            return;
+        }
+        if (tree) {
+            if (b != 0) return;
+            if (over(6, 25, 304, 16)) {
+                tier = 2 + (mx - 6) / 38;
+                panX = panY = 0;
+                zoom = 1;
+                return;
+            }
+            if (tier != 2) return;
+            if (over(170, 169, 77, 15)) start(projects.get(selected));
+            if (over(5, 44, 156, 142)) {
+                int i = hit();
+                if (i >= 0) selected = i;
+                dragging = true;
+                dragX = mx;
+                dragY = my;
+            }
+            return;
+        }
+        if (b == 0) {
+            if (over(8, 27, 15, 15) || over(155, 27, 15, 15)) {
+                recipe = Math.floorMod(recipe + (mx < 30 ? -1 : 1), analyses.size());
+                return;
+            }
+            if (over(108, 49, 60, 15)) {
+                start(sampleJob());
+                return;
+            }
+            if (running() != null && over(183, 184, 58, 15)) {
+                action(v[8] != 0 ? 122 : 121);
+                confirm = false;
+                return;
+            }
+            if (running() != null && over(246, 184, 59, 15)) {
+                if (confirm) action(123);
+                confirm = !confirm;
+                return;
+            }
+            confirm = false;
+        }
+        super.mouseClicked(x, y, b);
+    }
+
+    @Override
+    protected void keyTyped(char c, int key) throws IOException {
+        if (!tree) super.keyTyped(c, key);
+        else if (key == 1 || mc.gameSettings.keyBindInventory.isActiveAndMatches(key)) tree = false;
+    }
+
+    @Override
+    protected void mouseReleased(int x, int y, int button) {
+        dragging = false;
+        if (!tree) super.mouseReleased(x, y, button);
+    }
+
+    @Override
+    protected void mouseClickMove(int x, int y, int b, long held) {
+        if (!tree) {
+            super.mouseClickMove(x, y, b, held);
+            return;
+        }
+        if (dragging) {
+            panX += x - guiLeft - dragX;
+            panY += y - guiTop - dragY;
+            dragX = x - guiLeft;
+            dragY = y - guiTop;
+            bound();
+        }
+    }
+
+    void bound() {
+        int limit = (int) (58 * zoom);
+        panX = Math.max(-limit, Math.min(limit, panX));
+        panY = Math.max(-limit, Math.min(limit, panY));
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (tree && tier == 2 && wheel != 0 && over(5, 44, 156, 142)) {
+            double old = zoom;
+            zoom = Math.max(.8, Math.min(2, zoom + Math.signum(wheel) * .15));
+            panX += (int) ((mx - 83 - panX) * (1 - zoom / old));
+            panY += (int) ((my - 114 - panY) * (1 - zoom / old));
+            bound();
+        }
+    }
+}
