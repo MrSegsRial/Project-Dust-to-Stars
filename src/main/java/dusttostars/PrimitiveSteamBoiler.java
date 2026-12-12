@@ -5,7 +5,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
@@ -38,7 +37,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
         super(Material.IRON);
         setRegistryName(DustToStars.ID, NAME);
         setTranslationKey(DustToStars.ID + "." + NAME);
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(DustToStars.TAB);
         setHardness(3.5F);
         setHarvestLevel("pickaxe", 1);
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(LIT, false));

@@ -5,7 +5,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.InventoryHelper;
@@ -17,6 +16,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ITickable;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 
 public class SteamMachine extends BlockHorizontal {
@@ -28,7 +32,7 @@ public class SteamMachine extends BlockHorizontal {
         this.kind = kind;
         setRegistryName(DustToStars.ID, kind.id);
         setTranslationKey(DustToStars.ID + "." + kind.id);
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(DustToStars.TAB);
         setHardness(3.5F);
         setHarvestLevel("pickaxe", 1);
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(LIT, false));
@@ -92,15 +96,30 @@ public class SteamMachine extends BlockHorizontal {
             return oldState.getBlock() != newState.getBlock();
         }
 
-        private int draw(int amount) {
-            if (cooldown > 0) return 0;
-            cooldown = 20;
-            return BronzePipe.draw(world, pos, amount);
+        private void workSound(MachineKind kind) {
+            SoundEvent sound;
+            switch (kind) {
+                case PRESS: sound = SoundEvents.BLOCK_ANVIL_HIT; break;
+                case CRUSHER: sound = SoundEvents.BLOCK_STONE_BREAK; break;
+                case ROLLER: sound = SoundEvents.BLOCK_PISTON_EXTEND; break;
+                case CUTTER: sound = SoundEvents.ENTITY_SHEEP_SHEAR; break;
+                default: return;
+            }
+            world.playSound(null, pos, sound, SoundCategory.BLOCKS, 0.38F, 0.9F + world.rand.nextFloat() * 0.15F);
+        }
+
+        private void vent(EnumFacing front) {
+            world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.32F, 1.45F);
+            if (world instanceof WorldServer) {
+                ((WorldServer) world).spawnParticle(EnumParticleTypes.CLOUD,
+                        pos.getX() + 0.5 + front.getXOffset() * 0.62, pos.getY() + 0.72,
+                        pos.getZ() + 0.5 + front.getZOffset() * 0.62, 9, 0.10, 0.05, 0.10, 0.025);
+            }
         }
 
         @Override public void update() {
             if (world.isRemote) return;
-            if (cooldown > 0) cooldown--;
+
             IBlockState state = world.getBlockState(pos);
             if (!(state.getBlock() instanceof SteamMachine)) return;
             MachineKind kind = ((SteamMachine) state.getBlock()).kind;
@@ -112,11 +131,17 @@ public class SteamMachine extends BlockHorizontal {
                     && out.getCount() + result.getCount() <= out.getMaxStackSize());
             String key = product == null ? "" : in.getItem().getRegistryName().toString();
             int previous = cycle.progress, stored = cycle.steam;
-            status = cycle.tick(kind, key, fits, this::draw);
+            if (--cooldown <= 0) {
+                cooldown = 20;
+                cycle.refill(amount -> BronzePipe.draw(world, pos, amount));
+            }
+            status = cycle.tick(kind, key, fits);
+            if (status == MachineCycle.State.RUNNING && cycle.progress % 20 == 1) workSound(kind);
             if (status == MachineCycle.State.FINISHED) {
                 inventory.extractItem(0, 1, false);
                 result.grow(out.getCount());
                 inventory.setStackInSlot(1, result);
+                vent(state.getValue(FACING));
             }
             if (previous != cycle.progress || stored != cycle.steam) markDirty();
             boolean active = status == MachineCycle.State.RUNNING || status == MachineCycle.State.FINISHED;
@@ -137,7 +162,7 @@ public class SteamMachine extends BlockHorizontal {
             inventory.deserializeNBT(tag.getCompoundTag("Items"));
             cycle.input = tag.getString("Input");
             cycle.progress = tag.getInteger("Progress");
-            cycle.steam = tag.getInteger("Steam");
+            cycle.steam = Math.max(0, Math.min(MachineCycle.BUFFER, tag.getInteger("Steam")));
         }
     }
 }

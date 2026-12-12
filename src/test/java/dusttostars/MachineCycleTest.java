@@ -36,39 +36,55 @@ public class MachineCycleTest {
 
     @Test public void exactSteamCostPerJob() {
         for (MachineKind kind : MachineKind.values()) {
-            int[] used = {0};
+            cycle.steam = 2000;
             for (int i = 1; i <= kind.ticks; i++) {
-                MachineCycle.State status = cycle.tick(kind, "input", true, request -> {
-                    assertTrue(request <= 100);
-                    used[0] += request;
-                    return request;
-                });
+                MachineCycle.State status = cycle.tick(kind, "input", true);
                 assertEquals(i == kind.ticks ? FINISHED : RUNNING, status);
             }
-            assertEquals(kind.ticks * 5, used[0]);
-            assertEquals(0, cycle.steam);
+            assertEquals(2000 - kind.ticks * 5, cycle.steam);
             assertEquals(0, cycle.progress);
         }
     }
 
+    @Test public void reserveFillsWhenIdleAndStopsAtTwoBuckets() {
+        cycle.steam = 13;
+        for (int i = 0; i < 10; i++) {
+            cycle.refill(n -> { assertTrue(n <= 200); return n; });
+            assertEquals(IDLE, cycle.tick(PRESS, "", true));
+        }
+        assertEquals(2000, cycle.steam);
+        cycle.refill(n -> { throw new AssertionError("Full machine requested steam"); });
+    }
+
+    @Test public void reservePowersTenPressJobsAfterDisconnect() {
+        cycle.steam = 2000;
+        int completed = 0;
+        for (int i = 0; i < 400; i++)
+            if (cycle.tick(PRESS, "iron", true) == FINISHED) completed++;
+        assertEquals(10, completed);
+        assertEquals(NO_STEAM, cycle.tick(PRESS, "iron", true));
+    }
+
     @Test public void partialSupplyAndOutputBackpressurePreserveWork() {
-        assertEquals(IDLE, cycle.tick(PRESS, "", true, n -> { throw new AssertionError(); }));
-        assertEquals(RUNNING, cycle.tick(PRESS, "iron", true, n -> 7));
+        cycle.refill(n -> 7);
+        assertEquals(RUNNING, cycle.tick(PRESS, "iron", true));
         assertEquals(2, cycle.steam);
-        assertEquals(NO_STEAM, cycle.tick(PRESS, "iron", true, n -> 0));
-        assertEquals(BLOCKED, cycle.tick(PRESS, "iron", false, n -> { throw new AssertionError(); }));
+        assertEquals(NO_STEAM, cycle.tick(PRESS, "iron", true));
+        assertEquals(BLOCKED, cycle.tick(PRESS, "iron", false));
         assertEquals(1, cycle.progress);
         assertEquals(2, cycle.steam);
-        assertEquals(RUNNING, cycle.tick(PRESS, "iron", true, n -> 3));
+        cycle.refill(n -> 3);
+        assertEquals(RUNNING, cycle.tick(PRESS, "iron", true));
         assertEquals(2, cycle.progress);
         assertEquals(0, cycle.steam);
     }
 
     @Test public void swappingInputsCannotTransferProgress() {
-        cycle.tick(ROLLER, "ingot", true, n -> n);
-        cycle.tick(ROLLER, "ingot", true, n -> n);
+        cycle.steam = 100;
+        cycle.tick(ROLLER, "ingot", true);
+        cycle.tick(ROLLER, "ingot", true);
         assertEquals(2, cycle.progress);
-        cycle.tick(ROLLER, "plate", true, n -> n);
+        cycle.tick(ROLLER, "plate", true);
         assertEquals(1, cycle.progress);
         assertEquals(85, cycle.steam);
     }

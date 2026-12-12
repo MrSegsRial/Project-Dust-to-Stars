@@ -1,6 +1,8 @@
-# Project Dust to Stars v0.0.6
+# Project Dust to Stars v0.0.7
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
+
+In Creative mode, look for the Project Dust to Stars tab with the primitive steam boiler icon. It contains all the mod’s blocks, tools and materials.
 
 ## Steam machines
 
@@ -17,7 +19,7 @@ Run bronze pipes from a boiler or a completed steam tank controller to any machi
 
 The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Steel still needs an existing ingot supply.
 
-The orange arrow shows job progress. The blue bar shows stored steam, up to 100 mB. Each running machine needs 100 mB per second, the output of one continuously boiling boiler. If steam runs out or the output slot is blocked, progress pauses. Replacing the input with another material resets progress. Breaking a machine drops its items and loses buffered steam and progress.
+The orange arrow shows job progress. The vertical gauge on the left shows the 2,000 mB internal steam reserve. Connected machines draw up to 200 mB per second even while idle, until full. A charged machine can keep working after disconnecting the pipe. Each running machine needs 100 mB per second, the output of one continuously boiling boiler. If steam runs out or the output slot is blocked, progress pauses. Replacing the input with another material resets progress. Each machine has its own working sound. Every completed job releases a white puff and a hiss from the front. Breaking a machine drops its items and loses buffered steam and progress.
 
 ### Crafting the machines
 
@@ -65,4 +67,4 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.6.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.0.7.jar` in the Minecraft mods folder.

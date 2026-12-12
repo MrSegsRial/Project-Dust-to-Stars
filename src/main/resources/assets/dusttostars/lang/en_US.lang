@@ -75,3 +75,4 @@ dusttostars.machine.blocked=Output full
 dusttostars.machine.no_steam=Needs steam
 dusttostars.machine.running=Working
 dusttostars.machine.finished=Complete
+itemGroup.dusttostars=Project Dust to Stars

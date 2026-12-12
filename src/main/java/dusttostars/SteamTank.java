@@ -3,7 +3,6 @@ package dusttostars;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -24,7 +23,7 @@ public class SteamTank extends Block {
         setRegistryName(DustToStars.ID, "steam_tank_controller");
         setTranslationKey("dusttostars.steam_tank_controller");
         setHardness(3.5F);
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(DustToStars.TAB);
     }
 
     @Override public boolean hasTileEntity(IBlockState state) { return true; }

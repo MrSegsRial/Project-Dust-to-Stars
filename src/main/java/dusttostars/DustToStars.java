@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.6",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.7",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -38,6 +38,9 @@ public class DustToStars {
  static final Item[] DUSTS=new Item[3];
  static Item ASH;
  static PrimitiveSteamBoiler BOILER;
+ static final CreativeTabs TAB = new CreativeTabs(ID) {
+  @Override public ItemStack createIcon() { return new ItemStack(BOILER); }
+ };
  static Block PIPE, CASING, CONTROLLER;
  static final Block[] MACHINES=new Block[MachineKind.values().length];
  static final Block[] ORES=new Block[4];
@@ -62,14 +65,14 @@ public class DustToStars {
    e.getRegistry().register(MACHINES[kind.ordinal()]);
   }
   PIPE=new BronzePipe();
-  CASING=new Block(Material.IRON).setHardness(3.5F).setCreativeTab(CreativeTabs.DECORATIONS)
+  CASING=new Block(Material.IRON).setHardness(3.5F).setCreativeTab(DustToStars.TAB)
       .setRegistryName(ID,"steam_tank_casing").setTranslationKey(ID+".steam_tank_casing");
   CONTROLLER=new SteamTank();
   e.getRegistry().registerAll(PIPE,CASING,CONTROLLER);
   BOILER=new PrimitiveSteamBoiler();
   e.getRegistry().register(BOILER);
   for(int i=0;i<METALS.length;i++){
-   Block b=new Block(Material.ROCK).setHardness(3).setResistance(5).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
+   Block b=new Block(Material.ROCK).setHardness(3).setResistance(5).setCreativeTab(DustToStars.TAB);
    b.setHarvestLevel("pickaxe",i==3?2:1);
    b.setRegistryName(ID,METALS[i]+"_ore").setTranslationKey(ID+"."+METALS[i]+"_ore");
    ORES[i]=b; e.getRegistry().register(b);
@@ -82,7 +85,7 @@ public class DustToStars {
   e.getRegistry().register(new ItemBlock(BOILER).setRegistryName(BOILER.getRegistryName()));
   for(Block b:ORES) e.getRegistry().register(new ItemBlock(b).setRegistryName(b.getRegistryName()));
   for(int i=0;i<INGOTS.length;i++){
-   Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
+   Item a=new Item().setCreativeTab(DustToStars.TAB).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
    ITEMS[i]=a; e.getRegistry().register(a);
   }
   for(int i=0;i<PLATES.length;i++) PLATES[i]=registerPart(e,new Item(),PLATE_METALS[i]+"_plate");
@@ -92,7 +95,7 @@ public class DustToStars {
   ASH=registerPart(e,new Item(),"ash");
  }
  static Item registerPart(RegistryEvent.Register<Item> e,Item a,String name){
- a.setRegistryName(ID,name).setTranslationKey(ID+"."+name).setCreativeTab(CreativeTabs.MATERIALS);
+ a.setRegistryName(ID,name).setTranslationKey(ID+"."+name).setCreativeTab(DustToStars.TAB);
  e.getRegistry().register(a);return a;
  }
  static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}

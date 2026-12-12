@@ -17,8 +17,8 @@ class MachineContainer extends Container {
     MachineContainer(InventoryPlayer player, MachineTile tile) {
         this.tile = tile;
         kind = tile.kind();
-        addSlotToContainer(new SlotItemHandler(tile.inventory, 0, 36, 38));
-        addSlotToContainer(new SlotItemHandler(tile.inventory, 1, 124, 38));
+        addSlotToContainer(new SlotItemHandler(tile.inventory, 0, 48, 38));
+        addSlotToContainer(new SlotItemHandler(tile.inventory, 1, 136, 38));
         for (int i = 0; i < 27; i++)
             addSlotToContainer(new Slot(player, i + 9, 8 + i % 9 * 18, 100 + i / 9 * 18));
         for (int i = 0; i < 9; i++) addSlotToContainer(new Slot(player, i, 8 + i * 18, 158));
