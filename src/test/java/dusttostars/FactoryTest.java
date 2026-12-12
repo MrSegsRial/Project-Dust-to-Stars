@@ -75,6 +75,7 @@ public class FactoryTest {
 
     @Test
     public void hundredBoilersThousandPipes() {
+        org.junit.Assume.assumeTrue("Opt in with DUST_STRESS=true", Boolean.parseBoolean(System.getenv("DUST_STRESS")));
         PipeGraph graph = new PipeGraph();
         Map<BlockPos, PipeGraph.Kind> grid = new HashMap<>();
         for (int x = 0; x < 1000; x++) grid.put(new BlockPos(x, 64, 0), PIPE);

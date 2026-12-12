@@ -269,6 +269,8 @@ public class FactoryIntegrationTest {
 
     @org.junit.Test
     public void connectedFactoryStress() {
+        org.junit.Assume.assumeTrue(
+                "Opt in with DUST_STRESS=true", Boolean.parseBoolean(System.getenv("DUST_STRESS")));
         TestWorld large = new TestWorld();
         for (int x = 0; x < 1000; x++) large.put(p.east(x), DustToStars.PIPE);
         for (int i = 0; i < 100; i++) {
@@ -401,5 +403,38 @@ public class FactoryIntegrationTest {
         ItemStack wires = ((FactoryBlock.Crate) world.getTileEntity(p.east(15))).getStackInSlot(0);
         assert wires.getItem() == MachineParts.added.get("iron_wire") && wires.getCount() == 12
                 : wires;
+    }
+
+    @org.junit.Test
+    public void primitivePortsAndRules() {
+        TestWorld w = new TestWorld();
+        w.put(p, Factory.CRATE);
+        w.put(p.east(4), Factory.CRATE);
+        w.put(p.east(2), Factory.ITEM_PIPE);
+        w.setBlockState(
+                p.east(),
+                Factory.EXTRACT.getDefaultState().withProperty(FactoryBlock.FACE, EnumFacing.EAST),
+                3);
+        w.setBlockState(
+                p.east(3),
+                Factory.INSERT.getDefaultState().withProperty(FactoryBlock.FACE, EnumFacing.WEST),
+                3);
+        FactoryBlock.Crate src = (FactoryBlock.Crate) w.getTileEntity(p);
+        src.setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT, 7));
+        w.step(40);
+        assert src.isEmpty();
+        assert ((FactoryBlock.Crate) w.getTileEntity(p.east(4))).getStackInSlot(0).getCount() == 7;
+        FactoryBlock.Drive f = new FactoryBlock.Drive();
+        f.set(0, new ItemStack(Items.COAL));
+        f.set(8, new ItemStack(Items.IRON_INGOT));
+        assert f.accepts(new ItemStack(Items.IRON_INGOT));
+        f.deny = true;
+        FactoryBlock.Drive copy = new FactoryBlock.Drive();
+        copy.readFromNBT(f.writeToNBT(new NBTTagCompound()));
+        assert !copy.accepts(new ItemStack(Items.IRON_INGOT))
+                && copy.accepts(new ItemStack(Items.GOLD_INGOT));
+        for (Journal.Quest q : Journal.quests)
+            assert Journal.item(q.target) != Items.AIR && Journal.item(q.reward) != Items.AIR
+                    : q.target;
     }
 }

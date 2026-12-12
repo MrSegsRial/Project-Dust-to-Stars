@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.1.0
+# Project Dust to Stars v0.1.1
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,17 +6,21 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## The Star Atlas
+
+Right-click your quest book. Each player gets one on first login after updating. Craft a replacement with paper and coal. T0 contains six Foundations quests. T1 has three pages of six Steam Age quests. T2 through T9 are reserved. Gold markers mean ready and teal means claimed. Carry the pictured item in your inventory and click Claim reward. It stays yours. Each reward is available once per player, in any order, even if you replace the book.
+
 ## The Steam Revolution
 
-Back up your world and replace the old mod JAR before loading v0.1.0. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
+Back up your world and replace the old mod JAR before loading v0.1.1. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
 
 ### First automatic line
 
 1. Place a **storage crate** and load it with iron ore. Each crate holds 54 stacks.
-2. Sneak and place an **item filter** directly on the crate. Place one or more **item pipes** between the filter and an **ore washer**. The filter draws from the block it was placed against. The pipe must touch the washer.
+2. Sneak-place a **Primitive Extraction Pipe** on the crate and a **Primitive Insertion Pipe** on the ore washer. Connect them with at least one **Primitive Item Pipe**.
 3. Place a **bronze pump** directly over a still water source. Connect it to the washer and boiler using bronze pipes. The pump leaves the source intact and moves up to 500 mB/s. Water and steam use separate channels in the same pipes. Right-click a **bronze valve** in the line to close or reopen both channels.
 4. Connect a steam furnace, roller and wire cutter to the steam line. One fully heated boiler sustains one continuously working machine. Add a steam tank to handle bursts.
-5. Connect the item outputs as shown below. For each arrow use a separate filter followed by at least one item pipe, or a line of conveyors. Keep separate item lines from touching. You can share one bronze fluid network across the whole line.
+5. Connect the item outputs as shown below. For each arrow use a separate pair of end pipes joined by item pipes, or a line of conveyors. Keep separate item lines from touching. You can share one bronze fluid network across the whole line.
 
 ```text
 Ore crate → Washer → Steam furnace → Roller → Wire cutter → Wire crate
@@ -27,9 +31,10 @@ Machines accept valid inputs and release only their products. A boiler accepts s
 
 ### Sorting and transport
 
-- **Extract** is the default filter mode. Right-click with a sample item to match the item and its metadata. The sample stays in your hand. Right-click empty-handed to clear the selection. A wildcard accepts everything.
-- **Receive** directs matching items into the inventory behind the filter. Sneak and right-click with an empty hand to switch between modes when the buffer is empty. For example, use one wildcard extractor on a mixed crate, branch its item pipe to two receiving filters, and set those filters to copper and tin. Avoid a second unfiltered path directly into those crates.
-- **Item pipes** route to the nearest compatible destinations. Filters pull up to eight items per half second and hold undelivered cargo. A blocked line may need a separate route for each output. Breaking a loaded filter or belt drops its buffer.
+- **Gold extraction pipes** pull from the block you clicked. Craft one item pipe with redstone dust. **Green insertion pipes** push into the clicked block. Craft one item pipe with an iron ingot. Direct pipe connections to compatible inventories still work.
+- **Primitive filters** replace either end pipe when sorting. Right-click to open. Click inventory items to copy up to nine samples and click a sample to remove it. Allow passes listed items and Block rejects them. Empty lists pass all. Matching uses item and metadata. Switch Extract or Insert while the buffer is empty. Existing filters retain their mode and sample.
+- **Branch sorting** uses one extractor on a mixed crate and one filter set to Insert on each destination. Avoid unfiltered connections to the same crates. Unmatched items stay in the source.
+- **Item pipes** route to the nearest compatible destinations. Extractors pull up to eight items per half second and hold undelivered cargo. A blocked line may need a separate route for each output. Breaking a loaded end pipe, filter or belt drops its buffer.
 - **Mechanical conveyors** follow the direction you face when placing them. Put a source behind the first belt and a destination in front of the last. Use straight runs or turns with the arrow pointing into the next belt. Cargo travels in saved inventory slots to avoid spawning item entities.
 - **Hatches** attach to the outside center of a complete coke oven or steel smelter face. Keep all 25 wall blocks. For example, put the input hatch against the center of the left wall and output hatch against the right wall. Run pipes into the input and put an extractor on the output. Both hatch types also accept compatible Forge item transport.
 - **Networks** only use loaded blocks. Each route searches at most 4,096 pipes. A closed valve, disconnected pipe or unloaded chunk can stop transfers. Opening the valve, reconnecting pipes or reloading chunks rebuilds affected routes on demand.
@@ -154,4 +159,6 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.0.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.1.jar` in the Minecraft mods folder.
+
+The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.

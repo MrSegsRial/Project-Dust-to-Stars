@@ -10,7 +10,18 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.*;
 
 final class Factory {
-    static Block ITEM_PIPE, FILTER, BELT, CRATE, INPUT, OUTPUT, PUMP, VALVE, REINFORCED, IMPROVED;
+    static Block EXTRACT,
+            INSERT,
+            ITEM_PIPE,
+            FILTER,
+            BELT,
+            CRATE,
+            INPUT,
+            OUTPUT,
+            PUMP,
+            VALVE,
+            REINFORCED,
+            IMPROVED;
     static final String[] COMPONENTS = {
         "bronze_assembly",
         "steel_assembly",
@@ -29,7 +40,9 @@ final class Factory {
         Collections.addAll(
                 blocks,
                 ITEM_PIPE = new BronzePipe("item_pipe"),
-                FILTER = new FactoryBlock("item_filter"),
+                FILTER = new FactoryBlock.Nozzle("item_filter"),
+                EXTRACT = new FactoryBlock.Nozzle("extraction_pipe"),
+                INSERT = new FactoryBlock.Nozzle("insertion_pipe"),
                 BELT = new FactoryBlock.Conveyor(),
                 CRATE = new FactoryBlock("storage_crate"),
                 INPUT = new FactoryBlock("input_hatch"),
@@ -47,6 +60,7 @@ final class Factory {
     }
 
     static void prepare(List<Item> pending) {
+        items.add(DustToStars.preparePart(pending, new Journal(), "quest_book"));
         for (Block b : blocks) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
         for (String name : COMPONENTS)
             items.add(DustToStars.preparePart(pending, new Item(), name));

@@ -42,6 +42,34 @@ public class FactoryBlock extends Block {
         }
     }
 
+    static final class Nozzle extends FactoryBlock {
+        Nozzle(String id) {
+            super(id);
+        }
+
+        @Override
+        public boolean isOpaqueCube(IBlockState s) {
+            return false;
+        }
+
+        @Override
+        public boolean isFullCube(IBlockState s) {
+            return false;
+        }
+
+        @Override
+        public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) {
+            switch (s.getValue(FACE).getAxis()) {
+                case X:
+                    return new AxisAlignedBB(0, .1875, .1875, 1, .8125, .8125);
+                case Y:
+                    return new AxisAlignedBB(.1875, 0, .1875, .8125, 1, .8125);
+                default:
+                    return new AxisAlignedBB(.1875, .1875, 0, .8125, .8125, 1);
+            }
+        }
+    }
+
     FactoryBlock(String id) {
         super(Material.IRON);
         setHardness(2.5F);
@@ -101,7 +129,10 @@ public class FactoryBlock extends Block {
     public TileEntity createTileEntity(World w, IBlockState s) {
         if (this == Factory.CRATE) return new Crate();
         if (this == Factory.INPUT || this == Factory.OUTPUT) return new Hatch();
-        return this == Factory.VALVE ? null : new Drive();
+        if (this == Factory.VALVE) return null;
+        Drive d = new Drive();
+        d.receiver = this == Factory.INSERT;
+        return d;
     }
 
     @Override
@@ -115,7 +146,11 @@ public class FactoryBlock extends Block {
             float x,
             float y,
             float z) {
-        if (this == Factory.INPUT || this == Factory.OUTPUT || this == Factory.BELT) return false;
+        if (this == Factory.EXTRACT
+                || this == Factory.INSERT
+                || this == Factory.INPUT
+                || this == Factory.OUTPUT
+                || this == Factory.BELT) return false;
         if (w.isRemote) return true;
         TileEntity t = w.getTileEntity(p);
         String key;
@@ -127,24 +162,7 @@ public class FactoryBlock extends Block {
             w.setBlockState(p, s.withProperty(OPEN, open), 3);
             key = open ? "open" : "closed";
         } else if (this == Factory.FILTER && t instanceof Drive) {
-            Drive drive = (Drive) t;
-            if (player.isSneaking() && player.getHeldItem(hand).isEmpty()) {
-                if (!drive.cargo.getStackInSlot(0).isEmpty()) {
-                    player.sendStatusMessage(
-                            new TextComponentTranslation("dusttostars.filter.busy"), true);
-                    return true;
-                }
-                drive.receiver = !drive.receiver;
-            } else {
-                drive.sample = player.getHeldItem(hand).copy();
-                if (!drive.sample.isEmpty()) drive.sample.setCount(1);
-            }
-            drive.markDirty();
-            player.sendStatusMessage(
-                    new TextComponentTranslation(
-                            drive.receiver ? "dusttostars.receiver" : "dusttostars.filter",
-                            drive.sample.isEmpty() ? "*" : drive.sample.getDisplayName()),
-                    true);
+            player.openGui(DustToStars.instance, 3, w, p.getX(), p.getY(), p.getZ());
             return true;
         } else key = "pump";
         player.sendStatusMessage(new TextComponentTranslation("dusttostars." + key), true);
@@ -267,14 +285,34 @@ public class FactoryBlock extends Block {
 
     public static class Drive extends TileEntity implements ITickable {
         ItemStack sample = ItemStack.EMPTY;
-        boolean receiver;
+        boolean receiver, deny;
+        final NonNullList<ItemStack> extra = NonNullList.withSize(8, ItemStack.EMPTY);
+
+        ItemStack rule(int i) {
+            return i == 0 ? sample : extra.get(i - 1);
+        }
+
+        void set(int i, ItemStack v) {
+            if (i == 0) sample = v;
+            else extra.set(i - 1, v);
+        }
+
+        boolean accepts(ItemStack stack) {
+            boolean any = false;
+            for (int i = 0; i < 9; i++) {
+                ItemStack r = rule(i);
+                if (r.isEmpty()) continue;
+                any = true;
+                if (ItemStack.areItemsEqual(stack, r)) return !deny;
+            }
+            return !any || deny;
+        }
+
         final ItemStackHandler cargo =
                 new ItemStackHandler(1) {
                     @Override
                     public boolean isItemValid(int slot, ItemStack stack) {
-                        return !receiver
-                                || sample.isEmpty()
-                                || ItemStack.areItemsEqual(stack, sample);
+                        return !receiver || accepts(stack);
                     }
 
                     @Override
@@ -331,12 +369,31 @@ public class FactoryBlock extends Block {
             if (!cargo.getStackInSlot(0).isEmpty()) return;
             IItemHandler from = Ports.at(world, behind, direction);
             if (from == null || from.getSlots() == 0) return;
+            int probes = 0;
             for (int i = 0; i < from.getSlots(); i++) {
                 int slot = Math.floorMod(cursor++, from.getSlots());
                 ItemStack offered = from.extractItem(slot, 8, true);
-                if (offered.isEmpty()
-                        || (!sample.isEmpty() && !ItemStack.areItemsEqual(sample, offered)))
-                    continue;
+                if (offered.isEmpty() || !accepts(offered)) continue;
+                // Leave unmatched items in the source and keep scanning on the next pulse.
+                if (!belt) {
+                    if (++probes > 4) {
+                        cursor--;
+                        break;
+                    }
+                    boolean space = false;
+                    for (PipeGraph.Port port :
+                            FactoryWorld.routes(world, pos, PipeGraph.Use.ITEMS)) {
+                        if (port.pos.equals(behind)) continue;
+                        IItemHandler dest = Ports.at(world, port.pos, port.side);
+                        if (dest != null
+                                && ItemHandlerHelper.insertItem(dest, offered, true).getCount()
+                                        < offered.getCount()) {
+                            space = true;
+                            break;
+                        }
+                    }
+                    if (!space) continue;
+                }
                 cargo.setStackInSlot(0, from.extractItem(slot, 8, false));
                 break;
             }
@@ -377,6 +434,8 @@ public class FactoryBlock extends Block {
         @Override
         public NBTTagCompound writeToNBT(NBTTagCompound tag) {
             super.writeToNBT(tag);
+            tag.setBoolean("Deny", deny);
+            ItemStackHelper.saveAllItems(tag, extra);
             tag.setBoolean("Receiver", receiver);
             tag.setTag("Cargo", cargo.serializeNBT());
             tag.setTag("Filter", sample.writeToNBT(new NBTTagCompound()));
@@ -386,6 +445,9 @@ public class FactoryBlock extends Block {
         @Override
         public void readFromNBT(NBTTagCompound tag) {
             super.readFromNBT(tag);
+            deny = tag.getBoolean("Deny");
+            extra.clear();
+            ItemStackHelper.loadAllItems(tag, extra);
             receiver = tag.getBoolean("Receiver");
             cargo.deserializeNBT(tag.getCompoundTag("Cargo"));
             sample = new ItemStack(tag.getCompoundTag("Filter"));
