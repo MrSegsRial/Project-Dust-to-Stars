@@ -102,7 +102,7 @@ public class ComputingTest {
     public void everyRecipeNeedsManualCompletion() {
         w.put(p, Electronics.BENCH);
         assertNull(Ports.at(w, p, EnumFacing.UP));
-        assertEquals(11, Electronics.recipes.length);
+        assertEquals(24, Electronics.recipes.length);
         for (int r = 0; r < Electronics.recipes.length; r++) {
             Electronics.Bench b = bench();
             b.selected = r;
@@ -126,7 +126,10 @@ public class ComputingTest {
             assertEquals(recipe.product().getItem(), out.getItem());
             assertEquals(recipe.count, out.getCount());
             if (out.getItem() instanceof Hardware) {
-                assertEquals(8, recipe.inputs.size());
+                Hardware.Kind kind = ((Hardware) out.getItem()).kind;
+                if (kind == Hardware.Kind.CPU || kind == Hardware.Kind.GPU)
+                    assertEquals(8, recipe.inputs.size());
+                else assertTrue(recipe.inputs.size() <= 8);
                 assertEquals(1, out.getMaxStackSize());
                 assertNotNull(out.getSubCompound(Hardware.KEY));
                 NBTTagCompound saved = restored.writeToNBT(new NBTTagCompound());

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    " H ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "dusttostars:steel_plate"
+    },
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    }
+  },
+  "result": {
+    "item": "dusttostars:computer_casing"
+  }
+}

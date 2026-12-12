@@ -125,5 +125,173 @@
       "chip_casing": 1
     },
     "clicks": 8
+  },
+  {
+    "output": "g4_100",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 6,
+      "resistor": 2,
+      "capacitor": 3,
+      "diode": 2,
+      "copper_contact": 6,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "m4_32",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 2,
+      "capacitor": 4,
+      "copper_contact": 4,
+      "circuit_substrate": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "g4_250",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "transistor": 12,
+      "resistor": 4,
+      "capacitor": 6,
+      "diode": 4,
+      "copper_contact": 12,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "m4_64",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "transistor": 4,
+      "capacitor": 8,
+      "copper_contact": 8,
+      "circuit_substrate": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "g4_500",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 4,
+      "transistor": 24,
+      "resistor": 8,
+      "capacitor": 12,
+      "diode": 8,
+      "copper_contact": 24,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m4_128",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 4,
+      "transistor": 8,
+      "capacitor": 16,
+      "copper_contact": 16,
+      "circuit_substrate": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_motherboard",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 2,
+      "copper_contact": 8,
+      "capacitor": 4,
+      "resistor": 4,
+      "diode": 2,
+      "copper_wire": 4,
+      "circuit_substrate": 2,
+      "steel_plate": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_power_supply",
+    "count": 1,
+    "inputs": {
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "capacitor": 4,
+      "diode": 2,
+      "steel_plate": 2,
+      "rubber": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "improved_primitive_motherboard",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 4,
+      "copper_contact": 16,
+      "capacitor": 8,
+      "resistor": 8,
+      "diode": 4,
+      "copper_wire": 8,
+      "circuit_substrate": 2,
+      "steel_plate": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "improved_primitive_power_supply",
+    "count": 1,
+    "inputs": {
+      "copper_coil": 4,
+      "primitive_circuit_board": 2,
+      "capacitor": 8,
+      "diode": 4,
+      "steel_plate": 4,
+      "rubber": 4
+    },
+    "clicks": 5
+  },
+  {
+    "output": "heatsink",
+    "count": 1,
+    "inputs": {
+      "copper_sheet": 4,
+      "copper_plate": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "cooling_fan",
+    "count": 1,
+    "inputs": {
+      "heatsink": 1,
+      "copper_coil": 1,
+      "iron_bearing": 1,
+      "steel_sheet": 2,
+      "copper_wire": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "data_connector",
+    "count": 4,
+    "inputs": {
+      "copper_contact": 4,
+      "gold_wire": 1,
+      "rubber": 2
+    },
+    "clicks": 2
   }
 ]

@@ -1,77 +1,127 @@
 {
   "press_strike": {
     "sounds": [
-      "dusttostars:press_strike"
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event"
+      }
     ]
   },
   "motor_boil": {
     "sounds": [
-      "dusttostars:motor_boil"
+      {
+        "name": "minecraft:block.lava.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_press": {
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_grind": {
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.break",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_roll": {
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.extend",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_cut": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_mix": {
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.step",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_compress": {
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_wash": {
+    "sounds": [
+      {
+        "name": "minecraft:block.water.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_fire": {
+    "sounds": [
+      {
+        "name": "minecraft:block.furnace.fire_crackle",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_hum": {
+    "sounds": [
+      {
+        "name": "minecraft:block.portal.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_coke": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_steel": {
+    "sounds": [
+      {
+        "name": "minecraft:block.lava.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_pump": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.boat.paddle_water",
+        "type": "event"
+      }
+    ]
+  },
+  "motor_compute": {
+    "sounds": [
+      {
+        "name": "minecraft:block.portal.ambient",
+        "type": "event"
+      }
     ]
   },
   "motor_turbine": {
     "sounds": [
       "dusttostars:motor_turbine"
-    ]
-  },
-  "motor_press": {
-    "sounds": [
-      "dusttostars:motor_press"
-    ]
-  },
-  "motor_grind": {
-    "sounds": [
-      "dusttostars:motor_grind"
-    ]
-  },
-  "motor_roll": {
-    "sounds": [
-      "dusttostars:motor_roll"
-    ]
-  },
-  "motor_cut": {
-    "sounds": [
-      "dusttostars:motor_cut"
-    ]
-  },
-  "motor_mix": {
-    "sounds": [
-      "dusttostars:motor_mix"
-    ]
-  },
-  "motor_compress": {
-    "sounds": [
-      "dusttostars:motor_compress"
-    ]
-  },
-  "motor_wash": {
-    "sounds": [
-      "dusttostars:motor_wash"
-    ]
-  },
-  "motor_fire": {
-    "sounds": [
-      "dusttostars:motor_fire"
-    ]
-  },
-  "motor_hum": {
-    "sounds": [
-      "dusttostars:motor_hum"
-    ]
-  },
-  "motor_coke": {
-    "sounds": [
-      "dusttostars:motor_coke"
-    ]
-  },
-  "motor_steel": {
-    "sounds": [
-      "dusttostars:motor_steel"
-    ]
-  },
-  "motor_pump": {
-    "sounds": [
-      "dusttostars:motor_pump"
     ]
   }
 }

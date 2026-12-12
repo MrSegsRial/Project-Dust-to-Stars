@@ -27,13 +27,45 @@ final class Hardware extends Item {
         "primitive_circuit_board",
         "p4_100",
         "p4_200",
-        "p4_400"
+        "p4_400",
+        "g4_100",
+        "g4_250",
+        "g4_500",
+        "m4_32",
+        "m4_64",
+        "m4_128",
+        "primitive_motherboard",
+        "improved_primitive_motherboard",
+        "primitive_power_supply",
+        "improved_primitive_power_supply",
+        "heatsink",
+        "cooling_fan",
+        "computer_casing",
+        "server_casing",
+        "data_connector"
     };
     static final String KEY = "Hardware";
+
+    enum Kind {
+        CPU,
+        GPU,
+        RAM,
+        BOARD
+    }
+
+    final Kind kind;
+    final int bytes;
     final String model;
     final int speed, minW, maxW;
 
     Hardware(String id, int speed, int minW, int maxW) {
+        kind =
+                id.startsWith("g4_")
+                        ? Kind.GPU
+                        : id.startsWith("m4_")
+                                ? Kind.RAM
+                                : id.endsWith("motherboard") ? Kind.BOARD : Kind.CPU;
+        bytes = kind == Kind.RAM ? Integer.parseInt(id.substring(3)) : 0;
         model = id.toUpperCase(Locale.ROOT).replace('_', '-');
         this.speed = speed;
         this.minW = minW;
@@ -64,6 +96,22 @@ final class Hardware extends Item {
                 case "primitive_silicon_die":
                     hint = "Steam Wire Cutter  /  Silicon Wafer";
                     break;
+                case "primitive_power_supply":
+                    hint = "Maximum output 60 W";
+                    break;
+                case "improved_primitive_power_supply":
+                    hint = "Maximum output 120 W";
+                    break;
+                case "heatsink":
+                    hint = "Passive cooling up to 48 W";
+                    break;
+                case "cooling_fan":
+                    hint = "Full cooling  /  draws 2 W";
+                    break;
+                case "computer_casing":
+                case "server_casing":
+                    hint = "Craft with steel plates and reinforced casing";
+                    break;
                 case "rubber":
                     hint = "Craft 1 slimeball into 2 rubber";
                     break;
@@ -87,6 +135,22 @@ final class Hardware extends Item {
                 return new Hardware(id, 200, 7, 10);
             case "p4_400":
                 return new Hardware(id, 400, 12, 16);
+            case "g4_100":
+                return new Hardware(id, 100, 6, 8);
+            case "g4_250":
+                return new Hardware(id, 250, 10, 14);
+            case "g4_500":
+                return new Hardware(id, 500, 18, 24);
+            case "m4_32":
+                return new Hardware(id, 1000, 1, 2);
+            case "m4_64":
+                return new Hardware(id, 750, 2, 3);
+            case "m4_128":
+                return new Hardware(id, 500, 3, 5);
+            case "primitive_motherboard":
+                return new Hardware(id, 2, 3, 3);
+            case "improved_primitive_motherboard":
+                return new Hardware(id, 4, 5, 5);
             default:
                 return new Component(id);
         }
@@ -104,9 +168,53 @@ final class Hardware extends Item {
         tag.setInteger("Version", 1);
         tag.setString("Model", model);
         tag.setInteger("Architecture", 4);
-        tag.setInteger("ClockKHz", clock);
+        switch (kind) {
+            case CPU:
+                tag.setInteger("ClockKHz", clock);
+                break;
+            case GPU:
+                tag.setInteger("KFLOPS", clock);
+                break;
+            case RAM:
+                tag.setInteger("Bytes", bytes);
+                tag.setInteger("Latency", speed * 2 - clock);
+                break;
+            case BOARD:
+                tag.setInteger("CpuPct", retention(grade, random));
+                tag.setInteger("GpuPct", retention(grade, random));
+                tag.setInteger("Penalty", 100 - retention(grade, random));
+                break;
+        }
         tag.setInteger("Watts", watts);
         tag.setInteger("Quality", quality);
+    }
+
+    boolean valid(NBTTagCompound t) {
+        if (t == null
+                || !model.equals(t.getString("Model"))
+                || t.getInteger("Version") != 1
+                || t.getInteger("Architecture") != 4
+                || !range(t, "Quality", 60, 100)
+                || !range(t, "Watts", minW, maxW)) return false;
+        if (kind == Kind.BOARD)
+            return range(t, "CpuPct", 75, 100)
+                    && range(t, "GpuPct", 75, 100)
+                    && range(t, "Penalty", 0, 25);
+        if (kind == Kind.RAM && bytes != t.getInteger("Bytes")) return false;
+        return range(
+                t,
+                kind == Kind.RAM ? "Latency" : kind == Kind.GPU ? "KFLOPS" : "ClockKHz",
+                speed * 4 / 5,
+                speed * 6 / 5);
+    }
+
+    private static boolean range(NBTTagCompound t, String k, int lo, int hi) {
+        int i = t.getInteger(k);
+        return t.hasKey(k, 3) && lo <= i && i <= hi;
+    }
+
+    private static int retention(double grade, Random r) {
+        return 75 + (int) Math.round(25 * (grade * .8 + r.nextDouble() * .2));
     }
 
     @Override
@@ -114,16 +222,44 @@ final class Hardware extends Item {
     public void addInformation(
             ItemStack stack, World world, List<String> lines, ITooltipFlag flag) {
         NBTTagCompound t = stack.getSubCompound(KEY);
-        if (t == null) {
-            lines.add("§7Primitive Electronics Workbench");
-            lines.add("4-bit  |  " + (speed * 4 / 5) + "-" + (speed * 6 / 5) + " kHz");
-            lines.add(minW + "-" + maxW + " W  |  Rated at assembly");
-            return;
+        String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
+        if (kind == Kind.BOARD) {
+            lines.add("4-bit  |  1 CPU  /  1 GPU  /  " + speed + " RAM");
+            lines.add(
+                    t == null
+                            ? "CPU / GPU retention 75-100%"
+                            : "CPU "
+                                    + t.getInteger("CpuPct")
+                                    + "%  /  GPU "
+                                    + t.getInteger("GpuPct")
+                                    + "% retained");
+            lines.add("RAM latency +" + (t == null ? "0-25" : t.getInteger("Penalty")) + "%");
+            lines.add(minW + " W");
+        } else {
+            lines.add("§b" + model + "  |  4-bit");
+            if (kind == Kind.RAM)
+                lines.add(
+                        bytes
+                                + " bytes  |  "
+                                + (t == null
+                                        ? (speed * 4 / 5) + "-" + (speed * 6 / 5)
+                                        : t.getInteger("Latency"))
+                                + " ns");
+            else if (t == null) lines.add(speed * 4 / 5 + "-" + speed * 6 / 5 + " " + unit);
+            else {
+                int value = t.getInteger(kind == Kind.GPU ? "KFLOPS" : "ClockKHz"),
+                        watts = t.getInteger("Watts");
+                lines.add(value + " " + unit);
+                if (watts > 0)
+                    lines.add(
+                            String.format(
+                                    Locale.ROOT, "§6%.2f %s/W", value / (double) watts, unit));
+            }
+            lines.add((t == null ? minW + "-" + maxW : t.getInteger("Watts")) + " W");
         }
-        int khz = t.getInteger("ClockKHz"), w = t.getInteger("Watts");
-        lines.add("§b" + t.getString("Model") + "  |  " + t.getInteger("Architecture") + "-bit");
-        lines.add(khz + " kHz  |  " + w + " W");
-        lines.add("Quality  " + t.getInteger("Quality") + "%");
-        if (w > 0) lines.add(String.format(Locale.ROOT, "§6%.2f kHz/W", khz / (double) w));
+        lines.add(
+                t == null
+                        ? "Quality 60-100%  /  Assemble to rate"
+                        : "Quality  " + t.getInteger("Quality") + "%");
     }
 }

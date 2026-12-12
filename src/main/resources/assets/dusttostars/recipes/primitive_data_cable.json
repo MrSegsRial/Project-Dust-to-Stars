@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RDR",
+    "WWW"
+  ],
+  "key": {
+    "R": {
+      "item": "dusttostars:rubber"
+    },
+    "D": {
+      "item": "dusttostars:data_connector"
+    },
+    "W": {
+      "item": "dusttostars:copper_wire"
+    }
+  },
+  "result": {
+    "item": "dusttostars:primitive_data_cable",
+    "count": 8
+  }
+}

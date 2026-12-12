@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.1
+# Project Dust to Stars v0.2.2
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,9 +6,76 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## Tier 2 · The Digital Revolution · v0.2.2
+
+Back up your v0.2.1 world. Replace the old mod with `dusttostars-0.2.2.jar` on both client and server. Your existing silicon line, rated P4 processors, steam equipment and power grid still work. No new terrain is needed.
+
+### Bring a server online
+
+1. Make two sets of components at the **Primitive Electronics Workbench**. Each set needs a motherboard, a P4 processor, at least one M4 memory module and a power supply. Start with a P4-100 and M4-32. The GPU and cooler are optional. Creative and JEI previews show ranges. Assemble a real part to give it permanent ratings.
+2. Craft a **Primitive Computer** and a **Primitive Server**. Connect both to your turbine or battery with **Primitive Cable**. Join their other faces with **Primitive Data Cable**. Sneak while placing cables against the blocks.
+3. Right-click each machine. Install the motherboard first to unlock the card slots. A starter computer draws 13–16 W and the equivalent server draws 16–19 W. If both are online, the computer should report **1 / 1 servers** and **32 B**.
+4. Click the terminal's statistics panel to switch between local hardware and the server pool. A connected server without power still counts toward connected servers. Only online servers add kHz, KFLOPS, bytes and watts. Computers never contribute. To swap a board, remove the CPU, GPU and RAM first. Breaking a machine drops its parts with their ratings intact.
+
+Data cables can branch and loop. Two terminals can monitor the same pool. The mod caches connections in loaded chunks and counts each server once. Changes to slots or power refresh the totals. Cables have no ticking tile entities. There is no hardware emulation, research station or new quest tier in this release.
+
+### Hardware ratings and power budget
+
+| 4-bit part | Performance or capacity | Draw |
+| --- | --- | --- |
+| G4-100 | 80–120 KFLOPS | 6–8 W |
+| G4-250 | 200–300 KFLOPS | 10–14 W |
+| G4-500 | 400–600 KFLOPS | 18–24 W |
+| M4-32 | 32 B at 800–1200 ns | 1–2 W |
+| M4-64 | 64 B at 600–900 ns | 2–3 W |
+| M4-128 | 128 B at 400–600 ns | 3–5 W |
+| Primitive Motherboard | 1 CPU, 1 GPU, 2 RAM | 3 W |
+| Improved Primitive Motherboard | 1 CPU, 1 GPU, 4 RAM | 5 W |
+
+Assembly rolls quality uniformly from 60% to 100%. After scaling that range to 0–1, quality carries 80% of the weight for speed, latency and board ratings and 75% for power efficiency. Independent random variation supplies the rest. Higher grades favor faster chips and lower power use. RAM capacity is fixed.
+
+Each board retains 75–100% of CPU and GPU performance independently. A 116 kHz chip at 80% retention gives 92.8 kHz. RAM capacity adds up, and the slowest module's latency increases by the board's 0–25% penalty. The board never changes the ratings on your parts.
+
+- Add **5 W** for a terminal or **8 W** for a server to the board, cards and cooling draw. The two power supplies support **60 W** and **120 W**. They draw no overhead and store no charge.
+- A bare machine handles **30 W**. A passive heatsink handles **48 W** with no extra draw. A fan adds **2 W** and handles **120 W**. Above the cooling limit, CPU and GPU performance fall by 20% after board effects. Cooling restores performance immediately. There is no damage.
+- Incomplete builds and overloaded supplies stay offline. A working system draws its full demand each tick, in joules equal to watts divided by 20. If the grid cannot supply the full tick, the system draws nothing and resumes automatically when power returns.
+
+### New workbench recipes
+
+Click the output name to search the 24 recipes. Scroll with the mouse wheel, then click a result or press Enter for the first visible match. Orange **!** marks a missing quantity. JEI 4 supports recipe and usage lookup in 16 categories and can load one batch into the workbench. Collect the output and clear mismatched input slots first. You still finish each batch by clicking **Assemble**.
+
+| Output | Ingredients per batch | Clicks |
+| --- | --- | ---: |
+| G4-100 | 1 × primitive silicon die, 6 × transistor, 2 × resistor, 3 × capacitor, 2 × diode, 6 × copper contact, 1 × circuit substrate, 1 × chip casing | 4 |
+| M4-32 | 1 × primitive silicon die, 2 × transistor, 4 × capacitor, 4 × copper contact, 1 × circuit substrate | 3 |
+| G4-250 | 2 × primitive silicon die, 12 × transistor, 4 × resistor, 6 × capacitor, 4 × diode, 12 × copper contact, 1 × circuit substrate, 1 × chip casing | 6 |
+| M4-64 | 2 × primitive silicon die, 4 × transistor, 8 × capacitor, 8 × copper contact, 1 × circuit substrate | 4 |
+| G4-500 | 4 × primitive silicon die, 24 × transistor, 8 × resistor, 12 × capacitor, 8 × diode, 24 × copper contact, 1 × circuit substrate, 1 × chip casing | 8 |
+| M4-128 | 4 × primitive silicon die, 8 × transistor, 16 × capacitor, 16 × copper contact, 1 × circuit substrate | 5 |
+| Primitive motherboard | 2 × primitive circuit board, 8 × copper contact, 4 × capacitor, 4 × resistor, 2 × diode, 4 × copper wire, 2 × circuit substrate, 1 × steel plate | 5 |
+| Primitive power supply | 2 × copper coil, 1 × primitive circuit board, 4 × capacitor, 2 × diode, 2 × steel plate, 2 × rubber | 4 |
+| Improved primitive motherboard | 4 × primitive circuit board, 16 × copper contact, 8 × capacitor, 8 × resistor, 4 × diode, 8 × copper wire, 2 × circuit substrate, 1 × steel plate | 7 |
+| Improved primitive power supply | 4 × copper coil, 2 × primitive circuit board, 8 × capacitor, 4 × diode, 4 × steel plate, 4 × rubber | 5 |
+| Heatsink | 4 × copper sheet, 1 × copper plate | 2 |
+| Cooling fan | 1 × heatsink, 1 × copper coil, 1 × iron bearing, 2 × steel sheet, 2 × copper wire | 3 |
+| 4 data connectors | 4 × copper contact, 1 × gold wire, 2 × rubber | 2 |
+
+### New crafting-table recipes
+
+| Output | Layout |
+| --- | --- |
+| Computer Casing | Fill the top and bottom rows with steel plates. Put a reinforced casing in the center. |
+| Server Casing | Use the computer casing pattern with a steel rod on either side of the reinforced casing. |
+| Primitive Computer or Server | In one column, place a primitive circuit board above the matching casing and a data connector below it. |
+| 8 Primitive Data Cables | Place a data connector between two rubber, with three copper wires directly below. |
+
+### Model and sound fixes
+
+Corrected the placed-block variants for the turbine, energy storage, Electric Furnace and Electric Crusher in every horizontal direction and active state. Computers and servers have separate illuminated fronts. Machines now use Minecraft sound events, including a quiet ambient sound for powered hardware. The turbine alone uses a new custom loop with rotor harmonics and steam noise.
+
 ## Tier 2 · The Birth of Computing
 
-Back up your v0.2.0 world and replace the old JAR. You can make the first processors with your existing steam and power networks. No new ores or chunks are required.
+You can make the first processors with your existing steam and power networks. No new ores or chunks are required.
 
 ### From quartz to four dies
 
@@ -33,7 +100,7 @@ Craft one slimeball into two rubber. Make a Primitive Electronics Workbench with
 | Steel plate | Crafting table | Steel plate |
 | Iron rod | Empty | Iron rod |
 
-Right-click the workbench and use the arrows to browse 11 recipes. Hover over a pale slot for its ingredient and quantity. Shift-click items to load them. Click **Assemble** until the bar fills, then take the output. Changing recipes resets progress and leaves the ingredients in place. The bench saves unfinished work, requires no electricity, accepts no pipes and has no ticking logic.
+Right-click the workbench and use the arrows to browse 24 recipes. Hover over a pale slot for its ingredient and quantity. Shift-click items to load them. Click **Assemble** until the bar fills, then take the output. Changing recipes resets progress and leaves the ingredients in place. The bench saves unfinished work, requires no electricity, accepts no pipes and has no ticking logic.
 
 Each CPU requires one Primitive Silicon Die, one Circuit Substrate and one Chip Casing plus the following parts.
 
@@ -43,7 +110,7 @@ Each CPU requires one Primitive Silicon Die, one Circuit Substrate and one Chip 
 | P4-200 | 8 | 4 | 4 | 2 | 8 | 6 | 160–240 kHz | 7–10 W |
 | P4-400 | 16 | 8 | 8 | 4 | 16 | 8 | 320–480 kHz | 12–16 W |
 
-Every finished chip gets a permanent server-generated quality rating from 60% to 100%. Higher quality favors higher clock speed and lower power draw. Compare kHz/W in the tooltip. These ratings are for future computing gameplay. CPUs are individual nonstackable items. Creative and JEI previews show model ranges. The workbench is the recipe browser for manual electronics. Its data lives in [assembly.json](src/main/resources/assets/dusttostars/assembly.json).
+Every finished chip gets a permanent server-generated quality rating from 60% to 100%. Higher quality favors higher clock speed and lower power draw. Compare kHz/W in the tooltip. CPUs are individual nonstackable items. Creative and JEI previews show model ranges. The workbench is the recipe browser for manual electronics. Its data lives in [assembly.json](src/main/resources/assets/dusttostars/assembly.json).
 
 ### Factory sounds
 
@@ -240,6 +307,8 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.1.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.2.jar` in the Minecraft mods folder.
+
+The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 
 The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.

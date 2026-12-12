@@ -38,7 +38,7 @@ public class Electronics extends Block {
                         || r.count > 64
                         || r.inputs.isEmpty()
                         || r.inputs.size() > 8) throw new IllegalArgumentException(r.output);
-                if (r.output.startsWith("p4_") && r.count != 1)
+                if (r.output.matches("([pgm]4_.*|.*motherboard)") && r.count != 1)
                     throw new IllegalArgumentException(r.output);
                 for (int count : r.inputs.values())
                     if (count < 1 || count > 64) throw new IllegalArgumentException(r.output);
@@ -47,6 +47,18 @@ public class Electronics extends Block {
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         }
+    }
+
+    static java.util.List<Integer> search(
+            String query, java.util.function.Function<Recipe, String> title) {
+        String q = query.trim().toLowerCase(java.util.Locale.ROOT);
+        java.util.List<Integer> found = new java.util.ArrayList<>();
+        for (int i = 0; i < recipes.length; i++) {
+            Recipe r = recipes[i];
+            if (title.apply(r).toLowerCase(java.util.Locale.ROOT).contains(q)
+                    || r.output.replace('_', ' ').contains(q)) found.add(i);
+        }
+        return found;
     }
 
     static final class Recipe {

@@ -19,6 +19,12 @@ import java.util.*;
 public final class FactoryWorld implements IWorldEventListener {
     private static final Map<World, FactoryWorld> worlds = new WeakHashMap<>();
     private final PipeGraph fluid = new PipeGraph(), items = new PipeGraph();
+    private final DataBus bus = new DataBus();
+
+    static DataBus bus(World w) {
+        return get(w).bus;
+    }
+
     private final PowerGrid grid = new PowerGrid();
 
     static PowerGrid grid(World w) {
@@ -110,6 +116,7 @@ public final class FactoryWorld implements IWorldEventListener {
             World w, BlockPos p, IBlockState before, IBlockState after, int flags) {
         if (before.getBlock() == after.getBlock() && before.getBlock() != Factory.VALVE) return;
         Block a = before.getBlock(), b = after.getBlock();
+        if (DataBus.link(a) || DataBus.link(b)) bus.changed(p);
         if (a instanceof PowerGrid.Cable
                 || b instanceof PowerGrid.Cable
                 || a instanceof PowerGrid.Connector
@@ -147,6 +154,7 @@ public final class FactoryWorld implements IWorldEventListener {
         if (f == null) return;
         ChunkPos pos = event.getChunk().getPos();
         long key = ChunkPos.asLong(pos.x, pos.z);
+        f.bus.chunk(key);
         f.grid.chunk(key);
         f.fluid.chunk(key);
         f.items.chunk(key);

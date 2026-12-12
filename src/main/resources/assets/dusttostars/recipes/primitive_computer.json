@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C",
+    "H",
+    "D"
+  ],
+  "key": {
+    "C": {
+      "item": "dusttostars:primitive_circuit_board"
+    },
+    "H": {
+      "item": "dusttostars:computer_casing"
+    },
+    "D": {
+      "item": "dusttostars:data_connector"
+    }
+  },
+  "result": {
+    "item": "dusttostars:primitive_computer"
+  }
+}

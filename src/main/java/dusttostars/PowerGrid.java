@@ -171,6 +171,56 @@ final class PowerGrid {
         return wiring.links;
     }
 
+    // Atomic loads reserve cable and endpoint budgets, then commit only a complete tick.
+    private final List<Route> reserved = new ArrayList<>();
+    private final List<Port> suppliers = new ArrayList<>();
+    private long[] amounts = new long[4];
+
+    boolean supply(World w, BlockPos start, Port load, long watts) {
+        long time = w.getTotalWorldTime(), left = watts;
+        if (watts <= 0 || load.remaining(time) < watts) return false;
+        List<Route> links = find(w, start, load.tier);
+        for (int pass = 0; pass < 2 && left > 0; pass++) {
+            for (Route r : links) {
+                if (!w.isBlockLoaded(r.target)) continue;
+                TileEntity t = w.getTileEntity(r.target);
+                if (!(t instanceof Endpoint) || t.isInvalid()) continue;
+                Port source = ((Endpoint) t).power();
+                if (source.tier != load.tier
+                        || source.role != (pass == 0 ? Role.SOURCE : Role.STORAGE)) continue;
+                long n = Math.min(left, Math.min(source.energy, source.remaining(time)));
+                for (Path p = r.path; n > 0 && p.wire != null; p = p.previous)
+                    n = Math.min(n, p.wire.remaining(time));
+                if (n == 0) continue;
+                for (Path p = r.path; p.wire != null; p = p.previous) p.wire.used += n;
+                if (reserved.size() == amounts.length)
+                    amounts = Arrays.copyOf(amounts, amounts.length * 2);
+                amounts[reserved.size()] = n;
+                reserved.add(r);
+                suppliers.add(source);
+                left -= n;
+                if (left == 0) break;
+            }
+        }
+        for (int i = 0; i < reserved.size(); i++) {
+            Route r = reserved.get(i);
+            Port source = suppliers.get(i);
+            long amount = amounts[i];
+            if (left != 0) {
+                for (Path p = r.path; p.wire != null; p = p.previous) p.wire.used -= amount;
+                continue;
+            }
+            source.energy -= amount;
+            source.used += amount;
+            if (source.role == Role.SOURCE) wake(r.target, Role.SOURCE);
+            w.markChunkDirty(r.target, w.getTileEntity(r.target));
+        }
+        reserved.clear();
+        suppliers.clear();
+        if (left == 0) load.used += watts;
+        return left == 0;
+    }
+
     // Consumers pull from generation first. Only the remaining surplus charges storage.
     long exchange(World w, BlockPos start, Port own, Role other, long requested) {
         boolean pull = own.role == Role.LOAD;
@@ -186,6 +236,7 @@ final class PowerGrid {
             if (!w.isBlockLoaded(route.target)) continue;
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
+            if (!pull && tile instanceof ComputerTile) continue; // no idle precharging
             Port peer = ((Endpoint) tile).power();
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;
             Port src = pull ? peer : own, dst = pull ? own : peer;

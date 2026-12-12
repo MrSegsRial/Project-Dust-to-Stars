@@ -45,7 +45,63 @@ class BenchMenu extends Container {
 
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
-        return canInteractWith(p) && bench.action(id);
+        if (!canInteractWith(p) || p.world.isRemote) return false;
+        if (id >= 60) {
+            if (!transfer(bench, p.inventory.mainInventory, id - 60, true)) return false;
+            p.inventory.markDirty();
+            return true;
+        }
+        if (id >= 10 && id < 10 + Electronics.recipes.length) {
+            int next = id - 10;
+            if (next != bench.selected) {
+                bench.selected = next;
+                bench.progress = 0;
+                bench.markDirty();
+            }
+            return true;
+        }
+        return bench.action(id);
+    }
+
+    // Dry run and server commit share validation. Recipe indices are the only client input.
+    static boolean transfer(
+            Electronics.Bench b, java.util.List<ItemStack> inventory, int index, boolean commit) {
+        if (index < 0 || index >= Electronics.recipes.length || !b.inv.getStackInSlot(8).isEmpty())
+            return false;
+        Electronics.Recipe r = Electronics.recipes[index];
+        int[] remaining = new int[inventory.size()];
+        for (int j = 0; j < remaining.length; j++) remaining[j] = inventory.get(j).getCount();
+        ItemStack[] planned = new ItemStack[8];
+        for (int i = 0; i < 8; i++) {
+            ItemStack want = r.part(i), have = b.inv.getStackInSlot(i);
+            if (!have.isEmpty()
+                    && !net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(have, want))
+                return false;
+            int missing = want.getCount() - have.getCount();
+            if (missing <= 0) continue;
+            for (int j = 0; j < remaining.length && missing > 0; j++) {
+                if (remaining[j] == 0
+                        || !net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(
+                                inventory.get(j), want)) continue;
+                int n = Math.min(missing, remaining[j]);
+                remaining[j] -= n;
+                missing -= n;
+            }
+            if (missing > 0) return false;
+            planned[i] = want.copy();
+        }
+        if (commit) {
+            if (b.selected != index) b.progress = 0;
+            b.selected = index;
+            for (int j = 0; j < remaining.length; j++)
+                if (inventory.get(j).getCount() != remaining[j]) {
+                    if (remaining[j] == 0) inventory.set(j, ItemStack.EMPTY);
+                    else inventory.get(j).setCount(remaining[j]);
+                }
+            for (int i = 0; i < 8; i++) if (planned[i] != null) b.inv.setStackInSlot(i, planned[i]);
+            b.markDirty();
+        }
+        return true;
     }
 
     @Override

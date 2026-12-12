@@ -21,6 +21,7 @@ enum MachineAudio {
     HUM,
     COKE,
     STEEL,
+    COMPUTE,
     PUMP;
     final SoundEvent sound;
 
@@ -43,6 +44,7 @@ enum MachineAudio {
             return !s.getValue(Kiln.LIT) ? null : ((Kiln) b).steel ? STEEL : COKE;
         if (b instanceof Electrical) {
             if (!s.getValue(Electrical.ACTIVE)) return null;
+            if (((Electrical) b).host()) return COMPUTE;
             if (b == Electrical.crusher) return GRIND;
             return ((Electrical) b).role == PowerGrid.Role.SOURCE ? TURBINE : HUM;
         }

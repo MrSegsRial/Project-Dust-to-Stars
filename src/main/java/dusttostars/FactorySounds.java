@@ -24,19 +24,55 @@ public final class FactorySounds {
         final World owner;
         final BlockPos p;
         final MachineAudio kind;
+        // Keep short strikes under our own cooldown. A sound engine delayed repeat
+        // would outlive the selected machine and could overlap a replacement.
+        final int started = clock;
+        int interval;
 
         Loop(World w, BlockPos p, MachineAudio kind) {
             super(kind.sound, SoundCategory.BLOCKS);
             this.owner = w;
             this.p = p;
             this.kind = kind;
-            repeat = true;
+
             attenuationType = ISound.AttenuationType.LINEAR;
             xPosF = p.getX() + .5f;
             yPosF = p.getY() + .5f;
             zPosF = p.getZ() + .5f;
-            volume = kind == MachineAudio.PRESS ? .52f : .29f;
-            pitch = .97f + Math.floorMod(p.hashCode(), 7) * .01f;
+            volume =
+                    kind == MachineAudio.COMPUTE
+                            ? .055f
+                            : kind == MachineAudio.HUM
+                                    ? .09f
+                                    : kind == MachineAudio.TURBINE
+                                            ? .62f
+                                            : kind == MachineAudio.PRESS ? .38f : .22f;
+            switch (kind) {
+                case PRESS:
+                case COMPRESS:
+                    interval = 24;
+                    break;
+                case GRIND:
+                case MIX:
+                    interval = 8;
+                    break;
+                case ROLL:
+                case CUT:
+                case PUMP:
+                    interval = 16;
+                    break;
+                default:
+                    break;
+            }
+            repeat = interval == 0;
+            pitch =
+                    kind == MachineAudio.COMPUTE
+                            ? 1.45f
+                            : kind == MachineAudio.STEEL
+                                    ? .64f
+                                    : kind == MachineAudio.PRESS
+                                            ? 1.2f
+                                            : .97f + Math.floorMod(p.hashCode(), 7) * .01f;
         }
 
         public void update() {
@@ -94,7 +130,8 @@ public final class FactorySounds {
                                     && chosen.contains(l.p)
                                     && nearby.get(l.p) == l.kind
                                     && !l.isDonePlaying()
-                                    && handler.isSoundPlaying(l)) return false;
+                                    && (clock - l.started < l.interval
+                                            || handler.isSoundPlaying(l))) return false;
                             handler.stopSound(l);
                             return true;
                         });

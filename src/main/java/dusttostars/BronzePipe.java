@@ -36,10 +36,17 @@ public class BronzePipe extends Block {
 
     @Override public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
         for (EnumFacing side : EnumFacing.values()) {
-            Block b = world.getBlockState(pos.offset(side)).getBlock();
+            BlockPos neighbor = pos.offset(side);
+            if (world instanceof World && !((World)world).isBlockLoaded(neighbor)) {
+                state = state.withProperty(LINKS[side.getIndex()], false);
+                continue;
+            }
+            IBlockState adjacent = world.getBlockState(neighbor);
+            Block b = adjacent.getBlock();
             state = state.withProperty(LINKS[side.getIndex()],
+                    this == Electrical.dataCable ? DataBus.link(b) :
                     this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector :
-                    this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(world.getBlockState(pos.offset(side))) :
+                    this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(adjacent) :
                     b == this || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;

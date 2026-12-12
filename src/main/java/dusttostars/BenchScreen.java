@@ -18,6 +18,93 @@ final class BenchScreen extends GuiContainer {
         ySize = 202;
     }
 
+    private net.minecraft.client.gui.GuiTextField search;
+    private java.util.List<Integer> results;
+    private int scroll;
+
+    private void updateResults() {
+        results = Electronics.search(search.getText(), r -> r.product().getDisplayName());
+        scroll = 0;
+    }
+
+    @Override
+    public void initGui() {
+        super.initGui();
+        search = null;
+    }
+
+    @Override
+    protected void keyTyped(char c, int k) throws IOException {
+        if (search == null) {
+            super.keyTyped(c, k);
+            return;
+        }
+        if (k == 1) {
+            search = null;
+            return;
+        }
+        if (k == 28 && !results.isEmpty()) {
+            choose(scroll);
+            return;
+        }
+        if (search.textboxKeyTyped(c, k)) updateResults();
+    }
+
+    void choose(int n) {
+        if (n < results.size()) {
+            mc.playerController.sendEnchantPacket(menu.windowId, 10 + results.get(n));
+            search = null;
+        }
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        if (search != null) {
+            int delta = org.lwjgl.input.Mouse.getEventDWheel();
+            scroll = Math.max(0, Math.min(results.size() - 8, scroll - Integer.signum(delta)));
+        }
+    }
+
+    void picker(int x, int y) {
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        int a = guiLeft, b = guiTop;
+        drawRect(a, b, a + 176, b + 202, 0xff12202f);
+        drawRect(a + 2, b + 2, a + 174, b + 200, 0xff273b4d);
+        fontRenderer.drawString("RECIPES   /   " + results.size(), a + 10, b + 7, 0x83ffdb);
+        fontRenderer.drawString("X", a + 158, b + 7, 0xffcf81);
+        search.drawTextBox();
+        if (results.isEmpty())
+            fontRenderer.drawString("No matching output", a + 11, b + 49, 0xffcd8d);
+        for (int i = 0; i < 8 && scroll + i < results.size(); i++) {
+            int top = b + 39 + i * 19, index = results.get(scroll + i);
+            ItemStack out = Electronics.recipes[index].product();
+            boolean hot = x >= a + 7 && x < a + 165 && y >= top && y < top + 18;
+            drawRect(
+                    a + 7,
+                    top,
+                    a + 165,
+                    top + 18,
+                    hot ? 0xff276858 : index == this.b.selected ? 0xff3b5268 : 0xff142433);
+            RenderHelper.enableGUIStandardItemLighting();
+            itemRender.renderItemAndEffectIntoGUI(out, a + 9, top + 1);
+            RenderHelper.disableStandardItemLighting();
+            GlStateManager.disableDepth();
+            fontRenderer.drawString(
+                    fontRenderer.trimStringToWidth(out.getDisplayName(), 135),
+                    a + 29,
+                    top + 5,
+                    0xffeddb);
+        }
+        if (results.size() > 8) {
+            int h = 152 * 8 / results.size(),
+                    start = b + 39 + scroll * (152 - h) / (results.size() - 8);
+            drawRect(a + 167, start, a + 170, start + h, 0xff66dcbf);
+        }
+        GlStateManager.enableDepth();
+    }
+
     int hit(int x, int y) {
         if (y >= 18 && y < 34) {
             if (x >= 7 && x < 24) return 0;
@@ -29,7 +116,30 @@ final class BenchScreen extends GuiContainer {
 
     @Override
     protected void mouseClicked(int x, int y, int button) throws IOException {
-        int action = hit(x - guiLeft, y - guiTop);
+        int u = x - guiLeft, v = y - guiTop;
+        if (search != null) {
+            if (u < 6 || u >= 170 || v < 17 || v >= 194) {
+                search = null;
+                return;
+            }
+            if (v < 39) search.mouseClicked(x, y, button);
+            else if (v < 191 && u < 165) choose(scroll + (v - 39) / 19);
+            return;
+        }
+        if (u >= 24
+                && u < 152
+                && v >= 18
+                && v < 34
+                && mc.player.inventory.getItemStack().isEmpty()) {
+            search =
+                    new net.minecraft.client.gui.GuiTextField(
+                            0, fontRenderer, guiLeft + 8, guiTop + 18, 160, 17);
+            search.setFocused(true);
+            search.setCanLoseFocus(false);
+            updateResults();
+            return;
+        }
+        int action = hit(u, v);
         if (action < 0) super.mouseClicked(x, y, button);
         else if (button == 0) mc.playerController.sendEnchantPacket(menu.windowId, action);
     }
@@ -37,10 +147,15 @@ final class BenchScreen extends GuiContainer {
     @Override
     public void drawScreen(int x, int y, float t) {
         drawDefaultBackground();
+        if (search != null) {
+            picker(x, y);
+            return;
+        }
         super.drawScreen(x, y, t);
         renderHoveredToolTip(x, y);
         int mx = x - guiLeft, my = y - guiTop;
-        if (mx >= 25 && mx < 152 && my >= 18 && my < 35) renderToolTip(b.recipe().product(), x, y);
+        if (mx >= 25 && mx < 152 && my >= 18 && my < 35)
+            drawHoveringText("Click to search recipes", x, y);
         for (int i = 0; i < 8; i++) {
             Slot s = menu.getSlot(i);
             ItemStack part = b.recipe().part(i);
@@ -79,7 +194,8 @@ final class BenchScreen extends GuiContainer {
         String title =
                 (preview.getCount() > 1 ? preview.getCount() + "x " : "")
                         + preview.getDisplayName();
-        text(fontRenderer.trimStringToWidth(title, 124), 88, 22, 0x81fadd);
+        drawRect(25, 18, 151, 34, 0xff101e29);
+        text(fontRenderer.trimStringToWidth(title, 109) + " v", 88, 22, 0x81fadd);
         drawRect(102, 58, 134, 60, 0xffd4955c);
         for (Slot s : menu.inventorySlots) {
             drawRect(s.xPos - 1, s.yPos - 1, s.xPos + 17, s.yPos + 17, 0xff091922);
@@ -100,7 +216,11 @@ final class BenchScreen extends GuiContainer {
             boolean ok =
                     ItemStack.areItemsEqual(need, s.getStack())
                             && s.getStack().getCount() >= need.getCount();
-            text("x" + need.getCount(), s.xPos + 8, s.yPos + 16, ok ? 0x64f6bc : 0xffbc72);
+            text(
+                    (ok ? "x" : "!") + need.getCount(),
+                    s.xPos + 8,
+                    s.yPos + 16,
+                    ok ? 0x64f6bc : 0xffbc72);
         }
         text("OUTPUT", 141, 40, 0xacc7da);
         drawRect(9, 97, 102, 104, 0xff08121a);
