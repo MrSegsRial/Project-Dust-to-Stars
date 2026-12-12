@@ -26,12 +26,14 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.1",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.0.2",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
  static final String[] METALS={"copper","tin","lead","tungsten"};
  static final String[] INGOTS={"copper","tin","lead","tungsten","bronze","steel"};
+ static final String[] PLATE_METALS={"iron","gold","copper","tin","lead","bronze","tungsten"};
+ static final Item[] PLATES=new Item[7], HAMMERS=new Item[3];
  static final Block[] ORES=new Block[4];
  static final Item[] ITEMS=new Item[6];
  static final int[] VEINS={8,6,5,3}, HEIGHTS={64,48,32,16}, SIZES={7,6,5,3};
@@ -58,6 +60,13 @@ public class DustToStars {
    Item a=new Item().setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(ID,INGOTS[i]+"_ingot").setTranslationKey(ID+"."+INGOTS[i]+"_ingot");
    ITEMS[i]=a; e.getRegistry().register(a);
   }
+  for(int i=0;i<PLATES.length;i++) PLATES[i]=registerPart(e,new Item(),PLATE_METALS[i]+"_plate");
+  String[] names={"stone","iron","diamond"}; int[] durability={256,576,576};
+  for(int i=0;i<3;i++) HAMMERS[i]=registerPart(e,new Item().setMaxStackSize(1).setMaxDamage(durability[i]),names[i]+"_hammer");
+ }
+ static Item registerPart(RegistryEvent.Register<Item> e,Item a,String name){
+ a.setRegistryName(ID,name).setTranslationKey(ID+"."+name).setCreativeTab(CreativeTabs.MATERIALS);
+ e.getRegistry().register(a);return a;
  }
  static String cap(String s){return Character.toUpperCase(s.charAt(0))+s.substring(1);}
  @Mod.EventHandler public void init(FMLInitializationEvent e){
@@ -66,12 +75,15 @@ public class DustToStars {
    if(i<3) GameRegistry.addSmelting(ORES[i],new ItemStack(ITEMS[i]),0.5f);
   }
   for(int i=0;i<INGOTS.length;i++) OreDictionary.registerOre("ingot"+cap(INGOTS[i]),ITEMS[i]);
+  for(int i=0;i<PLATES.length;i++) OreDictionary.registerOre("plate"+cap(PLATE_METALS[i]),PLATES[i]);
  }
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
   @SubscribeEvent public static void models(ModelRegistryEvent e){
    for(Block b:ORES) model(Item.getItemFromBlock(b));
    for(Item i:ITEMS) model(i);
+   for(Item i:PLATES) model(i);
+   for(Item i:HAMMERS) model(i);
   }
   static void model(Item i){ModelLoader.setCustomModelResourceLocation(i,0,new ModelResourceLocation(i.getRegistryName(),"inventory"));}
  }
