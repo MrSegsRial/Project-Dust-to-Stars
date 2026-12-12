@@ -42,6 +42,7 @@ enum MachineAudio {
             return s.getValue(PrimitiveSteamBoiler.LIT) ? BOIL : null;
         if (b instanceof Kiln)
             return !s.getValue(Kiln.LIT) ? null : ((Kiln) b).steel ? STEEL : COKE;
+        if (b instanceof Electrical.Battery) return null;
         if (b instanceof Electrical) {
             if (!s.getValue(Electrical.ACTIVE)) return null;
             if (((Electrical) b).host()) return COMPUTE;

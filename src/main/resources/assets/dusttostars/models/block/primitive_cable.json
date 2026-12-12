@@ -1,14 +1,10 @@
 {
   "parent": "block/block",
   "textures": {
-    "bronze": "blocks/coal_block",
-    "rim": "blocks/gold_block",
-    "plate": "blocks/diamond_block",
-    "dark": "blocks/obsidian",
-    "light": "blocks/diamond_block",
-    "blue": "blocks/diamond_block",
-    "silver": "blocks/gold_block",
-    "particle": "#bronze"
+    "jacket": "dusttostars:blocks/cable_insulation",
+    "rim": "dusttostars:blocks/cable_copper",
+    "light": "dusttostars:blocks/cable_band",
+    "particle": "#jacket"
   },
   "elements": [
     {
@@ -24,22 +20,22 @@
       ],
       "faces": {
         "west": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         },
         "east": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         },
         "down": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         },
         "up": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         },
         "north": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         },
         "south": {
-          "texture": "#bronze"
+          "texture": "#jacket"
         }
       }
     }

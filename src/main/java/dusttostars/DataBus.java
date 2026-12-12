@@ -19,7 +19,7 @@ final class DataBus {
     }
 
     static class Pool {
-        long connected, online, cpu, gpu, bytes, watts, latency;
+        long connected, online, cpu, gpu, bytes, watts, latency, free, read, write;
         boolean wired;
     }
 
@@ -96,10 +96,18 @@ final class DataBus {
     }
 
     ResearchTile station(ComputerTile terminal) {
+        return terminal.online
+                        && !terminal.isInvalid()
+                        && terminal.getWorld().isBlockLoaded(terminal.getPos())
+                        && !terminal.server()
+                ? storageTarget(terminal)
+                : null;
+    }
+
+    ResearchTile storageTarget(ComputerTile terminal) {
         World w = terminal.getWorld();
         BlockPos p = terminal.getPos();
-        if (!terminal.online || terminal.isInvalid() || !w.isBlockLoaded(p) || terminal.server())
-            return null;
+        if (!terminal.online || terminal.isInvalid() || !w.isBlockLoaded(p)) return null;
         Network n = members.get(p);
         if (n == null) n = discover(w, p);
         BlockPos addr = n.lastWork >= w.getTotalWorldTime() - 1 ? n.owner : n.firstStation;
@@ -122,6 +130,17 @@ final class DataBus {
         return n.nodes.contains(station.getPos()) && w.getTileEntity(station.getPos()) == station;
     }
 
+    // Streaming changes free space frequently. Keep topology and processor totals cached.
+    void spaceChanged(ComputerTile host, HardDisk disk, int before, int after) {
+        Network n = members.get(host.getPos());
+        if (n == null || n.total == null || !host.online || !n.servers.contains(host.getPos()))
+            return;
+        n.total.free += after - before;
+        int enabled = Integer.signum(after) - Integer.signum(before);
+        n.total.read += enabled * disk.read;
+        n.total.write += enabled * disk.write;
+    }
+
     Pool totals(World w, BlockPos start) {
         if (!w.isBlockLoaded(start)) return new Pool();
         Network n = members.get(start);
@@ -138,6 +157,16 @@ final class DataBus {
             if (!host.online) continue;
             ComputerTile.Stats s = host.stats();
             p.online++;
+            for (int i = 0; i < host.bays(); i++) {
+                net.minecraft.item.ItemStack disk = host.disks.getStackInSlot(i);
+                if (!HardDisk.valid(disk)) continue;
+                HardDisk h = (HardDisk) disk.getItem();
+                int spare = h.free(disk);
+                if (spare <= 0) continue;
+                p.free += spare;
+                p.read += h.read;
+                p.write += h.write;
+            }
             p.cpu += s.cpu;
             p.gpu += s.gpu;
             p.bytes += s.bytes;

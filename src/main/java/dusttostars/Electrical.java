@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import java.util.*;
 
-final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
+class Electrical extends BlockHorizontal implements PowerGrid.Connector {
     static final net.minecraft.block.properties.PropertyBool ACTIVE =
             net.minecraft.block.properties.PropertyBool.create("active");
     static final String[] names = {
@@ -49,6 +49,32 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
             furnaceJ = 960;
     static int steamRate = 100, tank = 2000, ticks = 60;
 
+    static final net.minecraft.block.properties.PropertyInteger CHARGE =
+            net.minecraft.block.properties.PropertyInteger.create("charge", 0, 3);
+
+    static final class Battery extends Electrical {
+        Battery() {
+            super(names[2], PowerGrid.Role.STORAGE);
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(this, FACING, CHARGE);
+        }
+
+        @Override
+        public int getMetaFromState(IBlockState s) {
+            return s.getValue(FACING).getHorizontalIndex() | (s.getValue(CHARGE) << 2);
+        }
+
+        @Override
+        public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState()
+                    .withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
+                    .withProperty(CHARGE, (meta >> 2) & 3);
+        }
+    }
+
     static final class Line extends BronzePipe implements PowerGrid.Cable {
         Line() {
             super(names[1]);
@@ -66,7 +92,7 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
     static void register(List<Block> blocks) {
         blocks.add(new Electrical(names[0], PowerGrid.Role.SOURCE));
         blocks.add(new Line());
-        blocks.add(new Electrical(names[2], PowerGrid.Role.STORAGE));
+        blocks.add(new Battery());
         blocks.add(new Electrical(names[3], PowerGrid.Role.LOAD));
         blocks.add(computer = new Electrical(names[5], PowerGrid.Role.LOAD));
         blocks.add(server = new Electrical(names[6], PowerGrid.Role.LOAD));
@@ -159,11 +185,11 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
         setCreativeTab(DustToStars.TAB);
         setRegistryName(DustToStars.ID, id);
         setTranslationKey(DustToStars.ID + "." + id);
+        IBlockState front = blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH);
         setDefaultState(
-                blockState
-                        .getBaseState()
-                        .withProperty(FACING, EnumFacing.NORTH)
-                        .withProperty(ACTIVE, false));
+                this instanceof Battery
+                        ? front.withProperty(CHARGE, 0)
+                        : front.withProperty(ACTIVE, false));
     }
 
     @Override

@@ -191,3 +191,6 @@ tile.dusttostars.primitive_server.name=Server
 tile.dusttostars.primitive_data_cable.name=Primitive Data Cable
 
 tile.dusttostars.central_research_station.name=Central Research Station
+item.dusttostars.fh_01.name=FH-01
+item.dusttostars.fh_02.name=FH-02
+item.dusttostars.fh_03.name=FH-03

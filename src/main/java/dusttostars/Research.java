@@ -89,7 +89,8 @@ final class Research {
         SAMPLE("Missing samples"),
         BUSY("Network in use"),
         DONE("Discovered"),
-        FULL("Storage full");
+        FULL("Storage full"),
+        DISK("Server HDD space");
         final String text;
 
         State(String s) {
@@ -130,6 +131,7 @@ final class Research {
             if (pool.gpu < gpu * 100L) return State.GPU;
             if (pool.bytes < ram) return State.MEMORY;
             if (latency > 0 && pool.latency > latency * 100L) return State.DELAY;
+            if (!analysis() && pool.free < space()) return State.DISK;
             return State.RUN;
         }
 
@@ -149,7 +151,13 @@ final class Research {
             return !s.isEmpty() && s.getMetadata() == 0 && s.getItem() == Samples.items.get(id);
         }
 
-        // Effective CPU and GPU rates are kept in hundredths. Each tick earns 100-300 work units.
+        // One network lease reserves the workspace. No temporary SD items are created.
+        int space() {
+            return 2 * ram;
+        }
+
+        // Simulation writes intermediate results. Validation reads them back.
+        // Ratios use hundredths of base speed and never amplify CPU/GPU performance.
         long speed(DataBus.Pool p, long progress) {
             if (analysis()) return 100;
             long c = Math.min(300, p.cpu / cpu), g = Math.min(300, p.gpu / (gpu == 0 ? 60 : gpu));
@@ -158,9 +166,10 @@ final class Research {
                 case 2:
                     return c;
                 case 1:
-                    return Math.max(100, (c + 3 * g) / 4);
+                    return Math.min(
+                            Math.max(100, (c + 3 * g) / 4), Math.max(1, p.write * 200 / ram));
                 default:
-                    return Math.max(100, (c + g) / 2);
+                    return Math.min(Math.max(100, (c + g) / 2), Math.max(1, p.read * 100 / ram));
             }
         }
     }

@@ -36,6 +36,7 @@ public class ResearchTest {
     public void wire() {
         station = (ResearchTile) w.machine(p, 8);
         server = rig.install(p.east(2), 6);
+        server.disks.insertItem(0, rig.item("fh_03"), false);
         battery = w.machine(p.down(2), 2);
         battery.power().energy = PowerGrid.units(50000);
         for (int i = 0; i < 7; i++) {
@@ -146,7 +147,7 @@ public class ResearchTest {
         w.advance(3);
         assertTrue(b.work > 0);
         station.paused = false;
-        rig.install(p.east(6), 6);
+        rig.install(p.east(6), 6).disks.insertItem(0, rig.item("fh_01"), false);
         w.put(p.up().east(3), Blocks.AIR);
         w.advance(1);
         assertEquals(40, b.watts);
@@ -228,6 +229,9 @@ public class ResearchTest {
         pool.latency = 90001;
         assertEquals(State.DELAY, j.check(pool, j.parents, enough, null));
         pool.latency = 90000;
+        assertEquals(State.DISK, j.check(pool, j.parents, enough, null));
+        pool.free = 512;
+        pool.read = pool.write = 1000;
         assertEquals(State.RUN, j.check(pool, j.parents, enough, null));
         assertEquals(100, j.speed(pool, 0));
         pool.cpu *= 2;
@@ -289,7 +293,7 @@ public class ResearchTest {
     public void concurrentDiscoveryChargesOnlyTheFirstFinisher() {
         ResearchTile other = (ResearchTile) w.machine(p.east(4), 8);
         w.put(p.up().east(3), Blocks.AIR);
-        rig.install(p.east(6), 6);
+        rig.install(p.east(6), 6).disks.insertItem(0, rig.item("fh_01"), false);
         w.advance(1);
         other.sd[0] = station.sd[0] = 32;
         Job metals = index.get("metals");

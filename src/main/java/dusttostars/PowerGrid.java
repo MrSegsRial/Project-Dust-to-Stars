@@ -211,6 +211,7 @@ final class PowerGrid {
                 continue;
             }
             source.energy -= amount;
+            if (source.role == Role.STORAGE) indicators.add(r.target);
             source.used += amount;
             if (source.role == Role.SOURCE) wake(r.target, Role.SOURCE);
             w.markChunkDirty(r.target, w.getTileEntity(r.target));
@@ -251,6 +252,7 @@ final class PowerGrid {
             for (Path p = route.path; p.wire != null; p = p.previous) p.wire.used += n;
             src.energy -= n;
             dst.energy += n;
+            if (peer.role == Role.STORAGE) indicators.add(route.target);
             src.used += n;
             dst.used += n;
             w.markChunkDirty(route.target, tile);
@@ -271,7 +273,32 @@ final class PowerGrid {
         return Math.floorMod(-p.hashCode(), HZ);
     }
 
+    // Refresh only touched batteries, coalescing charge/discharge in the same interval.
+    private final Set<BlockPos> indicators = new HashSet<>();
+
+    private void updateIndicators(World w) {
+        if (indicators.isEmpty() || w.getTotalWorldTime() % 10 != 0) return;
+        for (BlockPos p : indicators) {
+            if (!w.isBlockLoaded(p)) continue;
+            net.minecraft.block.state.IBlockState s = w.getBlockState(p);
+            if (!(s.getBlock() instanceof Electrical.Battery)) continue;
+            TileEntity t = w.getTileEntity(p);
+            if (!(t instanceof ElectricTile) || t.isInvalid()) continue;
+            Port store = ((ElectricTile) t).power();
+            int level =
+                    store.energy <= 0
+                            ? 0
+                            : store.energy >= store.capacity
+                                    ? 3
+                                    : store.energy >= store.capacity / 2 ? 2 : 1;
+            if (s.getValue(Electrical.CHARGE) != level)
+                w.setBlockState(p, s.withProperty(Electrical.CHARGE, level), 2);
+        }
+        indicators.clear();
+    }
+
     void wake(BlockPos p, Role role) {
+        if (role == Role.STORAGE) indicators.add(p);
         if (role == Role.SOURCE && generators.add(p)) {
             Set<BlockPos> set = parked.get(bucket(p));
             if (set != null) set.remove(p);
@@ -280,6 +307,7 @@ final class PowerGrid {
     }
 
     void forget(BlockPos p) {
+        indicators.remove(p);
         generators.remove(p);
         jobs.remove(p);
         Set<BlockPos> set = parked.get(bucket(p));
@@ -309,7 +337,10 @@ final class PowerGrid {
             generators.addAll(due);
             due.clear();
         }
-        if (jobs.isEmpty() && generators.isEmpty()) return;
+        if (jobs.isEmpty() && generators.isEmpty()) {
+            updateIndicators(w);
+            return;
+        }
         collect(w, generators, sources);
         collect(w, jobs, loads);
         try {
@@ -344,6 +375,7 @@ final class PowerGrid {
                     park(t.getPos());
                 }
             }
+            updateIndicators(w);
         } finally {
             sources.clear();
             loads.clear();

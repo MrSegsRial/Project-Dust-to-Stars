@@ -2,7 +2,7 @@
   "parent": "block/orientable",
   "textures": {
     "front": "dusttostars:blocks/electric_crusher",
-    "side": "dusttostars:blocks/reinforced_casing",
-    "top": "dusttostars:blocks/reinforced_casing"
+    "side": "dusttostars:blocks/industrial_side",
+    "top": "dusttostars:blocks/industrial_top"
   }
 }

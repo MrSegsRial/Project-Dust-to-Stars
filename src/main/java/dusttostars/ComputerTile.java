@@ -9,7 +9,12 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.*;
 
-public class ComputerTile extends ElectricTile {
+public class ComputerTile extends DiskHost {
+    @Override
+    int bays() {
+        return server() ? 6 : 2;
+    }
+
     enum Status {
         OK("Online"),
         BOARD("Missing motherboard"),
@@ -202,6 +207,7 @@ public class ComputerTile extends ElectricTile {
     }
 
     void dropHardware() {
+        dropDisks();
         for (int i = 0; i < 9; i++) {
             ItemStack stack = parts.getStackInSlot(i);
             if (stack.isEmpty()) continue;

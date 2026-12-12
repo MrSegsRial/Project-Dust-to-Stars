@@ -293,5 +293,50 @@
       "rubber": 2
     },
     "clicks": 2
+  },
+  {
+    "output": "fh_01",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 1,
+      "iron_bearing": 1,
+      "copper_coil": 1,
+      "primitive_circuit_board": 1,
+      "data_connector": 1,
+      "copper_contact": 4,
+      "rubber": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "fh_02",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 2,
+      "iron_bearing": 1,
+      "copper_coil": 2,
+      "primitive_circuit_board": 2,
+      "data_connector": 1,
+      "copper_contact": 8,
+      "rubber": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "fh_03",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 4,
+      "iron_bearing": 1,
+      "copper_coil": 4,
+      "primitive_circuit_board": 4,
+      "data_connector": 1,
+      "copper_contact": 16,
+      "rubber": 2
+    },
+    "clicks": 8
   }
 ]

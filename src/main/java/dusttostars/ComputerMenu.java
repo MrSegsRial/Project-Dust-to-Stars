@@ -72,6 +72,14 @@ class ComputerMenu extends TelemetryMenu {
 
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
+        if (id == 2
+                && !p.world.isRemote
+                && canInteractWith(p)
+                && p.inventory.getItemStack().isEmpty()) {
+            net.minecraft.util.math.BlockPos a = tile.getPos();
+            p.openGui(DustToStars.instance, 10, p.world, a.getX(), a.getY(), a.getZ());
+            return true;
+        }
         if (id != 1
                 || p.world.isRemote
                 || !canInteractWith(p)
@@ -104,6 +112,9 @@ class ComputerMenu extends TelemetryMenu {
         sync(12, pool.gpu);
         sync(13, pool.bytes);
         sync(14, pool.watts);
+        sync(16, pool.free);
+        sync(17, pool.read);
+        sync(18, pool.write);
         sync(15, FactoryWorld.bus(tile.getWorld()).station(tile) != null ? 1 : 0);
     }
 }

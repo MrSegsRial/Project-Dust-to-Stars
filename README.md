@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.3
+# Project Dust to Stars v0.2.35
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,9 +6,37 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## Tier 2 · Industrial Refinement · v0.2.35
+
+Back up your world and replace the JAR on both client and server. Old SD balances and research progress survive the upgrade. **Install an FH-01 in a powered Server to begin or resume Advanced Metallurgy.** Sample analysis still works without disks.
+
+### Removable Scientific Data
+
+One SD point occupies one byte. All three categories share capacity. Open **HDD** on a Computer (2 bays), Server (6) or Central Research Station (4). Insert a drive, click its bay number and choose a category. **Write** moves station SD onto the drive. **Read** moves it back to the station for research. Both ends must be powered. Use a data cable for remote transfers and check the station coordinates before starting.
+
+Leave the window open until the transfer finishes, or press Stop. Closing it, removing the disk or losing the connection stops the transfer. Completed bytes stay at their destination. Breaking the host drops installed disks with their data. Write local SD to disk before dismantling a station.
+
+| HDD | Capacity | Read | Write | Parts multiplier | Assembly clicks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FH-01 | 128 B | 32 B/s | 16 B/s | 1 | 4 |
+| FH-02 | 512 B | 128 B/s | 64 B/s | 2 | 6 |
+| FH-03 | 2,048 B | 512 B/s | 256 B/s | 4 | 8 |
+
+Ratings are fixed. At the Electronics Workbench each drive uses two steel plates, one iron bearing, one data connector and two rubber. Apply the multiplier to one steel sheet, one copper coil, one primitive circuit board and four copper contacts. There is no additional power draw.
+
+### Simulation workspace
+
+Technology projects need free space on online Server disks equal to twice their RAM requirement. The first project needs 64 B and the final one needs 512 B. A shortage pauses work without resetting it. Temporary workspace does not consume SD. Computers and stations can archive SD without reducing the server pool.
+
+Non-full server drives combine their rates. For a project requiring N bytes of RAM, simulation needs N/2 B/s write and validation needs N B/s read at base speed. Doubling those rates permits up to double speed if computing power allows. Slow disks can pull those stages below base speed.
+
+### Industrial visuals
+
+The turbine, furnace and crusher have separate idle and operating faces. Battery bars indicate empty, below half, at least half and full. The grid checks changed batteries at half-second intervals. Primitive Cable has dark insulation and copper connectors. The new artwork uses static 16×16 textures. Computer, Server and station skins are unchanged.
+
 ## Tier 2 · The Age of Discovery · v0.2.3
 
-Back up your v0.2.2 world, then replace the mod on the client and server with `dusttostars-0.2.3.jar`. Computer and Server have new black cases, new display names and the same registry IDs as before. Existing machines, hardware and recipes remain available. No new terrain is required.
+Computer and Server have new black cases, new display names and the same registry IDs as before. Existing machines, hardware and recipes remain available. No new terrain is required.
 
 ### Your first discovery
 
@@ -55,7 +83,7 @@ Drag the atlas to pan, scroll to zoom and click a node for requirements. Gray me
 | Advanced Circuit Design | Semiconductor Engineering, Computational Theory | 20 / 40 / 56 | 110 s | 220 | 160 | 128 | 1050 |
 | Foundations of 8-bit Computing | Advanced Circuit Design | 32 / 60 / 96 | 150 s | 350 | 300 | 256 | 900 |
 
-Each project has four equal shares of work. At 20 ticks per second, one base second is 2,000 work units. Each tick earns 100–300 units. CPU and GPU factors divide online performance by the project's minimum and cap at 3×. For optional GPUs, 60 KFLOPS is the reference. Stage speed has a 1× floor once all requirements are met. Fractions are rounded down to whole work units.
+Each project has four equal shares of work. At 20 ticks per second, one base second is 2,000 work units. Before disk limits each working tick earns 100–300 units. CPU and GPU factors divide online performance by the project's minimum and cap at 3×. For optional GPUs, 60 KFLOPS is the reference. The compute factor has a 1× floor before disk limits. Fractions are rounded down to whole work units.
 
 | Stage | Speed factor |
 | --- | --- |
@@ -102,7 +130,7 @@ Each board retains 75–100% of CPU and GPU performance independently. A 116 kHz
 
 ### New workbench recipes
 
-Click the output name to search the 24 recipes. Scroll with the mouse wheel, then click a result or press Enter for the first visible match. Orange **!** marks a missing quantity. JEI 4 supports recipe and usage lookup in 16 categories and can load one batch into the workbench. Collect the output and clear mismatched input slots first. You still finish each batch by clicking **Assemble**.
+Click the output name to search the 27 recipes. Scroll with the mouse wheel, then click a result or press Enter for the first visible match. Orange **!** marks a missing quantity. JEI 4 supports recipe and usage lookup in 16 categories and can load one batch into the workbench. Collect the output and clear mismatched input slots first. You still finish each batch by clicking **Assemble**.
 
 | Output | Ingredients per batch | Clicks |
 | --- | --- | ---: |
@@ -160,7 +188,7 @@ Craft one slimeball into two rubber. Make a Primitive Electronics Workbench with
 | Steel plate | Crafting table | Steel plate |
 | Iron rod | Empty | Iron rod |
 
-Right-click the workbench and use the arrows to browse 24 recipes. Hover over a pale slot for its ingredient and quantity. Shift-click items to load them. Click **Assemble** until the bar fills, then take the output. Changing recipes resets progress and leaves the ingredients in place. The bench saves unfinished work, requires no electricity, accepts no pipes and has no ticking logic.
+Right-click the workbench and use the arrows to browse 27 recipes. Hover over a pale slot for its ingredient and quantity. Shift-click items to load them. Click **Assemble** until the bar fills, then take the output. Changing recipes resets progress and leaves the ingredients in place. The bench saves unfinished work, requires no electricity, accepts no pipes and has no ticking logic.
 
 Each CPU requires one Primitive Silicon Die, one Circuit Substrate and one Chip Casing plus the following parts.
 
@@ -367,7 +395,7 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.3.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.35.jar` in the Minecraft mods folder.
 
 The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 

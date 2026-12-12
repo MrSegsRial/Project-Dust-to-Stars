@@ -28,7 +28,11 @@ public class DigitalTest {
     List<ItemStack> drops = new ArrayList<>();
     ElectricalTest.Circuit w =
             new ElectricalTest.Circuit() {
-                @Override public BlockPos getSpawnPoint() { return new BlockPos(0, 64, 0); }
+                @Override
+                public BlockPos getSpawnPoint() {
+                    return new BlockPos(0, 64, 0);
+                }
+
                 @Override
                 public void removeTileEntity(BlockPos pos) {
                     net.minecraft.tileentity.TileEntity t = tiles.remove(pos);
@@ -80,7 +84,7 @@ public class DigitalTest {
                                                 getClass().getResourceAsStream(path), "UTF-8"))
                                 .getAsJsonObject()
                                 .getAsJsonObject("variants");
-                assertEquals(8, map.size());
+                assertEquals(b instanceof Electrical.Battery ? 16 : 8, map.size());
                 new DefaultStateMapper()
                         .putStateModelLocations(b)
                         .forEach(

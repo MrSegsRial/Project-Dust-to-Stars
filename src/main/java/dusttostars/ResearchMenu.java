@@ -85,6 +85,16 @@ class ResearchMenu extends TelemetryMenu {
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
         if (world.isRemote || !canInteractWith(p)) return false;
+        if (id == 124 && p.inventory.getItemStack().isEmpty()) {
+            p.openGui(
+                    DustToStars.instance,
+                    terminal == null ? 10 : 11,
+                    world,
+                    anchor.getX(),
+                    anchor.getY(),
+                    anchor.getZ());
+            return true;
+        }
         if (id <= 120) return tile.start(decode(id));
         if (tile.job == null || encode(tile.job) != values[4]) return false;
         if (id == 121 || id == 122) {
@@ -121,6 +131,9 @@ class ResearchMenu extends TelemetryMenu {
         sync(14, pool.latency);
         sync(15, pool.watts);
         sync(16, pool.wired ? 1 : 0);
+        sync(17, pool.free);
+        sync(18, pool.read);
+        sync(19, pool.write);
     }
 
     DataBus.Pool snapshot() {
@@ -130,6 +143,9 @@ class ResearchMenu extends TelemetryMenu {
         p.gpu = values[12];
         p.bytes = values[13];
         p.latency = values[14];
+        p.free = values[17];
+        p.read = values[18];
+        p.write = values[19];
         return p;
     }
 }

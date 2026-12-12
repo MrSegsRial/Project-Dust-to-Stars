@@ -11,6 +11,15 @@ class ComputerScreen extends GuiContainer {
 
     @Override
     protected void mouseClicked(int x, int y, int b) throws java.io.IOException {
+        if (b == 0
+                && x - guiLeft >= 220
+                && x - guiLeft < 269
+                && y - guiTop >= 170
+                && y - guiTop < 190
+                && mc.player.inventory.getItemStack().isEmpty()) {
+            mc.playerController.sendEnchantPacket(menu.windowId, 2);
+            return;
+        }
         if (v[15] != 0
                 && x - guiLeft >= 218
                 && x - guiLeft < 271
@@ -122,6 +131,8 @@ class ComputerScreen extends GuiContainer {
             box(220, 144, 49, 19, v[15] != 0 ? 0xff176056 : 0xff263b4d);
             text("Research", 222, 150, v[15] != 0 ? MINT : SOFT);
         }
+        box(220, 170, 49, 19, 0xff176056);
+        text("HDD " + (menu.tile.server() ? "6" : "2"), 228, 176, MINT);
         GlStateManager.popMatrix();
         GlStateManager.color(1, 1, 1, 1);
     }
@@ -131,5 +142,10 @@ class ComputerScreen extends GuiContainer {
         drawDefaultBackground();
         super.drawScreen(x, y, t);
         renderHoveredToolTip(x, y);
+        if (x - guiLeft >= 220 && x - guiLeft < 269 && y - guiTop >= 170 && y - guiTop < 190)
+            drawHoveringText(
+                    "Server pool   " + v[16] + " B free   R " + v[17] + " / W " + v[18] + " B/s",
+                    x,
+                    y);
     }
 }

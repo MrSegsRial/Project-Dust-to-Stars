@@ -9,7 +9,12 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.*;
 
-public class ResearchTile extends ElectricTile {
+public class ResearchTile extends DiskHost {
+    @Override
+    int bays() {
+        return 4;
+    }
+
     private final PowerGrid.Port draw =
             new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 2, ACTIVE);
     final long[] sd = new long[3];
@@ -139,6 +144,7 @@ public class ResearchTile extends ElectricTile {
     }
 
     void dropSamples() {
+        dropDisks();
         for (int i = 0; i < 4; i++) {
             ItemStack stack = samples.extractItem(i, 64, false);
             if (!stack.isEmpty())

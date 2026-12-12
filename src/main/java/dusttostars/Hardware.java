@@ -42,7 +42,10 @@ final class Hardware extends Item {
         "cooling_fan",
         "computer_casing",
         "server_casing",
-        "data_connector"
+        "data_connector",
+        "fh_01",
+        "fh_02",
+        "fh_03"
     };
     static final String KEY = "Hardware";
 
@@ -128,6 +131,9 @@ final class Hardware extends Item {
     }
 
     static Item part(String id) {
+        if (id.equals("fh_01")) return new HardDisk(128, 32, 16);
+        if (id.equals("fh_02")) return new HardDisk(512, 128, 64);
+        if (id.equals("fh_03")) return new HardDisk(2048, 512, 256);
         switch (id) {
             case "p4_100":
                 return new Hardware(id, 100, 4, 6);

@@ -113,7 +113,8 @@ final class ResearchScreen extends GuiContainer {
         rect(4, 4, 308, 17, PANEL);
         rect(5, 5, 2, 15, CYAN);
         label(tree ? "DISCOVERY   /   ATLAS" : "Central Research Station", 11, 9, WHITE);
-        if (menu.terminal != null) label("LINK", 181, 9, GREEN);
+        if (menu.terminal != null) label("LINK", 163, 9, GREEN);
+        button("HDD", 197, 5, 35, true);
         button(tree ? "Laboratory" : "Tech tree", 235, 5, 75, true);
     }
 
@@ -187,7 +188,9 @@ final class ResearchScreen extends GuiContainer {
         right(v[10] + "/" + v[9], 305, 81, WHITE);
         fit(rate(v[11]) + " kHz   " + rate(v[12]) + " KFLOPS", 184, 94, 122, WHITE);
         fit(v[13] + " B   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
-        fit("Server draw   " + v[15] + " W", 184, 118, 122, DIM);
+        fit(v[15] + " W   HDD " + v[17] + " B free", 184, 118, 122, DIM);
+        if (over(179, 116, 130, 13))
+            hint = "Server HDDs   Read " + v[18] + " / Write " + v[19] + " B/s";
         rect(183, 131, 122, 1, EDGE);
         jobInfo(184, 137, 121);
         button(v[8] != 0 ? "Resume" : "Pause", 183, 184, 58, running() != null);
@@ -331,14 +334,24 @@ final class ResearchScreen extends GuiContainer {
                     77,
                     s == State.RUN && running() == null);
             right(j.seconds + " s", 304, 173, DIM);
-            if (over(248, 169, 58, 15)) hint = "Base time / up to 3x faster";
+            if (over(248, 169, 58, 15)) hint = "Base time / depends on computing and disk speed";
             if (over(169, 84, 136, 11)) hint = "GPU performance in KFLOPS";
         } else {
             label("Future discoveries", 181, 91, PURPLE);
             label("No projects yet", 187, 106, DIM);
         }
         rect(5, 188, 306, 40, PANEL);
-        label("Drag / wheel to zoom", 10, 192, DIM);
+        if (tier == 2) {
+            Job focus = projects.get(selected);
+            fit(
+                    "HDD " + v[17] + " / " + focus.space() + " B free",
+                    10,
+                    192,
+                    146,
+                    v[17] >= focus.space() ? GREEN : RED);
+            if (over(8, 188, 150, 14))
+                hint = "Read " + v[18] + " / Write " + v[19] + " B/s   |   Drag or scroll the map";
+        } else label("Drag / wheel to zoom", 10, 192, DIM);
         label("Servers  " + v[10] + " / " + v[9], 10, 204, WHITE);
         fit("M " + v[0] + "   E " + v[1] + "   C " + v[2], 10, 216, 146, CYAN);
         jobInfo(171, 187, 134);
@@ -392,6 +405,10 @@ final class ResearchScreen extends GuiContainer {
     protected void mouseClicked(int x, int y, int b) throws IOException {
         mx = x - guiLeft;
         my = y - guiTop;
+        if (over(197, 5, 35, 15) && b == 0 && mc.player.inventory.getItemStack().isEmpty()) {
+            action(124);
+            return;
+        }
         if (over(235, 5, 75, 15) && b == 0 && mc.player.inventory.getItemStack().isEmpty()) {
             tree = !tree;
             confirm = false;
