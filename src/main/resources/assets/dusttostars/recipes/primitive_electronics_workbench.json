@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    "STS",
+    "R R"
+  ],
+  "key": {
+    "W": {
+      "item": "dusttostars:copper_wire"
+    },
+    "C": {
+      "item": "dusttostars:copper_plate"
+    },
+    "S": {
+      "item": "dusttostars:steel_plate"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "R": {
+      "item": "dusttostars:iron_rod"
+    }
+  },
+  "result": {
+    "item": "dusttostars:primitive_electronics_workbench"
+  }
+}

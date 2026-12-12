@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.0",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.1",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -46,7 +46,7 @@ public class DustToStars {
  static final Block[] WORKS = new Block[4];
  static final net.minecraft.util.ResourceLocation STRIKE_ID = new net.minecraft.util.ResourceLocation(ID,"press_strike");
  static final net.minecraft.util.SoundEvent STRIKE = new net.minecraft.util.SoundEvent(STRIKE_ID).setRegistryName(STRIKE_ID);
- @SubscribeEvent public static void sounds(RegistryEvent.Register<net.minecraft.util.SoundEvent> e){ e.getRegistry().register(STRIKE); }
+ @SubscribeEvent public static void sounds(RegistryEvent.Register<net.minecraft.util.SoundEvent> e){ e.getRegistry().register(STRIKE); MachineAudio.register(e.getRegistry()); }
  static PrimitiveSteamBoiler BOILER;
  static final CreativeTabs TAB = new CreativeTabs(ID) {
   @Override public void displayAllRelevantItems(NonNullList<ItemStack> stacks) {

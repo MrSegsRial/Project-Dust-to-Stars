@@ -3,5 +3,75 @@
     "sounds": [
       "dusttostars:press_strike"
     ]
+  },
+  "motor_boil": {
+    "sounds": [
+      "dusttostars:motor_boil"
+    ]
+  },
+  "motor_turbine": {
+    "sounds": [
+      "dusttostars:motor_turbine"
+    ]
+  },
+  "motor_press": {
+    "sounds": [
+      "dusttostars:motor_press"
+    ]
+  },
+  "motor_grind": {
+    "sounds": [
+      "dusttostars:motor_grind"
+    ]
+  },
+  "motor_roll": {
+    "sounds": [
+      "dusttostars:motor_roll"
+    ]
+  },
+  "motor_cut": {
+    "sounds": [
+      "dusttostars:motor_cut"
+    ]
+  },
+  "motor_mix": {
+    "sounds": [
+      "dusttostars:motor_mix"
+    ]
+  },
+  "motor_compress": {
+    "sounds": [
+      "dusttostars:motor_compress"
+    ]
+  },
+  "motor_wash": {
+    "sounds": [
+      "dusttostars:motor_wash"
+    ]
+  },
+  "motor_fire": {
+    "sounds": [
+      "dusttostars:motor_fire"
+    ]
+  },
+  "motor_hum": {
+    "sounds": [
+      "dusttostars:motor_hum"
+    ]
+  },
+  "motor_coke": {
+    "sounds": [
+      "dusttostars:motor_coke"
+    ]
+  },
+  "motor_steel": {
+    "sounds": [
+      "dusttostars:motor_steel"
+    ]
+  },
+  "motor_pump": {
+    "sounds": [
+      "dusttostars:motor_pump"
+    ]
   }
 }

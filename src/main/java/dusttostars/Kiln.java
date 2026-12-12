@@ -22,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class Kiln extends BlockHorizontal {
     final boolean steel;
-    private static final PropertyBool LIT = PropertyBool.create("lit");
+    static final PropertyBool LIT = PropertyBool.create("lit");
 
     Kiln(boolean steel) { this(steel,steel ? "steel_smelter" : "coke_oven"); }
     Kiln(boolean steel, String name) {

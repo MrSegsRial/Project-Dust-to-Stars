@@ -1,0 +1,87 @@
+package dusttostars;
+
+import net.minecraft.entity.player.*;
+import net.minecraft.inventory.*;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.items.SlotItemHandler;
+
+class BenchMenu extends Container {
+    final Electronics.Bench bench;
+    int selected = -1, progress = -1;
+
+    BenchMenu(InventoryPlayer player, Electronics.Bench b) {
+        bench = b;
+        for (int i = 0; i < 8; i++)
+            addSlotToContainer(
+                    new SlotItemHandler(b.inv, i, 12 + (i % 4) * 24, 42 + i / 4 * 26) {
+                        @Override
+                        public boolean isItemValid(ItemStack stack) {
+                            return b.inv.isItemValid(getSlotIndex(), stack);
+                        }
+                    });
+        addSlotToContainer(
+                new SlotItemHandler(b.inv, 8, 133, 51) {
+                    @Override
+                    public boolean isItemValid(ItemStack s) {
+                        return false;
+                    }
+                });
+        for (int i = 0; i < 27; i++)
+            addSlotToContainer(new Slot(player, i + 9, 8 + i % 9 * 18, 120 + i / 9 * 18));
+        for (int i = 0; i < 9; i++) addSlotToContainer(new Slot(player, i, 8 + i * 18, 178));
+    }
+
+    @Override
+    public boolean canInteractWith(EntityPlayer p) {
+        return !bench.isInvalid()
+                && p.world == bench.getWorld()
+                && p.world.getTileEntity(bench.getPos()) == bench
+                && p.getDistanceSq(
+                                bench.getPos().getX() + .5,
+                                bench.getPos().getY() + .5,
+                                bench.getPos().getZ() + .5)
+                        <= 64;
+    }
+
+    @Override
+    public boolean enchantItem(EntityPlayer p, int id) {
+        return canInteractWith(p) && bench.action(id);
+    }
+
+    @Override
+    public void detectAndSendChanges() {
+        super.detectAndSendChanges();
+        if (bench.getWorld().isRemote) return;
+        for (IContainerListener l : listeners) {
+            if (selected != bench.selected) l.sendWindowProperty(this, 0, bench.selected);
+            if (progress != bench.progress) l.sendWindowProperty(this, 1, bench.progress);
+        }
+        selected = bench.selected;
+        progress = bench.progress;
+    }
+
+    @Override
+    public void updateProgressBar(int id, int value) {
+        if (id == 0) bench.selected = value;
+        else bench.progress = value;
+    }
+
+    @Override
+    public ItemStack transferStackInSlot(EntityPlayer p, int index) {
+        Slot slot = inventorySlots.get(index);
+        ItemStack s = slot.getStack(), copy = s.copy();
+        if (s.isEmpty()) return ItemStack.EMPTY;
+        if (index < 9) {
+            if (!mergeItemStack(s, 9, 45, true)) return ItemStack.EMPTY;
+        } else {
+            int i = 0;
+            while (i < 8 && !bench.inv.isItemValid(i, s)) i++;
+            if (i == 8 || !mergeItemStack(s, i, i + 1, false)) return ItemStack.EMPTY;
+        }
+        if (s.isEmpty()) slot.putStack(ItemStack.EMPTY);
+        else slot.onSlotChanged();
+        slot.onTake(p, s);
+        bench.markDirty();
+        return copy;
+    }
+}

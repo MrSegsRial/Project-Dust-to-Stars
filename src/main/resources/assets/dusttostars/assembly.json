@@ -1,0 +1,129 @@
+[
+  {
+    "output": "copper_contact",
+    "count": 8,
+    "inputs": {
+      "copper_sheet": 1,
+      "copper_wire": 2
+    },
+    "clicks": 2
+  },
+  {
+    "output": "resistor",
+    "count": 4,
+    "inputs": {
+      "copper_wire": 2,
+      "coal_dust": 1,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "capacitor",
+    "count": 4,
+    "inputs": {
+      "tin_sheet": 1,
+      "copper_wire": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "diode",
+    "count": 4,
+    "inputs": {
+      "silicon_wafer": 1,
+      "copper_contact": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "transistor",
+    "count": 4,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "copper_contact": 3,
+      "copper_wire": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "circuit_substrate",
+    "count": 2,
+    "inputs": {
+      "copper_plate": 1,
+      "rubber": 2,
+      "minecraft:paper": 2
+    },
+    "clicks": 2
+  },
+  {
+    "output": "chip_casing",
+    "count": 2,
+    "inputs": {
+      "steel_sheet": 1,
+      "copper_contact": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "primitive_circuit_board",
+    "count": 1,
+    "inputs": {
+      "circuit_substrate": 1,
+      "copper_contact": 4,
+      "resistor": 2,
+      "capacitor": 2,
+      "diode": 2,
+      "transistor": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "p4_100",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 4,
+      "resistor": 2,
+      "capacitor": 2,
+      "diode": 1,
+      "copper_contact": 4,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "p4_200",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 8,
+      "resistor": 4,
+      "capacitor": 4,
+      "diode": 2,
+      "copper_contact": 8,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "p4_400",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 16,
+      "resistor": 8,
+      "capacitor": 8,
+      "diode": 4,
+      "copper_contact": 16,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 8
+  }
+]

@@ -16,9 +16,18 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import java.util.*;
 
 final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
+    static final net.minecraft.block.properties.PropertyBool ACTIVE =
+            net.minecraft.block.properties.PropertyBool.create("active");
     static final String[] names = {
-        "primitive_steam_turbine", "primitive_cable", "basic_energy_storage", "electric_furnace"
+        "primitive_steam_turbine",
+        "primitive_cable",
+        "basic_energy_storage",
+        "electric_furnace",
+        "electric_crusher"
     };
+    static Electrical crusher;
+    static long crushJ = 960, crushW = 160;
+    static int crushTicks = 40;
     static final int TIER = 1;
     static long generation = 200,
             consumption = 160,
@@ -48,6 +57,7 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
         blocks.add(new Line());
         blocks.add(new Electrical(names[2], PowerGrid.Role.STORAGE));
         blocks.add(new Electrical(names[3], PowerGrid.Role.LOAD));
+        blocks.add(crusher = new Electrical(names[4], PowerGrid.Role.LOAD));
     }
 
     static void tiles() {
@@ -71,6 +81,17 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
 
     static void configure(Configuration c) {
         long max = Long.MAX_VALUE / PowerGrid.HZ;
+        crushW = read(c, "crusherWatts", 160, max);
+        crushJ =
+                Math.max(1 + (crushW - 1) / PowerGrid.HZ, read(c, "crusherBufferJoules", 960, max));
+        crushTicks =
+                c.getInt(
+                        "crusherTicks",
+                        "electricity",
+                        40,
+                        1,
+                        Integer.MAX_VALUE,
+                        "Ticks per crushing job");
         generation = read(c, "turbineWatts", 200, max);
         consumption = read(c, "furnaceWatts", 160, max);
         cableRate = read(c, "cableWatts", 400, max);
@@ -118,22 +139,28 @@ final class Electrical extends BlockHorizontal implements PowerGrid.Connector {
         setCreativeTab(DustToStars.TAB);
         setRegistryName(DustToStars.ID, id);
         setTranslationKey(DustToStars.ID + "." + id);
-        setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+        setDefaultState(
+                blockState
+                        .getBaseState()
+                        .withProperty(FACING, EnumFacing.NORTH)
+                        .withProperty(ACTIVE, false));
     }
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
+        return new BlockStateContainer(this, FACING, ACTIVE);
     }
 
     @Override
     public int getMetaFromState(IBlockState s) {
-        return s.getValue(FACING).getHorizontalIndex();
+        return s.getValue(FACING).getHorizontalIndex() | (s.getValue(ACTIVE) ? 4 : 0);
     }
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
+        return getDefaultState()
+                .withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
+                .withProperty(ACTIVE, (meta & 4) != 0);
     }
 
     @Override

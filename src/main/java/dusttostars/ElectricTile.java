@@ -3,7 +3,7 @@ package dusttostars;
 import static dusttostars.Electrical.*;
 import static dusttostars.PowerGrid.*;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.item.*;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -18,6 +18,24 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     private ItemStack input = ItemStack.EMPTY, result = ItemStack.EMPTY;
     private boolean checked;
 
+    boolean crusher() {
+        return getBlockType() == Electrical.crusher;
+    }
+
+    int duration() {
+        return crusher() ? crushTicks : ticks;
+    }
+
+    ItemStack process(ItemStack s) {
+        if (s.isEmpty()) return ItemStack.EMPTY;
+        if (crusher()) return MachineParts.result(MachineKind.CRUSHER, s);
+        Item i = s.getItem();
+        if (i == Journal.item("silica_dust")) return new ItemStack(Journal.item("raw_silicon"));
+        if (i == Journal.item("purified_silicon"))
+            return new ItemStack(Journal.item("silicon_ingot"));
+        return FurnaceRecipes.instance().getSmeltingResult(s).copy();
+    }
+
     public Port power() {
         if (port == null) {
             Role role = ((Electrical) getBlockType()).role;
@@ -26,7 +44,12 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
                     port = new Port(TIER, role, turbineJ, generation);
                     break;
                 case LOAD:
-                    port = new Port(TIER, role, furnaceJ, consumption);
+                    port =
+                            new Port(
+                                    TIER,
+                                    role,
+                                    crusher() ? crushJ : furnaceJ,
+                                    crusher() ? crushW : consumption);
                     break;
                 default:
                     port = new Port(TIER, role, storageJ, storageRate);
@@ -40,9 +63,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
             new ItemStackHandler(2) {
                 @Override
                 public boolean isItemValid(int slot, ItemStack s) {
-                    return slot == 0
-                            && !s.isEmpty()
-                            && !FurnaceRecipes.instance().getSmeltingResult(s).isEmpty();
+                    return slot == 0 && !s.isEmpty() && !process(s).isEmpty();
                 }
 
                 @Override
@@ -92,9 +113,31 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     }
 
     // Fractional mB are carried forward so rates need not divide by 20.
+    @Override
+    public boolean shouldRefresh(
+            net.minecraft.world.World w,
+            net.minecraft.util.math.BlockPos pos,
+            net.minecraft.block.state.IBlockState before,
+            net.minecraft.block.state.IBlockState after) {
+        return before.getBlock() != after.getBlock();
+    }
+
+    private Boolean active;
+
+    void active(boolean value) {
+        if (active != null && active == value) return;
+        active = value;
+        net.minecraft.block.state.IBlockState s = world.getBlockState(pos);
+        if (s.getBlock() instanceof Electrical && s.getValue(ACTIVE) != value)
+            world.setBlockState(pos, s.withProperty(ACTIVE, value), 2);
+    }
+
     void generate() {
         Port p = power();
-        if (p.capacity - p.energy < generation) return;
+        if (p.capacity - p.energy < generation) {
+            active(false);
+            return;
+        }
         if (steam < tank && (world.getTotalWorldTime() + pos.hashCode()) % HZ == 0) {
             int n =
                     SteamRoute.send(
@@ -114,7 +157,11 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         }
         long due = (long) phase + steamRate;
         int cost = (int) (due / HZ);
-        if (steam < cost || steam == 0) return;
+        if (steam < cost || steam == 0) {
+            active(false);
+            return;
+        }
+        active(true);
         steam -= cost;
         phase = (int) (due % HZ);
         p.energy += generation;
@@ -130,10 +177,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
                 input = in.copy();
                 markDirty();
             }
-            result =
-                    in.isEmpty()
-                            ? ItemStack.EMPTY
-                            : FurnaceRecipes.instance().getSmeltingResult(in).copy();
+            result = in.isEmpty() ? ItemStack.EMPTY : process(in);
             checked = true;
         }
         if (result.isEmpty()) return false;
@@ -145,15 +189,23 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     }
 
     boolean run(PowerGrid grid) {
-        if (!ready()) return false;
+        if (!ready()) {
+            active(false);
+            return false;
+        }
         Port p = power();
+        long consumption = p.limit;
         long took = grid.exchange(world, pos, p, Role.SOURCE, consumption);
         if (p.energy < consumption)
             took += grid.exchange(world, pos, p, Role.STORAGE, consumption - p.energy);
         if (took > 0) world.markChunkDirty(pos, this);
-        if (p.energy < consumption) return true;
+        if (p.energy < consumption) {
+            active(false);
+            return true;
+        }
+        active(true);
         p.energy -= consumption;
-        if (++progress >= ticks) {
+        if (++progress >= duration()) {
             progress = 0;
             ItemStack product = result.copy();
             product.grow(inventory.getStackInSlot(1).getCount());
@@ -182,7 +234,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         port = null;
         steam = Math.max(0, Math.min(tank, t.getInteger("Steam")));
         phase = Math.floorMod(t.getInteger("Phase"), HZ);
-        progress = Math.max(0, Math.min(ticks - 1, t.getInteger("Work")));
+        progress = Math.max(0, Math.min(Integer.MAX_VALUE - 1, t.getInteger("Work")));
         input = new ItemStack(t.getCompoundTag("Recipe"));
         checked = false;
         if (t.hasKey("Items")) {

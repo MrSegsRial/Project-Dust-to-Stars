@@ -272,7 +272,10 @@ final class PowerGrid {
             for (ElectricTile t : sources) {
                 Port p = t.power();
                 if (p.energy == 0) {
-                    if (t.steam == 0) park(t.getPos());
+                    if (t.steam == 0) {
+                        t.active(false);
+                        park(t.getPos());
+                    }
                     continue;
                 }
                 long moved = exchange(w, t.getPos(), p, Role.STORAGE, p.limit);
@@ -280,8 +283,10 @@ final class PowerGrid {
                 moved += exchange(w, t.getPos(), p, Role.LOAD, p.limit - moved);
                 if (moved > 0) w.markChunkDirty(t.getPos(), t);
                 else if (p.capacity - p.energy < p.limit
-                        || (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit))
+                        || (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit)) {
+                    t.active(false);
                     park(t.getPos());
+                }
             }
         } finally {
             sources.clear();

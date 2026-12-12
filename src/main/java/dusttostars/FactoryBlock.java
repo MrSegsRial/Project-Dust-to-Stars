@@ -329,6 +329,11 @@ public class FactoryBlock extends Block {
     }
 
     public static class Drive extends TileEntity implements ITickable {
+        @Override
+        public boolean shouldRefresh(World w, BlockPos p, IBlockState oldState, IBlockState next) {
+            return oldState.getBlock() != next.getBlock();
+        }
+
         ItemStack sample = ItemStack.EMPTY;
         boolean receiver, deny;
         final NonNullList<ItemStack> extra = NonNullList.withSize(8, ItemStack.EMPTY);
@@ -416,7 +421,9 @@ public class FactoryBlock extends Block {
             if (!(s.getBlock() instanceof FactoryBlock)) return;
             EnumFacing direction = s.getValue(FACE);
             if (s.getBlock() == Factory.PUMP) {
-                pump();
+                boolean moved = pump();
+                if (s.getValue(OPEN) == moved)
+                    world.setBlockState(pos, s.withProperty(OPEN, !moved), 2);
                 return;
             }
             BlockPos behind = pos.offset(direction.getOpposite());
@@ -477,12 +484,12 @@ public class FactoryBlock extends Block {
             if (left.getCount() != current.getCount()) cargo.setStackInSlot(0, left);
         }
 
-        private void pump() {
+        private boolean pump() {
             BlockPos below = pos.down();
             if (!world.isBlockLoaded(below)
                     || world.getBlockState(below).getBlock() != Blocks.WATER
                     || world.getBlockState(below).getValue(net.minecraft.block.BlockLiquid.LEVEL)
-                            != 0) return;
+                            != 0) return false;
             int left = 250;
             for (PipeGraph.Port port : FactoryWorld.routes(world, pos, PipeGraph.Use.WATER)) {
                 if (!world.isBlockLoaded(port.pos)) continue;
@@ -500,6 +507,7 @@ public class FactoryBlock extends Block {
                 if (accepted > 0) t.markDirty();
                 if ((left -= accepted) == 0) break;
             }
+            return left < 250;
         }
 
         @Override

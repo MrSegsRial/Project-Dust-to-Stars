@@ -31,7 +31,7 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 public class PrimitiveSteamBoiler extends BlockHorizontal {
     static final String NAME = "primitive_steam_boiler";
-    private static final PropertyBool LIT = PropertyBool.create("lit");
+    static final PropertyBool LIT = PropertyBool.create("lit");
 
     PrimitiveSteamBoiler() {
         super(Material.IRON);

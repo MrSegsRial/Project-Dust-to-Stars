@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "side": "dusttostars:blocks/steam_machine_side",
+    "top": "dusttostars:blocks/primitive_electronics_workbench",
+    "bottom": "dusttostars:blocks/reinforced_casing"
+  }
+}

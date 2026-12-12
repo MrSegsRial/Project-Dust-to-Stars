@@ -20,12 +20,12 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
+
 import net.minecraft.util.math.BlockPos;
 
 public class SteamMachine extends BlockHorizontal {
     final MachineKind kind;
-    private static final PropertyBool LIT = PropertyBool.create("lit");
+    static final PropertyBool LIT = PropertyBool.create("lit");
 
     SteamMachine(MachineKind kind) {
         super(Material.IRON);
@@ -114,26 +114,8 @@ public class SteamMachine extends BlockHorizontal {
             return oldState.getBlock() != newState.getBlock();
         }
 
-        private void workSound(MachineKind kind) {
-            SoundEvent sound;
-            switch (kind) {
-                case PRESS:
-                    world.playSound(null, pos, DustToStars.STRIKE, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    return;
-                case CRUSHER: sound = SoundEvents.BLOCK_STONE_BREAK; break;
-                case ROLLER: sound = SoundEvents.BLOCK_PISTON_EXTEND; break;
-                case CUTTER: sound = SoundEvents.ENTITY_SHEEP_SHEAR; break;
-                case MIXER: sound = SoundEvents.BLOCK_GRAVEL_STEP; break;
-                case COMPRESSOR: sound = SoundEvents.BLOCK_PISTON_CONTRACT; break;
-                case FURNACE: sound = SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE; break;
-                case WASHER: sound = SoundEvents.ENTITY_GENERIC_SPLASH; break;
-                default: return;
-            }
-            world.playSound(null, pos, sound, SoundCategory.BLOCKS, 0.38F, 0.9F + world.rand.nextFloat() * 0.15F);
-        }
-
         private void vent(EnumFacing front) {
-            world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.32F, 1.45F);
+            if(FactoryWorld.vent(world,pos))world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.32F, 1.45F);
             if (world instanceof WorldServer) {
                 ((WorldServer) world).spawnParticle(EnumParticleTypes.CLOUD,
                         pos.getX() + 0.5 + front.getXOffset() * 0.62, pos.getY() + 0.72,
@@ -170,7 +152,7 @@ public class SteamMachine extends BlockHorizontal {
             status = cycle.tick(kind, key, fits && enough && wet);
             if (status == MachineCycle.State.BLOCKED && fits)
                 status = enough ? MachineCycle.State.NEED_WATER : MachineCycle.State.MORE_INPUT;
-            if (status == MachineCycle.State.RUNNING && cycle.progress % 20 == 1) workSound(kind);
+
             if (status == MachineCycle.State.FINISHED) {
                 inventory.extractItem(0, kind.inputCount(), false);
                 if (kind == MachineKind.MIXER) inventory.extractItem(2,1,false);

@@ -35,6 +35,19 @@ public final class FactoryWorld implements IWorldEventListener {
         if (state != null) state.grid.tick(event.world);
     }
 
+    // Avoid broadcasting a separate completion hiss for every machine in a bank.
+    private final Map<Long, Long> lastVent = new HashMap<>();
+
+    static boolean vent(World w, BlockPos p) {
+        FactoryWorld state = get(w);
+        long key = ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4);
+        long tick = w.getTotalWorldTime();
+        Long last = state.lastVent.get(key);
+        if (last != null && tick >= last && tick - last < 8) return false;
+        state.lastVent.put(key, tick);
+        return true;
+    }
+
     private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
@@ -138,7 +151,10 @@ public final class FactoryWorld implements IWorldEventListener {
         f.fluid.chunk(key);
         f.items.chunk(key);
         f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);
-        if (event instanceof ChunkEvent.Unload) f.regions.remove(key);
+        if (event instanceof ChunkEvent.Unload) {
+            f.regions.remove(key);
+            f.lastVent.remove(key);
+        }
     }
 
     @SubscribeEvent

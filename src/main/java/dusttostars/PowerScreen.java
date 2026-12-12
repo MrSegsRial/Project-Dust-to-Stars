@@ -73,7 +73,9 @@ class PowerScreen extends GuiContainer {
         label(
                 (menu.role == SOURCE
                                 ? "Generator"
-                                : menu.role == LOAD ? "Smelting" : "Transfer limit")
+                                : menu.role == LOAD
+                                        ? (menu.tile.crusher() ? "Crushing" : "Smelting")
+                                        : "Transfer limit")
                         + "  "
                         + d[2]
                         + " W",

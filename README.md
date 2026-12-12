@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.0
+# Project Dust to Stars v0.2.1
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,9 +6,52 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
+## Tier 2 · The Birth of Computing
+
+Back up your v0.2.0 world and replace the old JAR. You can make the first processors with your existing steam and power networks. No new ores or chunks are required.
+
+### From quartz to four dies
+
+| Step | Input | Machine | Output |
+| --- | --- | --- | --- |
+| 1 | Nether Quartz | Steam or Electric Crusher | Silica Dust |
+| 2 | Silica Dust | Electric Furnace | Raw Silicon |
+| 3 | Raw Silicon | Ore Washer with 250 mB water | Purified Silicon |
+| 4 | Purified Silicon | Electric Furnace | Silicon Ingot |
+| 5 | Silicon Ingot | Steam Roller | 4 Silicon Wafers |
+| 6 | One wafer per job | Steam Wire Cutter | 4 Primitive Silicon Dies in total |
+
+Save some wafers for diodes. The two silicon heating steps require the Electric Furnace. The Electric Crusher accepts the same inputs as the Steam Crusher. Its defaults are 160 W, 960 J of storage and 40 ticks per job, or 320 J. Adjust `crusherWatts`, `crusherBufferJoules` and `crusherTicks` under `electricity`. To craft it, use the Electric Furnace grid below with a Steam Crusher in place of the Steam Furnace.
+
+### Build a P4
+
+Craft one slimeball into two rubber. Make a Primitive Electronics Workbench with the following grid.
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Copper wire | Copper plate | Copper wire |
+| Steel plate | Crafting table | Steel plate |
+| Iron rod | Empty | Iron rod |
+
+Right-click the workbench and use the arrows to browse 11 recipes. Hover over a pale slot for its ingredient and quantity. Shift-click items to load them. Click **Assemble** until the bar fills, then take the output. Changing recipes resets progress and leaves the ingredients in place. The bench saves unfinished work, requires no electricity, accepts no pipes and has no ticking logic.
+
+Each CPU requires one Primitive Silicon Die, one Circuit Substrate and one Chip Casing plus the following parts.
+
+| Model | Transistors | Resistors | Capacitors | Diodes | Copper contacts | Clicks | Clock | Power |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| P4-100 | 4 | 2 | 2 | 1 | 4 | 4 | 80–120 kHz | 4–6 W |
+| P4-200 | 8 | 4 | 4 | 2 | 8 | 6 | 160–240 kHz | 7–10 W |
+| P4-400 | 16 | 8 | 8 | 4 | 16 | 8 | 320–480 kHz | 12–16 W |
+
+Every finished chip gets a permanent server-generated quality rating from 60% to 100%. Higher quality favors higher clock speed and lower power draw. Compare kHz/W in the tooltip. These ratings are for future computing gameplay. CPUs are individual nonstackable items. Creative and JEI previews show model ranges. The workbench is the recipe browser for manual electronics. Its data lives in [assembly.json](src/main/resources/assets/dusttostars/assembly.json).
+
+### Factory sounds
+
+The Blocks volume slider controls machinery. Up to eight nearby operating loops play at once, with at most two of one type. They fade with distance out to 16 blocks. Steam completion hisses have a separate per-chunk cooldown. The pump sounds only while moving water.
+
 ## Tier 2 · The Electrical Revolution
 
-Back up your v0.1.2 world and replace the old JAR. The Star Atlas still covers Tiers 0 and 1. The four new blocks are in the Creative tab and JEI.
+The Star Atlas still covers Tiers 0 and 1.
 
 ### First electrical line
 
@@ -197,6 +240,6 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.0.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.1.jar` in the Minecraft mods folder.
 
 The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.
