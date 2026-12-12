@@ -44,10 +44,10 @@ public class ManualAnvil {
   }
  }
  static Data data(World w){Data d=(Data)w.getPerWorldStorage().getOrLoadData(Data.class,"dusttostars_anvils");if(d==null){d=new Data();w.getPerWorldStorage().setData("dusttostars_anvils",d);}return d;}
- static int plate(ItemStack s){for(int id:OreDictionary.getOreIDs(s)){String name=OreDictionary.getOreName(id);for(int i=0;i<DustToStars.PLATE_METALS.length;i++)if(name.equals("ingot"+DustToStars.cap(DustToStars.PLATE_METALS[i])))return i;}return -1;}
+ static int plate(ItemStack s){if(s.isEmpty())return -1;for(int id:OreDictionary.getOreIDs(s)){String name=OreDictionary.getOreName(id);for(int i=0;i<DustToStars.PLATE_METALS.length;i++)if(name.equals("ingot"+DustToStars.cap(DustToStars.PLATE_METALS[i])))return i;}return -1;}
  static void drop(World w,BlockPos p,ItemStack s){w.spawnEntity(new EntityItem(w,p.getX()+0.5,p.getY()+1.05,p.getZ()+0.5,s));}
  @SubscribeEvent public static void insert(PlayerInteractEvent.RightClickBlock e){
-  World w=e.getWorld();BlockPos p=e.getPos();if(e.getHand()!=EnumHand.MAIN_HAND||!e.getEntityPlayer().isSneaking()||w.getBlockState(p).getBlock()!=Blocks.ANVIL)return;
+  World w=e.getWorld();BlockPos p=e.getPos();if(!e.getEntityPlayer().isSneaking()||w.getBlockState(p).getBlock()!=Blocks.ANVIL)return;
   ItemStack s=e.getItemStack();int plate=plate(s);if(plate<0)return;
   e.setCanceled(true);if(w.isRemote)return;
   Data d=data(w);if(d.work.containsKey(p.toLong()))return;
@@ -64,7 +64,7 @@ public class ManualAnvil {
   long now=w.getTotalWorldTime();int[] cooldown={14,10,6};int[] points={3,4,8};
   if(now-a.last<cooldown[tier])return;
   a.last=now;a.progress+=points[tier];s.damageItem(1,e.getEntityPlayer());
-  w.playSound(null,p,SoundEvents.BLOCK_ANVIL_HIT,SoundCategory.BLOCKS,0.7f,1f);
+  w.playSound(null,p,SoundEvents.BLOCK_ANVIL_HIT,SoundCategory.BLOCKS,1.0f,1f);
   if(a.progress>=24){d.work.remove(p.toLong());drop(w,p,new ItemStack(DustToStars.PLATES[a.plate]));}d.markDirty();
  }
  @SubscribeEvent public static void broken(BlockEvent.BreakEvent e){
