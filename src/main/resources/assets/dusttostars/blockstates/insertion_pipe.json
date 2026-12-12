@@ -1,64 +1,124 @@
 {
-  "variants": {
-    "facing=north,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 0,
+        "y": 0
+      }
     },
-    "facing=north,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 0
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 0,
+        "y": 90
+      }
     },
-    "facing=east,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 90
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 0,
+        "y": 180
+      }
     },
-    "facing=east,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 90
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 0,
+        "y": 270
+      }
     },
-    "facing=south,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 180
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 270,
+        "y": 0
+      }
     },
-    "facing=south,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 180
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "dusttostars:insertion_pipe",
+        "x": 90,
+        "y": 0
+      }
     },
-    "facing=west,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 270
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 0,
+        "y": 0
+      }
     },
-    "facing=west,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 0,
-      "y": 270
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 0,
+        "y": 90
+      }
     },
-    "facing=up,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 270,
-      "y": 0
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 0,
+        "y": 180
+      }
     },
-    "facing=up,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 270,
-      "y": 0
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 0,
+        "y": 270
+      }
     },
-    "facing=down,open=false": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 90,
-      "y": 0
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 270,
+        "y": 0
+      }
     },
-    "facing=down,open=true": {
-      "model": "dusttostars:insertion_pipe",
-      "x": 90,
-      "y": 0
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "dusttostars:item_pipe_arm",
+        "x": 90,
+        "y": 0
+      }
     }
-  }
+  ]
 }

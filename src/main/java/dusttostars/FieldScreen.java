@@ -10,9 +10,9 @@ final class FieldScreen extends GuiContainer {
     private final Journal.Menu m;
     private int page, selected, mx, my, action;
     private ItemStack tip;
-    private static final int INK = 0xff101925,
-            NIGHT = 0xff19293b,
-            COPPER = 0xffb67544,
+    private static final int INK = 0xff110e22,
+            NIGHT = 0xff271e40,
+            COPPER = 0xff9c73de,
             GOLD = 0xffffcf81,
             WHITE = 0xfff5e9cf,
             MUTED = 0xff96adbf,
@@ -39,7 +39,7 @@ final class FieldScreen extends GuiContainer {
 
     private void button(String s, int x, int y, int w, int id) {
         boolean hot = over(x, y, w, 16) && id >= 0;
-        box(x, y, w, 16, hot ? GOLD : id < 0 ? NIGHT : 0xff345066);
+        box(x, y, w, 16, hot ? GOLD : id < 0 ? NIGHT : 0xff493669);
         label(
                 s,
                 x + (w - fontRenderer.getStringWidth(s)) / 2,
@@ -60,9 +60,11 @@ final class FieldScreen extends GuiContainer {
 
     @Override
     public void drawScreen(int x, int y, float t) {
+        hint = null;
         drawDefaultBackground();
         super.drawScreen(x, y, t);
-        if (!tip.isEmpty()) renderToolTip(tip, x, y);
+        if (hint != null) drawHoveringText(hint, x, y);
+        else if (!tip.isEmpty()) renderToolTip(tip, x, y);
     }
 
     @Override
@@ -84,64 +86,247 @@ final class FieldScreen extends GuiContainer {
         GlStateManager.enableDepth();
     }
 
+    // Each station is a grid position followed by the stations feeding it.
+    // Lines guide exploration without locking existing worlds out of quests.
+    private static final int[][] MAP = {
+        {0, 2},
+        {1, 1, 0},
+        {1, 3, 0},
+        {2, 2, 1, 2},
+        {3, 2, 3},
+        {4, 2, 4},
+        {0, 2},
+        {1, 2, 6},
+        {2, 2, 7},
+        {3, 2, 7},
+        {2, 0, 7},
+        {2, 4, 7},
+        {3, 4, 11},
+        {3, 0, 10},
+        {4, 0, 13},
+        {5, 0, 14},
+        {3, 3, 9},
+        {4, 2, 9, 16},
+        {5, 2, 17},
+        {5, 3, 17},
+        {6, 4, 19},
+        {6, 2, 18, 19},
+        {7, 2, 21},
+        {8, 2, 21, 20, 15}
+    };
+    private int panX, panY, dragX, dragY, hover = -1, step = 43;
+    private boolean dragging;
+    private String hint;
+
+    private int panel() {
+        return xSize - 153;
+    }
+
+    private int centerX() {
+        return (panel() + 6) / 2;
+    }
+
+    private int centerY() {
+        return ySize / 2 + 11;
+    }
+
+    private int px(int n) {
+        return centerX() + panX + MAP[n][0] * step;
+    }
+
+    private int py(int n) {
+        return centerY() + panY + (MAP[n][1] - 2) * step;
+    }
+
+    private boolean onMap() {
+        return over(6, 49, panel() - 12, ySize - 76);
+    }
+
+    private void clamp() {
+        int room = Math.max(0, centerX() - 27);
+        int span = (page == 0 ? 4 : 8) * step;
+        panX = span <= 2 * room ? -span / 2 : Math.max(room - span, Math.min(room, panX));
+        int limit = Math.max(0, 2 * step - (ySize - 76) / 2 + 22);
+        panY = Math.max(-limit, Math.min(limit, panY));
+    }
+
+    private void focus(int n) {
+        selected = n;
+        panX = -MAP[n][0] * step;
+        panY = (2 - MAP[n][1]) * step;
+        clamp();
+    }
+
+    @Override
+    public void initGui() {
+        if (m.drive == null) {
+            xSize = Math.min(660, width - 8);
+            ySize = Math.min(390, height - 8);
+        }
+        super.initGui();
+        if (m.drive == null) focus(selected);
+    }
+
+    private void zoom(int delta) {
+        int old = step;
+        step = Math.max(32, Math.min(80, step + delta));
+        int dx = onMap() ? mx - centerX() : 0, dy = onMap() ? my - centerY() : 0;
+        panX = dx + (panX - dx) * step / old;
+        panY = dy + (panY - dy) * step / old;
+        clamp();
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = org.lwjgl.input.Mouse.getEventDWheel();
+        if (m.drive == null && wheel != 0 && onMap()) zoom(wheel > 0 ? 5 : -5);
+    }
+
+    @Override
+    protected void mouseClickMove(int x, int y, int b, long held) {
+        if (dragging) {
+            panX += x - dragX;
+            panY += y - dragY;
+            dragX = x;
+            dragY = y;
+            clamp();
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int x, int y, int b) {
+        dragging = false;
+    }
+
+    private void line(int x, int y, int a, int b, int color) {
+        int len = Math.max(1, Math.max(Math.abs(x - a), Math.abs(y - b)));
+        for (int i = 0; i < len; i += 3)
+            box(x + (a - x) * i / len, y + (b - y) * i / len, 2, 2, color);
+    }
+
+    private int color(int n) {
+        return m.state[n] == 2 ? TEAL : m.state[n] == 1 ? GOLD : 0xff9476ce;
+    }
+
     private void atlas() {
-        int done = 0;
-        for (int n : m.state) if (n == 2) done++;
-        label("STAR ATLAS", 11, 10, GOLD);
-        label("DUST TO STARS", 110, 10, MUTED);
-        label(done + " / 24", 259, 10, TEAL);
-        box(10, 22, 292, 2, NIGHT);
-        box(10, 22, 292 * done / 24, 2, TEAL);
+        int first = page == 0 ? 0 : 6,
+                end = page == 0 ? 6 : 24,
+                done = 0,
+                right = panel(),
+                bottom = ySize - 26;
+        for (int i = first; i < end; i++) if (m.state[i] == 2) done++;
+        label("STAR ATLAS", 11, 11, GOLD);
+        label(page == 0 ? "00   FOUNDATIONS" : "01   STEAM AGE", 99, 11, WHITE);
+        label(done + " / " + (end - first) + " claimed", xSize - 88, 11, TEAL);
+        box(9, 23, xSize - 18, 2, NIGHT);
+        box(9, 23, (xSize - 18) * done / (end - first), 2, TEAL);
+        int tab = (xSize - 16) / 10;
         for (int i = 0; i < 10; i++) {
-            int x = 11 + i * 29;
-            button("T" + i, x, 29, 27, i < 2 ? 60 + i : -1);
-            if (i == (page == 0 ? 0 : 1)) box(x, 44, 27, 2, GOLD);
-            if (i >= 2) box(x + 11, 30, 5, 2, COPPER);
+            int x = 8 + i * tab;
+            button("T" + i, x, 29, tab - 2, i < 2 ? 60 + i : -1);
+            if (i == page) box(x, 44, tab - 2, 2, GOLD);
+            if (i >= 2 && over(x, 29, tab - 2, 16)) hint = "Tier " + i + "  /  Uncharted";
         }
-        label(page == 0 ? "FOUNDATIONS" : "STEAM AGE", 12, 54, GOLD);
-        if (page > 0) {
-            button("<", 101, 49, 14, page > 1 ? 62 : -1);
-            label(page + "/3", 119, 54, WHITE);
-            button(">", 138, 49, 14, page < 3 ? 63 : -1);
+        int scale = new net.minecraft.client.gui.ScaledResolution(mc).getScaleFactor();
+        org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+        org.lwjgl.opengl.GL11.glScissor(
+                (guiLeft + 6) * scale,
+                mc.displayHeight - (guiTop + bottom - 1) * scale,
+                (right - 12) * scale,
+                (bottom - 50) * scale);
+        hover = -1;
+        try {
+            drawGradientRect(
+                    guiLeft + 6,
+                    guiTop + 49,
+                    guiLeft + right - 6,
+                    guiTop + bottom,
+                    0xff130f29,
+                    0xff30204e);
+            for (int i = 0; i < 140; i++) {
+                int x = 6 + Math.floorMod(i * 137 + i * i * 11 + panX / 4, right - 12),
+                        y = 49 + Math.floorMod(i * 79 + i * i * 5 + panY / 4, bottom - 49);
+                box(x, y, 1, 1, i % 5 == 0 ? 0xffc0a5f5 : 0xff644a88);
+                if (i % 23 == 0) {
+                    box(x - 1, y, 3, 1, 0xffaa8ecf);
+                    box(x, y - 2, 1, 5, 0xffaa8ecf);
+                }
+            }
+            for (int n = first; n < end; n++)
+                for (int j = 2; j < MAP[n].length; j++) {
+                    int a = MAP[n][j];
+                    line(
+                            px(a),
+                            py(a),
+                            px(n),
+                            py(n),
+                            n == selected ? GOLD : m.state[a] == 2 ? TEAL : 0xff705c99);
+                }
+            for (int n = first; n < end; n++) {
+                int x = px(n), y = py(n);
+                if (x < -16 || x > right + 16 || y < 30 || y > bottom + 16) continue;
+                boolean hot = onMap() && over(x - 13, y - 13, 26, 26);
+                if (hot) {
+                    hover = n;
+                    action = 70 + n;
+                }
+                if (n == selected || hot) {
+                    box(x - 15, y - 12, 30, 24, hot ? WHITE : GOLD);
+                    box(x - 12, y - 15, 24, 30, hot ? WHITE : GOLD);
+                }
+                box(x - 13, y - 10, 26, 20, color(n));
+                box(x - 10, y - 13, 20, 26, color(n));
+                box(x - 11, y - 11, 22, 22, INK);
+                icon(new ItemStack(Journal.item(Journal.quests[n].target)), x - 8, y - 8);
+                if (m.state[n] > 0) {
+                    box(x + 5, y + 4, 10, 10, color(n));
+                    label(m.state[n] == 2 ? "+" : "!", x + 7, y + 5, INK);
+                }
+            }
+        } finally {
+            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
         }
-        box(21, 76, 1, 121, COPPER);
-        for (int i = 0; i < 6; i++) {
-            int n = page * 6 + i, y = 68 + i * 23;
-            boolean hot = over(8, y, 144, 21);
-            if (hot) action = 70 + i;
-            box(31, y, 121, 21, hot ? 0xff35516a : selected == i ? 0xff304555 : NIGHT);
-            box(18, y + 8, 7, 7, m.state[n] == 2 ? TEAL : m.state[n] == 1 ? GOLD : MUTED);
-            icon(new ItemStack(Journal.item(Journal.quests[n].target)), 34, y + 2);
-            label(
-                    fontRenderer.trimStringToWidth(Journal.quests[n].title, 96),
-                    53,
-                    y + 7,
-                    i == selected ? GOLD : WHITE);
-            if (i == selected) box(150, y, 2, 21, GOLD);
-        }
-        int n = page * 6 + selected;
-        Journal.Quest q = Journal.quests[n];
-        box(157, 50, 147, 155, NIGHT);
-        label(q.title, 164, 56, GOLD);
-        box(164, 68, 133, 1, COPPER);
-        fontRenderer.drawSplitString(q.body, guiLeft + 164, guiTop + 74, 134, WHITE);
+        tip = ItemStack.EMPTY;
+        if (hover >= 0 && !dragging)
+            hint =
+                    Journal.quests[hover].title
+                            + "  /  "
+                            + (m.state[hover] == 2
+                                    ? "Claimed"
+                                    : m.state[hover] == 1 ? "Ready" : "Open");
+        button("-", 8, bottom, 17, 62);
+        button("+", 27, bottom, 17, 63);
+        button("Focus", 46, bottom, 40, 64);
+        button("<", right - 47, bottom, 18, 65);
+        button(">", right - 27, bottom, 18, 66);
+        if (right > 245) label("Drag / scroll to zoom", 91, bottom + 4, MUTED);
+        Journal.Quest q = Journal.quests[selected];
+        box(right, 49, 146, ySize - 56, NIGHT);
+        label(q.title, right + 6, 56, GOLD);
+        box(right + 6, 68, 134, 1, 0xff715599);
+        fontRenderer.drawSplitString(q.body, guiLeft + right + 6, guiTop + 74, 135, WHITE);
         ItemStack target = new ItemStack(Journal.item(q.target)),
                 reward = new ItemStack(Journal.item(q.reward));
-        icon(target, 162, 146);
-        icon(reward, 162, 165);
-        label(fontRenderer.trimStringToWidth(target.getDisplayName(), 119), 181, 150, WHITE);
+        icon(target, right + 5, bottom - 43);
+        icon(reward, right + 5, bottom - 23);
         label(
-                fontRenderer.trimStringToWidth("+" + q.count + " " + reward.getDisplayName(), 119),
-                181,
-                169,
+                fontRenderer.trimStringToWidth(target.getDisplayName(), 116),
+                right + 24,
+                bottom - 39,
+                WHITE);
+        label(
+                fontRenderer.trimStringToWidth("+" + q.count + " " + reward.getDisplayName(), 116),
+                right + 24,
+                bottom - 19,
                 TEAL);
-        int status = m.state[n];
+        int status = m.state[selected];
         button(
                 status == 2 ? "Claimed" : status == 1 ? "Claim reward" : "Bring item above",
-                163,
-                185,
-                135,
-                status == 1 ? n : -1);
+                right + 6,
+                bottom,
+                134,
+                status == 1 ? selected : -1);
     }
 
     private void filter() {
@@ -173,11 +358,27 @@ final class FieldScreen extends GuiContainer {
 
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
-        if (b != 0 || action < 0) return;
+
+        if (b != 0) return;
+        if (m.drive == null && onMap()) {
+            dragging = true;
+            dragX = x;
+            dragY = y;
+        }
+        if (action < 0) return;
         if (action >= 70) selected = action - 70;
+        else if (action >= 65) {
+            int start = page == 0 ? 0 : 6;
+            focus(
+                    start
+                            + Math.floorMod(
+                                    selected - start + (action == 65 ? -1 : 1),
+                                    page == 0 ? 6 : 18));
+        } else if (action == 64) focus(selected);
+        else if (action >= 62) zoom(action == 62 ? -5 : 5);
         else if (action >= 60) {
-            page = action == 60 ? 0 : action == 61 ? 1 : page + (action == 62 ? -1 : 1);
-            selected = 0;
+            page = action - 60;
+            focus(page == 0 ? 0 : 6);
         } else mc.playerController.sendEnchantPacket(m.windowId, action);
         action = -1;
     }

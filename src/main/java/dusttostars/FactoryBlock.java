@@ -43,6 +43,31 @@ public class FactoryBlock extends Block {
     }
 
     static final class Nozzle extends FactoryBlock {
+        static final PropertyBool[] links = new PropertyBool[6];
+
+        static {
+            for (EnumFacing f : EnumFacing.values())
+                links[f.getIndex()] = PropertyBool.create(f.getName());
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(
+                    this, FACE, OPEN, links[0], links[1], links[2], links[3], links[4], links[5]);
+        }
+
+        @Override
+        public IBlockState getActualState(IBlockState s, IBlockAccess w, BlockPos p) {
+            for (EnumFacing f : EnumFacing.values())
+                s =
+                        s.withProperty(
+                                links[f.getIndex()],
+                                f.getAxis() != s.getValue(FACE).getAxis()
+                                        && w.getBlockState(p.offset(f)).getBlock()
+                                                == Factory.ITEM_PIPE);
+            return s;
+        }
+
         Nozzle(String id) {
             super(id);
         }
@@ -59,14 +84,13 @@ public class FactoryBlock extends Block {
 
         @Override
         public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) {
-            switch (s.getValue(FACE).getAxis()) {
-                case X:
-                    return new AxisAlignedBB(0, .1875, .1875, 1, .8125, .8125);
-                case Y:
-                    return new AxisAlignedBB(.1875, 0, .1875, .8125, 1, .8125);
-                default:
-                    return new AxisAlignedBB(.1875, .1875, 0, .8125, .8125, 1);
-            }
+            IBlockState actual = getActualState(s, w, p);
+            double[] edge = {.1875, .8125, .1875, .8125, .1875, .8125};
+            for (EnumFacing f : EnumFacing.values())
+                if (f.getAxis() == s.getValue(FACE).getAxis()
+                        || actual.getValue(links[f.getIndex()]))
+                    edge[f.getIndex()] = f.getIndex() % 2;
+            return new AxisAlignedBB(edge[4], edge[0], edge[2], edge[5], edge[1], edge[3]);
         }
     }
 
@@ -111,6 +135,23 @@ public class FactoryBlock extends Block {
             int meta,
             EntityLivingBase player,
             EnumHand hand) {
+        if (this instanceof Nozzle
+                && w.getBlockState(p.offset(side.getOpposite())).getBlock() == Factory.ITEM_PIPE) {
+            // When extending from a pipe, point the socket at an adjacent inventory.
+            EnumFacing socket = side;
+            for (EnumFacing f : EnumFacing.values()) {
+                Block b = w.getBlockState(p.offset(f)).getBlock();
+                if (b instanceof Kiln
+                        || b == Factory.REINFORCED
+                        || b == DustToStars.REFRACTORY
+                        || b == Blocks.BRICK_BLOCK
+                        || w.getTileEntity(p.offset(f)) != null) {
+                    socket = f;
+                    if (f == side) break;
+                }
+            }
+            return getDefaultState().withProperty(FACE, socket.getOpposite());
+        }
         return getDefaultState()
                 .withProperty(FACE, this == Factory.BELT ? player.getHorizontalFacing() : side);
     }
@@ -250,6 +291,10 @@ public class FactoryBlock extends Block {
             BlockPos target = pos.offset(s.getValue(FACE).getOpposite());
             if (!world.isBlockLoaded(target)) return null;
             BlockPos center = target.offset(s.getValue(FACE).getOpposite());
+            return shell(world, center, s.getBlock() == Factory.INPUT);
+        }
+
+        static Ports shell(World world, BlockPos center, boolean input) {
             Kiln.KilnTile controller = null;
             for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
                 BlockPos p = center.offset(side);
@@ -265,7 +310,7 @@ public class FactoryBlock extends Block {
             }
             if (controller == null) return null;
             ItemStackHandler inv = controller.inventory;
-            return s.getBlock() == Factory.INPUT ? new Ports(inv, 3, 0) : new Ports(inv, 0, 12);
+            return input ? new Ports(inv, 3, 0) : new Ports(inv, 0, 12);
         }
 
         @Override
@@ -308,8 +353,34 @@ public class FactoryBlock extends Block {
             return !any || deny;
         }
 
+        // Only end pipes may act as a hatch. Plain lines must not bypass filters.
+        private IItemHandler socket(boolean input) {
+            EnumFacing face = world.getBlockState(pos).getValue(FACE);
+            BlockPos p = pos.offset(face.getOpposite());
+            if (!world.isBlockLoaded(p)) return null;
+            Block b = world.getBlockState(p).getBlock();
+            if (b instanceof Kiln
+                    || b == Factory.REINFORCED
+                    || b == DustToStars.REFRACTORY
+                    || b == Blocks.BRICK_BLOCK)
+                return Hatch.shell(world, p.offset(face.getOpposite()), input);
+            if (b instanceof Nozzle) return null;
+            return Ports.at(world, p, face);
+        }
+
         final ItemStackHandler cargo =
                 new ItemStackHandler(1) {
+                    @Override
+                    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                        if (!receiver) return super.insertItem(slot, stack, simulate);
+                        if (!accepts(stack) || !getStackInSlot(0).isEmpty() || isInvalid())
+                            return stack;
+                        IItemHandler dest = socket(true);
+                        return dest == null
+                                ? stack
+                                : ItemHandlerHelper.insertItem(dest, stack, simulate);
+                    }
+
                     @Override
                     public boolean isItemValid(int slot, ItemStack stack) {
                         return !receiver || accepts(stack);
@@ -352,7 +423,7 @@ public class FactoryBlock extends Block {
             boolean belt = s.getBlock() == Factory.BELT;
             ItemStack stack = cargo.getStackInSlot(0);
             if (receiver) {
-                if (!stack.isEmpty()) insert(Ports.at(world, behind, direction));
+                if (!stack.isEmpty()) insert(socket(true));
                 return;
             }
             if (!stack.isEmpty()) {
@@ -367,7 +438,7 @@ public class FactoryBlock extends Block {
                 }
             }
             if (!cargo.getStackInSlot(0).isEmpty()) return;
-            IItemHandler from = Ports.at(world, behind, direction);
+            IItemHandler from = belt ? Ports.at(world, behind, direction) : socket(false);
             if (from == null || from.getSlots() == 0) return;
             int probes = 0;
             for (int i = 0; i < from.getSlots(); i++) {

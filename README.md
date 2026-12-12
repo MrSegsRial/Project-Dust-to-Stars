@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.1.1
+# Project Dust to Stars v0.1.2
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -8,11 +8,11 @@ The first three rows group tools and resources, steam equipment, then mechanical
 
 ## The Star Atlas
 
-Right-click your quest book. Each player gets one on first login after updating. Craft a replacement with paper and coal. T0 contains six Foundations quests. T1 has three pages of six Steam Age quests. T2 through T9 are reserved. Gold markers mean ready and teal means claimed. Carry the pictured item in your inventory and click Claim reward. It stays yours. Each reward is available once per player, in any order, even if you replace the book.
+Right-click your quest book. Each player gets one on first login after updating. Craft a replacement with paper and coal. T0 contains six Foundations quests. T1 has 18 Steam Age quests. Drag the star chart to pan, scroll to zoom and click an item to read its quest. The arrows cycle through the chapter. Focus brings the selected node back into view. Lines suggest a progression and leave you free to claim quests in any order. T2 through T9 are reserved. Gold markers mean ready and teal means claimed. Carry the pictured item in your inventory and click Claim reward. It stays yours. Each reward is available once per player, in any order, even if you replace the book.
 
 ## The Steam Revolution
 
-Back up your world and replace the old mod JAR before loading v0.1.1. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
+Back up your world and replace the old mod JAR before loading v0.1.2. Existing machine and oven saves retain their input and output slot numbers. New recipes use assemblies. The extra coke residue slot must be emptied for continuous production.
 
 ### First automatic line
 
@@ -34,8 +34,9 @@ Machines accept valid inputs and release only their products. A boiler accepts s
 - **Gold extraction pipes** pull from the block you clicked. Craft one item pipe with redstone dust. **Green insertion pipes** push into the clicked block. Craft one item pipe with an iron ingot. Direct pipe connections to compatible inventories still work.
 - **Primitive filters** replace either end pipe when sorting. Right-click to open. Click inventory items to copy up to nine samples and click a sample to remove it. Allow passes listed items and Block rejects them. Empty lists pass all. Matching uses item and metadata. Switch Extract or Insert while the buffer is empty. Existing filters retain their mode and sample.
 - **Branch sorting** uses one extractor on a mixed crate and one filter set to Insert on each destination. Avoid unfiltered connections to the same crates. Unmatched items stay in the source.
-- **Item pipes** route to the nearest compatible destinations. Extractors pull up to eight items per half second and hold undelivered cargo. A blocked line may need a separate route for each output. Breaking a loaded end pipe, filter or belt drops its buffer.
+- **Item pipes** route to the nearest compatible destinations. Extractors pull up to eight items per half second and hold undelivered cargo. A blocked line may need a separate route for each output. Breaking a loaded end pipe, filter or belt drops its buffer. Straight runs and side branches both work. If you place an end pipe against an existing item pipe, it looks for an adjacent inventory and prefers the one straight ahead.
 - **Mechanical conveyors** follow the direction you face when placing them. Put a source behind the first belt and a destination in front of the last. Use straight runs or turns with the arrow pointing into the next belt. Cargo travels in saved inventory slots to avoid spawning item entities.
+- **Smelter and coke oven connections** work on the controller, the center of any complete wall, or a matching hatch. Keep the 3×3×3 shell intact. Supply iron ingots and coke to the improved steel smelter in batches of four each. Insertion checks the target before accepting cargo. If a v0.1.1 end pipe faces the wrong way or contains a stuck item, break it to recover the contents and sneak-place it against the inventory again.
 - **Hatches** attach to the outside center of a complete coke oven or steel smelter face. Keep all 25 wall blocks. For example, put the input hatch against the center of the left wall and output hatch against the right wall. Run pipes into the input and put an extractor on the output. Both hatch types also accept compatible Forge item transport.
 - **Networks** only use loaded blocks. Each route searches at most 4,096 pipes. A closed valve, disconnected pipe or unloaded chunk can stop transfers. Opening the valve, reconnecting pipes or reloading chunks rebuilds affected routes on demand.
 
@@ -159,6 +160,6 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.1.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.1.2.jar` in the Minecraft mods folder.
 
 The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.

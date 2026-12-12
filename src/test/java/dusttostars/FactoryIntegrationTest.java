@@ -437,4 +437,88 @@ public class FactoryIntegrationTest {
             assert Journal.item(q.target) != Items.AIR && Journal.item(q.reward) != Items.AIR
                     : q.target;
     }
+
+    @org.junit.Test
+    public void improvedSmelterPipeInputs() {
+        for (int mode = 0; mode < 3; mode++) {
+            TestWorld w = new TestWorld();
+            for (BlockPos q : BlockPos.getAllInBox(p.add(-1, -1, -1), p.add(1, 1, 1)))
+                if (!q.equals(p)) w.put(q, Factory.REINFORCED);
+            w.put(p.north(), Factory.IMPROVED);
+            EnumFacing f = mode == 0 ? EnumFacing.NORTH : EnumFacing.EAST;
+            if (mode == 2)
+                w.setBlockState(
+                        p.east(2),
+                        Factory.INPUT.getDefaultState().withProperty(FactoryBlock.FACE, f),
+                        3);
+            BlockPos end = p.offset(f, mode == 2 ? 3 : 2);
+            w.setBlockState(
+                    end, Factory.INSERT.getDefaultState().withProperty(FactoryBlock.FACE, f), 3);
+            w.put(end.offset(f), Factory.ITEM_PIPE);
+            w.setBlockState(
+                    end.offset(f, 2),
+                    Factory.EXTRACT
+                            .getDefaultState()
+                            .withProperty(FactoryBlock.FACE, f.getOpposite()),
+                    3);
+            BlockPos source = end.offset(f, 3);
+            w.put(source, Factory.CRATE);
+            FactoryBlock.Crate crate = (FactoryBlock.Crate) w.getTileEntity(source);
+            crate.setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT, 4));
+            crate.setInventorySlotContents(1, new ItemStack(Blocks.DIRT, 8));
+            crate.setInventorySlotContents(2, new ItemStack(DustToStars.COKE, 4));
+            w.step(660);
+            Kiln.KilnTile kiln = (Kiln.KilnTile) w.getTileEntity(p.north());
+            assert kiln.inventory.getStackInSlot(2).getCount() == 4 : "no steel from route " + mode;
+            assert crate.getStackInSlot(1).getCount() == 8;
+            w.put(p.up(), Blocks.AIR);
+            crate.setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT, 4));
+            w.step(50);
+            assert crate.getStackInSlot(0).getCount() == 4;
+        }
+    }
+
+    @org.junit.Test
+    public void pipeFirstPlacementAndElbows() {
+        for (EnumFacing side : EnumFacing.values()) {
+            for (boolean bend : new boolean[] {false, true}) {
+                TestWorld w = new TestWorld();
+                EnumFacing source =
+                        bend
+                                ? (side.getAxis() == EnumFacing.Axis.Y
+                                        ? EnumFacing.NORTH
+                                        : EnumFacing.UP)
+                                : side.getOpposite();
+                BlockPos crate = p.offset(source), pipe = p.offset(side), dest = p.offset(side, 2);
+                w.put(pipe, Factory.ITEM_PIPE);
+                w.put(crate, Factory.CRATE);
+                w.put(dest, Factory.CRATE);
+                IBlockState placed =
+                        Factory.EXTRACT.getStateForPlacement(
+                                w,
+                                p,
+                                side.getOpposite(),
+                                .5f,
+                                .5f,
+                                .5f,
+                                0,
+                                null,
+                                EnumHand.MAIN_HAND);
+                assert placed.getValue(FactoryBlock.FACE) == source.getOpposite();
+                w.setBlockState(p, placed, 3);
+                IBlockState actual = placed.getActualState(w, p);
+                assert actual.getValue(FactoryBlock.Nozzle.links[side.getIndex()]) == bend;
+                assert Factory.ITEM_PIPE
+                        .getDefaultState()
+                        .getBoundingBox(w, pipe).offset(pipe)
+                        .intersects(new AxisAlignedBB(p).grow(.01));
+                ((FactoryBlock.Crate) w.getTileEntity(crate))
+                        .setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT, 8));
+                w.step(30);
+                assert ((FactoryBlock.Crate) w.getTileEntity(dest)).getStackInSlot(0).getCount()
+                                == 8
+                        : side;
+            }
+        }
+    }
 }
