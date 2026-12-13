@@ -124,7 +124,8 @@ public final class FactoryWorld implements IWorldEventListener {
                         if (b == Factory.ITEM_PIPE) return Kind.PIPE;
                         return b.hasTileEntity(s) ? Kind.INVENTORY : Kind.NONE;
                     }
-                    if (b == DustToStars.PIPE
+                    if(b instanceof Plant.Machine&&((Plant.Machine)b).id.equals("electric_ore_washer"))return Kind.WASHER;
+ if (b == DustToStars.PIPE
                             || (b == Factory.VALVE && s.getValue(FactoryBlock.OPEN)))
                         return Kind.PIPE;
                     if (b == DustToStars.BOILER) return Kind.BOILER;
@@ -155,7 +156,7 @@ public final class FactoryWorld implements IWorldEventListener {
                 || a == DustToStars.BOILER
                 || b == DustToStars.BOILER
                 || a instanceof SteamMachine
-                || b instanceof SteamMachine) fluid.changed(p);
+                ||b instanceof Plant.Machine||a instanceof Plant.Machine|| b instanceof SteamMachine) fluid.changed(p);
         if (a == Factory.ITEM_PIPE
                 || b == Factory.ITEM_PIPE
                 || a.hasTileEntity(before)

@@ -61,6 +61,12 @@ public class Plant extends ElectricTile {
  int fuel(ItemStack s){return s.getItem()==Journal.item("coke")?600:s.getItem()==net.minecraft.init.Items.COAL&&s.getMetadata()==0?300:0;}
  @Override void generate(){
  Port p=power();
+ if(!allowed(id())){active(false);return;}
+ if(id().equals("industrial_steam_turbine")){
+ if(p.energy+p.limit>p.capacity){active(false);return;}
+ if(steam<30){int n=SteamRoute.send(FactoryWorld.routes(world,pos,PipeGraph.Use.DRAW),600-steam,(at,amount)->BronzePipe.take(world,at,amount,0));steam+=n;if(n>0)markDirty();}
+ if(steam<30){active(false);return;}
+ steam-=30;p.energy+=p.limit;active(true);world.markChunkDirty(pos,this);return;}
  if(id().equals("crude_oil_generator")){
  if(p.energy+p.limit>p.capacity){active(false);return;}
  if(steam<=0&&consume(1,100))steam=100;
@@ -120,13 +126,33 @@ public class Plant extends ElectricTile {
  Electronics.Recipe r=new Electronics.Recipe();r.output=name;r.count=count;r.inputs=new LinkedHashMap<>();return r;
  }
  static final Electronics.Recipe[] CHEM={output("plastic",4),output("synthetic_rubber",4)};
- Electronics.Recipe[] recipes(){return id().equals("chemical_processor")?CHEM:NONE;}
  static final Electronics.Recipe[] NONE={};
+ static final Map<String,Electronics.Recipe[]> machines=new LinkedHashMap<>();
+ static{
+ machines.put("chemical_processor",CHEM);
+ for(MachineKind kind:new MachineKind[]{MachineKind.PRESS,MachineKind.ROLLER,MachineKind.CUTTER,MachineKind.MIXER,MachineKind.COMPRESSOR,MachineKind.WASHER}){
+ List<Electronics.Recipe> all=new ArrayList<>();
+ kind.recipes.forEach((input,p)->{
+ Electronics.Recipe r=output(p.name,p.count);r.inputs.put(input,kind.inputCount());
+ if(kind==MachineKind.MIXER)r.inputs.put("tin_dust",1);all.add(r);
+ });
+ machines.put("electric_"+kind.id.replace("steam_",""),all.toArray(NONE));
+ }
+ }
+ Electronics.Recipe[] recipes(){return machines.getOrDefault(id(),NONE);}
+
  Electronics.Recipe recipe(){Electronics.Recipe[] r=recipes();return r.length==0?null:r[Math.floorMod(selected,r.length)];}
- @Override int duration(){return 40;}
+ @Override int duration(){
+ switch(id()){
+ case "electric_press":case "electric_roller":return 16;
+ case "electric_wire_cutter":return 8;
+ case "electric_mixer":case "electric_ore_washer":return 32;
+ default:return 40;}
+ }
  @Override boolean run(PowerGrid grid){
  if(tank()){active(false);return false;}
- if(!((Machine)getBlockType()).fluid()){active(false);return false;}
+ if(!allowed(id()))return waitForInput();
+ if(!((Machine)getBlockType()).fluid())return processItems(grid);
  boolean extract=id().equals("oil_extractor"),chem=id().equals("chemical_processor");
  if(progress==0||world.getTotalWorldTime()%20==0){store(0);store(1);store(2);}
  if(extract){
@@ -144,6 +170,24 @@ public class Plant extends ElectricTile {
  markDirty();}
  return true;
  }
+ boolean washer(){return id().equals("electric_ore_washer");}
+ boolean processItems(PowerGrid grid){
+ Electronics.Recipe r=recipe();
+ if(r==null||!room()){active(false);return false;}
+ if(!allowed(r.output))return waitForInput();
+ for(int i=0;i<r.inputs.size();i++){
+ ItemStack want=r.part(i),have=slots.getStackInSlot(i);
+ if(!ItemStack.areItemsEqual(want,have)||have.getCount()<want.getCount()){active(false);return false;}
+ }
+ if(washer()&&steam<250){active(false);return false;}
+ if(powerJob(grid)&&progress>=duration()){
+ progress=0;
+ for(int i=0;i<r.inputs.size();i++)slots.extractItem(i,r.part(i).getCount(),false);
+ if(washer())steam-=250;
+ produce();markDirty();
+ }
+ return true;
+ }
  boolean waitForInput(){active(false);FactoryWorld.grid(world).retry(pos);return false;}
  boolean creative;
  boolean allowed(String output){return Technology.allows(world,output,creative);}
@@ -157,6 +201,9 @@ public class Plant extends ElectricTile {
  s.grow(slots.getStackInSlot(8).getCount());slots.setStackInSlot(8,s);
  }
  String extra(){
+ if(washer())return "250 mB water per batch";
+ if(id().endsWith("turbine"))return "600 mB steam per second";
+ if(recipe()!=null&&!id().equals("chemical_processor"))return duration()+" ticks per batch";
  if(tank()||id().equals("primitive_oil_processor")||id().equals("oil_extractor"))return "mB  Oil "+fluids[0]+"  Fuel "+fluids[1]+"  Feed "+fluids[2];
  if(id().equals("chemical_processor"))return "200 mB feedstock per batch";
  return id().equals("coal_generator")?"Coal or coke":"";}

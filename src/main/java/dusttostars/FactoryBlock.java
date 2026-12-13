@@ -499,7 +499,9 @@ public class FactoryBlock extends Block {
                     BoilerCycle c = ((PrimitiveSteamBoiler.BoilerTile) t).cycle;
                     accepted = Math.min(left, BoilerCycle.WATER_CAPACITY - c.water);
                     c.water += accepted;
-                } else if (t instanceof SteamMachine.MachineTile) {
+                }else if(t instanceof Plant&&((Plant)t).washer()){
+ Plant washer=(Plant)t;accepted=Math.min(left,2000-washer.steam);washer.steam+=accepted;if(accepted>0)washer.wake();
+ } else if (t instanceof SteamMachine.MachineTile) {
                     SteamMachine.MachineTile machine = (SteamMachine.MachineTile) t;
                     accepted = Math.min(left, 2000 - machine.water);
                     machine.water += accepted;

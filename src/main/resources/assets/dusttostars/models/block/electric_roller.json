@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "dusttostars:blocks/electric_roller",
+    "side": "dusttostars:blocks/industrial_side",
+    "top": "dusttostars:blocks/industrial_top"
+  }
+}

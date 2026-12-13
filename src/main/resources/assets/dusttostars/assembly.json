@@ -435,5 +435,168 @@
       "copper_coil": 2
     },
     "clicks": 4
+  },
+  {
+    "output": "industrial_alloy",
+    "count": 4,
+    "inputs": {
+      "steel_dust": 3,
+      "bronze_dust": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "hardened_shaft",
+    "count": 2,
+    "inputs": {
+      "industrial_alloy": 1,
+      "steel_rod": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "precision_bearing",
+    "count": 2,
+    "inputs": {
+      "mechanical_bearing": 1,
+      "hardened_shaft": 1,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_casing",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "industrial_alloy": 4,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "insulated_coil",
+    "count": 2,
+    "inputs": {
+      "synthetic_rubber": 2,
+      "copper_coil": 2,
+      "plastic": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "etched_die",
+    "count": 2,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "gold_wire": 1,
+      "copper_contact": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "logic_gate",
+    "count": 2,
+    "inputs": {
+      "transistor": 4,
+      "diode": 2,
+      "etched_die": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "logic_board",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 1,
+      "logic_gate": 4,
+      "gold_wire": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_steam_turbine",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "steel_rotor": 2,
+      "precision_bearing": 2,
+      "insulated_coil": 3,
+      "bronze_pipe": 6,
+      "industrial_cable": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "electric_press",
+    "count": 1,
+    "inputs": {
+      "steam_press": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_roller",
+    "count": 1,
+    "inputs": {
+      "steam_roller": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_wire_cutter",
+    "count": 1,
+    "inputs": {
+      "steam_wire_cutter": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_mixer",
+    "count": 1,
+    "inputs": {
+      "steam_mixer": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_compressor",
+    "count": 1,
+    "inputs": {
+      "steam_compressor": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_ore_washer",
+    "count": 1,
+    "inputs": {
+      "ore_washer": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
   }
 ]

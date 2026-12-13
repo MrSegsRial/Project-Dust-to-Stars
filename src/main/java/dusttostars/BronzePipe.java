@@ -47,7 +47,7 @@ public class BronzePipe extends Block {
                     this==Plant.pipe?Plant.liquid(b):this == Electrical.dataCable ? DataBus.link(b) :
                     this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector :
                     this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(adjacent) :
-                    b == this || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
+                    b == this || (b instanceof Plant.Machine&&((Plant.Machine)b).id.equals("electric_ore_washer")) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }

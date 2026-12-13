@@ -9,5 +9,20 @@
   "crude_oil_generator": "oil",
   "chemical_processor": "synthetic",
   "plastic": "synthetic",
-  "synthetic_rubber": "synthetic"
+  "synthetic_rubber": "synthetic",
+  "industrial_alloy": "metals",
+  "hardened_shaft": "metals",
+  "precision_bearing": "precision",
+  "industrial_casing": "industry",
+  "insulated_coil": "synthetic",
+  "etched_die": "silicon",
+  "logic_gate": "theory",
+  "logic_board": "circuits",
+  "industrial_steam_turbine": "advanced_power",
+  "electric_press": "industry",
+  "electric_roller": "industry",
+  "electric_wire_cutter": "industry",
+  "electric_mixer": "industry",
+  "electric_compressor": "industry",
+  "electric_ore_washer": "industry"
 }
