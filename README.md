@@ -1,4 +1,8 @@
-# Project Dust to Stars v0.2.7
+# Project Dust to Stars v0.2.9 · The Industrial Apex
+
+[Current Tier 0–2 handbook](HANDBOOK-0.2.9.md) · [Changes and verification](CHANGELOG-0.2.9.md) · [Extended benchmark](PERFORMANCE-0.2.9.md)
+
+Download **dusttostars-jar** from the successful development build in Actions. Extract **dusttostars-0.2.9.jar** into the mods folder. Back up saves and remove older copies of this mod. The sections below retain historical update notes. Use the linked handbook for current recipes.
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -15,7 +19,7 @@ The Industrial Boiler produces 1,200 mB/s of steam or heats oil for the Oil Refi
 
 ## Heavy Industry · v0.2.6
 
-Research **Underground Oil Surveying** after Petroleum Science. Use the Oil Reserve Sensor on the surface, walk to the indicated X and Z, then scan for **Drill here**. Place the Oil Extractor with the block above it clear. Use the new Primitive Chemical Processor to make fuel, feedstock and polymers.
+Research **Underground Oil Surveying** after Petroleum Science. Use the Oil Reserve Sensor on the surface, walk to the indicated X and Z, then scan for **Drill here**. Place the Oil Extractor with the block above it clear. Use the Oil Refinery for fuel and feedstock, then the Primitive Chemical Processor for polymers.
 
 After 8-bit Hardware Manufacturing, research **Tungsten Metallurgy**. Build the P.E.B.F-01 with 35 Reinforced Casings. Supply 3,200 W for 30 seconds per ore.
 
@@ -183,7 +187,7 @@ Save some wafers for diodes. The two silicon heating steps require the Electric 
 
 ### Build a P4
 
-Craft one slimeball into two rubber. Make a Primitive Electronics Workbench with the following grid.
+Craft a clay ball and cactus green into two rubber. Make a Primitive Electronics Workbench with the following grid.
 
 | Left | Center | Right |
 | --- | --- | --- |

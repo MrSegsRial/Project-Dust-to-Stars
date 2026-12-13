@@ -1,3 +1,5 @@
+> Historical reference for 0.2.7. See the [0.2.9 handbook](HANDBOOK-0.2.9.md) for current recipes and progression.
+
 # Research and manufacturing handbook · v0.2.7
 
 ## First shift
