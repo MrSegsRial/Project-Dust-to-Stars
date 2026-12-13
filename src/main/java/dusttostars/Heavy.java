@@ -21,6 +21,12 @@ final class Heavy extends Plant.Machine {
     final List<Cell> cells = new ArrayList<>();
     final boolean manual;
 
+    boolean vessels() {
+        return id.equals(Petroleum.REFINERY)
+                || id.equals(Petroleum.MIXER)
+                || id.equals("chemical_processor");
+    }
+
     Heavy(String name, int width, int height, int depth) {
         super(name);
         manual = name.equals("pebf_01");
@@ -144,7 +150,6 @@ final class Heavy extends Plant.Machine {
         if (tile instanceof Plant) {
             Plant t = (Plant) tile;
             t.expanded = true;
-            if (t.combined()) t.selected = 2;
             t.markDirty();
             check(t);
             t.wake();
@@ -227,6 +232,8 @@ final class Heavy extends Plant.Machine {
         EnumFacing f = s.getValue(FACING);
         for (Cell c : cells) {
             if (manual && c.z != 0) continue;
+            // Only the front indicator strip varies on the static vessel meshes.
+            if (vessels() && !c.indicator()) continue;
             BlockPos q = c.at(p, f, 1);
             if (!w.isBlockLoaded(q)) continue;
             IBlockState a = w.getBlockState(q);
@@ -248,6 +255,19 @@ final class Heavy extends Plant.Machine {
             setRegistryName(DustToStars.ID, name);
             setTranslationKey(owner.getTranslationKey().substring(5));
             setHardness(owner.manual ? 5 : 4);
+        }
+
+        boolean indicator() {
+            if (z != 0) return false;
+            if (owner.id.equals(Petroleum.REFINERY)) return y == 3;
+            if (owner.id.equals(Petroleum.MIXER)) return y == 2;
+            return y == 1 && x < 2 || y == 2 && x > 0;
+        }
+
+        @Override
+        @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+        public BlockRenderLayer getRenderLayer() {
+            return owner.vessels() && y > 0 ? BlockRenderLayer.CUTOUT : BlockRenderLayer.SOLID;
         }
 
         BlockPos at(BlockPos p, EnumFacing f, int sign) {

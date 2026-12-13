@@ -155,7 +155,6 @@ public final class Quarry extends Electrical {
             cursor++;
             progress = 0;
             targetState = -1;
-            markDirty();
         }
 
         private void sync() {
@@ -186,6 +185,15 @@ public final class Quarry extends Electrical {
             if (!computing.ready(this, spec.bits)) return pause(grid, "Computer required");
             if (!hasRoom()) return pause(grid, "Storage full");
             int limit = spec.limit(pos);
+            int before = cursor;
+            try {
+                return mine(grid, spec, limit);
+            } finally {
+                if (cursor != before) world.markChunkDirty(pos, this);
+            }
+        }
+
+        private boolean mine(PowerGrid grid, Spec spec, int limit) {
             for (int n = 0; n < SCAN && cursor < limit; n++) {
                 BlockPos p = spec.target(pos, back, cursor);
                 if (!world.isBlockLoaded(p)) return pause(grid, "Chunk unloaded");
@@ -195,11 +203,15 @@ public final class Quarry extends Electrical {
                         || s.getMaterial().isLiquid()
                         || b.hasTileEntity(s)
                         || s.getBlockHardness(world, p) < 0
+                        || b == Plant.deposit
+                        || b == Reservoir.seep
                         || b instanceof Heavy.Cell) {
                     advance();
                     continue;
                 }
                 sync();
+                // Leave a loaded neighborhood for drops and block removal notifications.
+                if (!world.isAreaLoaded(p, 1)) return pause(grid, "Chunk edge");
                 int key = Block.getStateId(s);
                 if (key != targetState) {
                     targetState = key;
@@ -210,13 +222,11 @@ public final class Quarry extends Electrical {
                     if (!grid.supply(world, pos, power(), spec.watts))
                         return pause(grid, "Insufficient power");
                     progress++;
-                    markDirty();
+                    world.markChunkDirty(pos, this);
                     status = "Mining";
                     active(true);
                     if (progress < spec.ticks) return true;
                 }
-                // Neighbor notifications on removal must not reach unloaded chunks.
-                if (!world.isAreaLoaded(p, 1)) return pause(grid, "Chunk edge");
                 if (world instanceof WorldServer
                         && MinecraftForge.EVENT_BUS.post(
                                 new BlockEvent.BreakEvent(
@@ -237,7 +247,10 @@ public final class Quarry extends Electrical {
                         return pause(grid, "Extract items");
                 if (world.getBlockState(p) != s || !world.setBlockToAir(p))
                     return pause(grid, "Blocked");
-                for (int i = 0; i < SLOTS; i++) output.setStackInSlot(i, plan.getStackInSlot(i));
+                for (int i = 0; i < SLOTS; i++)
+                    if (!ItemStack.areItemStacksEqual(
+                            output.getStackInSlot(i), plan.getStackInSlot(i)))
+                        output.setStackInSlot(i, plan.getStackInSlot(i));
                 advance();
                 return true;
             }
@@ -256,6 +269,7 @@ public final class Quarry extends Electrical {
         @Override
         public NBTTagCompound getUpdateTag() {
             NBTTagCompound tag = new NBTTagCompound();
+            tag.setString("id", DustToStars.ID + ":quarry");
             tag.setInteger("x", pos.getX());
             tag.setInteger("y", pos.getY());
             tag.setInteger("z", pos.getZ());

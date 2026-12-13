@@ -83,7 +83,6 @@ final class PlantScreen extends Workshop {
                 s.append(i > 0 ? " + 200 mB feedstock" : "200 mB feedstock");
             row(s.toString());
         }
-        if (t.combined()) row("Refine 500 mB crude > 300 gasoline + 200 feedstock");
     }
 
     void choose(int i) {

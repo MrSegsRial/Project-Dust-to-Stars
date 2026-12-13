@@ -171,9 +171,9 @@ public class RefinementTest {
         pipe(p);
         Plant heat = plant(p.west(), TOWER), refinery = plant(p.east(), REFINERY);
         cable(p.west(2));
-        cable(p.east(2));
+        cable(p.east().north());
         ElectricTile left = place(p.west(3), "industrial_energy_storage"),
-                right = place(p.east(3), "industrial_energy_storage");
+                right = place(p.east().north(2), "industrial_energy_storage");
         left.power().energy = right.power().energy = PowerGrid.units(200000);
         tank.fluids[CRUDE] = 3000;
         w.advance(500);
@@ -182,20 +182,21 @@ public class RefinementTest {
         assertEquals(1050, tank.fluids[DIESEL]);
         assertEquals(750, tank.fluids[FEED]);
         assertEquals(PowerGrid.units(10500), PowerGrid.units(200000) - left.power().energy);
-        Plant chem = plant(p.south(), "chemical_processor");
+        pipe(p.south());
+        Plant chem = plant(p.south(2), "chemical_processor");
         chem.selected = 2;
-        cable(p.south(2));
-        ElectricTile south = place(p.south(3), "industrial_energy_storage");
+        cable(p.south(2).west());
+        ElectricTile south = place(p.south(2).west(2), "industrial_energy_storage");
         south.power().energy = PowerGrid.units(300000);
         chem.ports.insertItem(0, rig.item("fuel_catalyst"), false);
         chem.ports.insertItem(1, rig.item("plastic"), false);
         w.advance(40);
         ItemStack product = chem.ports.extractItem(8, 1, false);
         assertSame(Journal.item("aether_g"), product.getItem());
-        pipe(p.up());
-        Plant mix = plant(p.up(2), MIXER);
-        cable(p.up(3));
-        ElectricTile top = place(p.up(4), "industrial_energy_storage");
+        for (int i = 1; i <= 4; i++) pipe(p.up(i));
+        Plant mix = plant(p.up(5), MIXER);
+        cable(p.up(5).west());
+        ElectricTile top = place(p.up(5).west(2), "industrial_energy_storage");
         top.power().energy = PowerGrid.units(300000);
         w.advance(40);
         assertEquals(0, mix.progress);
@@ -230,8 +231,8 @@ public class RefinementTest {
         assertEquals(100, mix.progress);
         mix.readFromNBT(mix.writeToNBT(new NBTTagCompound()));
         assertEquals(900, mix.intake[DIESEL]);
-        cable(p.east());
-        ElectricTile cell = place(p.east(2), "industrial_energy_storage");
+        cable(p.west());
+        ElectricTile cell = place(p.west(2), "industrial_energy_storage");
         cell.power().energy = PowerGrid.units(200000);
         w.advance(420);
         assertEquals(1000, mix.fluids[HEAVY]);
@@ -255,26 +256,27 @@ public class RefinementTest {
         w.put(field, Plant.deposit);
         Reservoir.at(w).record(field, 3000);
         Plant well = plant(p, "oil_extractor");
-        Plant heater = plant(p.east(2), TOWER), refinery = plant(p.east(4), REFINERY);
-        Plant chem = plant(p.east(6), "chemical_processor");
+        Plant heater = plant(p.east(3), TOWER), refinery = plant(p.east(6), REFINERY);
+        Plant chem = plant(p.east(10), "chemical_processor");
         chem.selected = 2;
-        Plant mix = plant(p.east(9), MIXER);
-        Plant tank = plant(p.east(11), "industrial_fluid_tank");
-        Plant gen = plant(p.east(13), A);
+        Plant mix = plant(p.east(15), MIXER);
+        Plant tank = plant(p.east(18), "industrial_fluid_tank");
+        Plant gen = plant(p.east(21), A);
         gen.selected = 2;
-        for (int i = 0; i <= 13; i++) pipe(p.east(i).south());
-        for (int i : new int[] {0, 2, 4, 6, 9, 13}) {
-            cable(p.east(i).north());
-            ElectricTile b = place(p.east(i).north(2), "industrial_energy_storage");
-            if (i != 13) b.power().energy = PowerGrid.units(200000);
+        for (int i = 0; i <= 21; i++) pipe(p.east(i).north());
+        for (int i : new int[] {0, 3, 6, 10, 15, 21}) {
+            cable(p.east(i).west());
+            ElectricTile b = place(p.east(i).west(2), "industrial_energy_storage");
+            if (i != 21) b.power().energy = PowerGrid.units(200000);
         }
         w.setBlockState(
-                p.east(7),
+                p.east(10).down(),
                 Factory.pull
                         .getDefaultState()
-                        .withProperty(FactoryBlock.FACE, net.minecraft.util.EnumFacing.EAST),
+                        .withProperty(FactoryBlock.FACE, net.minecraft.util.EnumFacing.DOWN),
                 3);
-        w.put(p.east(8), Factory.line);
+        for (int i = 10; i <= 15; i++) w.put(p.east(i).down(2), Factory.line);
+        w.put(p.east(15).down(), Factory.line);
         chem.ports.insertItem(0, rig.item("fuel_catalyst"), false);
         chem.ports.insertItem(1, rig.item("plastic"), false);
         for (int i = 0; i < 2500; i++) {
@@ -282,7 +284,7 @@ public class RefinementTest {
             FactoryWorld.pulse(w);
             FactoryWorld.grid(w).tick(w);
         }
-        ElectricTile storage = (ElectricTile) w.getTileEntity(p.east(13).north(2));
+        ElectricTile storage = (ElectricTile) w.getTileEntity(p.east(19));
         assertEquals(0, Reservoir.at(w).fields.get(Reservoir.key(field)).remaining);
         assertEquals(0, well.fluids[CRUDE] + heater.intake[CRUDE] + refinery.intake[HOT]);
         assertEquals(1, mix.slots.getStackInSlot(0).getCount());

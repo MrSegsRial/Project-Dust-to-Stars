@@ -116,10 +116,11 @@ public class UnattendedTest {
     public void heavyControllerInheritsPlacement() {
         Plant chem = (Plant) place(p, "primitive_chemical_processor", true);
         assertTrue(chem.structure());
-        chem.fluids[0] = 500;
+        chem.fluids[2] = 200;
         chem.power().energy = chem.power().capacity;
         w.advance(40);
-        assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0}, chem.fluids);
+        assertEquals(4, chem.slots.getStackInSlot(8).getCount());
+        assertEquals(0, chem.fluids[2]);
     }
 
     @Test

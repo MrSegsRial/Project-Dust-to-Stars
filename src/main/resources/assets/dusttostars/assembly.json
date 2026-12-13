@@ -867,7 +867,7 @@
       "primitive_chemical_processor": 1,
       "industrial_casing": 3,
       "steel_fluid_pipe": 8,
-      "insulated_coil": 2,
+      "copper_coil": 4,
       "logic_board": 2
     },
     "clicks": 6

@@ -1,8 +1,1 @@
-{
-  "parent": "block/orientable",
-  "textures": {
-    "front": "dusttostars:blocks/chemical_processor_on",
-    "side": "dusttostars:blocks/lab_wall",
-    "top": "dusttostars:blocks/lab_wall"
-  }
-}
+{"parent":"block/orientable","textures":{"front":"dusttostars:blocks/chemical_processor_on","side":"dusttostars:blocks/industrial_side","top":"dusttostars:blocks/industrial_top"}}

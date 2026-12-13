@@ -97,4 +97,51 @@ public class QuarryTest {
         w.advance(1);
         assertEquals(33, t.cursor);
     }
+
+    @Test
+    public void k1ToCrateWithoutPlayer() {
+        Quarry.Spec s = Quarry.Spec.K1;
+        Quarry.Tile t = place(s);
+        w.put(s.target(p, EnumFacing.SOUTH, 0), Blocks.BEDROCK);
+        w.put(s.target(p, EnumFacing.SOUTH, 1), Blocks.IRON_ORE);
+        w.setBlockState(
+                p.south(),
+                Factory.EXTRACT.getDefaultState().withProperty(FactoryBlock.FACE, EnumFacing.SOUTH),
+                3);
+        w.put(p.south(2), Factory.ITEM_PIPE);
+        w.put(p.south(3), Factory.CRATE);
+        w.advance(39);
+        assertEquals(39, t.progress);
+        w.advance(1);
+        assertEquals(1000000 - 40 * 3200, battery.power().energy);
+        t.readFromNBT(t.writeToNBT(new NBTTagCompound()));
+        assertEquals(2, t.cursor);
+        assertEquals(1, t.output.getStackInSlot(0).getCount());
+        w.step(30);
+        assertTrue(t.output.getStackInSlot(0).isEmpty());
+        ItemStack delivered = ((FactoryBlock.Crate) w.getTileEntity(p.south(3))).getStackInSlot(0);
+        assertTrue(ItemStack.areItemsEqual(new ItemStack(Blocks.IRON_ORE), delivered));
+        assertEquals(1, delivered.getCount());
+    }
+
+    @Test
+    public void drillsAndRelativeCosts() {
+        int found = 0;
+        for (Electronics.Recipe r : Electronics.recipes) {
+            if (r.output.equals("diamond_drill")) {
+                assertTrue(r.inputs.containsKey("minecraft:diamond"));
+                found++;
+            }
+            if (r.output.startsWith("star_quarry_")) {
+                int n = r.output.endsWith("o1") ? 10 : r.output.endsWith("k1") ? 12 : 15;
+                assertEquals(3, r.inputs.size());
+                for (String part :
+                        new String[] {"diamond_drill", "precision_bearing", "industrial_casing"})
+                    assertEquals(Integer.valueOf(n), r.inputs.get(part));
+                assertNotNull(Technology.required(r.output));
+                found++;
+            }
+        }
+        assertEquals(4, found);
+    }
 }

@@ -52,13 +52,14 @@ public class HeavyTest {
         for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
             Plant t = place("primitive_chemical_processor", f);
             assertTrue(t.structure());
-            assertTrue(t.refining());
+            assertFalse(t.refining());
+            assertEquals(2, t.choices());
             assertEquals(1, w.tiles.size());
             BlockPos side = p.offset(f.rotateY());
             assertTrue(w.getBlockState(side.up()).getBlock() instanceof Heavy.Cell);
             t.fluids[0] = 500;
-            cycle(t);
-            assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0}, t.fluids);
+            assertFalse(t.run(FactoryWorld.grid(w)));
+            assertEquals(500, t.fluids[0]);
             for (int mode = 0; mode < 2; mode++) {
                 t.selected = mode;
                 t.fluids[2] = 200;
@@ -238,7 +239,7 @@ public class HeavyTest {
                                         assertFalse(c.hasTileEntity(s));
                                     });
                 }
-        assertEquals(50, count);
+        assertEquals(108, count);
     }
 
     @Test
@@ -263,6 +264,29 @@ public class HeavyTest {
                 if (r.output.startsWith("tungsten_"))
                     assertEquals("tungsten", Technology.required(r.output).id);
                 if (r.output.equals("tungsten_ingot")) assertEquals("pebf_01", key);
+            }
+    }
+
+    @Test
+    public void vesselsRotateAndRelease() {
+        String[] names = {"oil_refinery", "chemical_mixer", "chemical_processor"};
+        int[][] dims = {{2, 4, 2}, {3, 3, 3}, {3, 3, 2}};
+        for (int i = 0; i < names.length; i++)
+            for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
+                Plant t = place(names[i], f);
+                assertTrue(t.structure());
+                Heavy h = (Heavy) t.getBlockType();
+                int[] d = dims[i];
+                assertEquals(d[0] * d[1] * d[2] - 1, h.cells.size());
+                for (Heavy.Cell c : h.cells) {
+                    assertTrue(c.x < d[0] && c.y < d[1] && c.z < d[2]);
+                    assertSame(c, w.getBlockState(c.at(p, f, 1)).getBlock());
+                }
+                assertEquals(1, w.tiles.size());
+                h.release(w, p, w.getBlockState(p));
+                for (Heavy.Cell c : h.cells)
+                    assertSame(Blocks.AIR, w.getBlockState(c.at(p, f, 1)).getBlock());
+                w.put(p, Blocks.AIR);
             }
     }
 }

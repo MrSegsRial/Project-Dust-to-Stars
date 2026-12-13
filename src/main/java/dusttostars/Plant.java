@@ -52,6 +52,15 @@ public class Plant extends ElectricTile {
                 case "oil_extractor":
                     blocks.add(new Heavy(id, 1, 2, 1));
                     break;
+                case Petroleum.REFINERY:
+                    blocks.add(new Heavy(id, 2, 4, 2));
+                    break;
+                case Petroleum.MIXER:
+                    blocks.add(new Heavy(id, 3, 3, 3));
+                    break;
+                case "chemical_processor":
+                    blocks.add(new Heavy(id, 3, 3, 2));
+                    break;
                 case "primitive_chemical_processor":
                     blocks.add(new Heavy(id, 2, 2, 1));
                     break;
@@ -196,16 +205,16 @@ public class Plant extends ElectricTile {
             ((Heavy) getBlockType()).lights(world, pos, world.getBlockState(pos), on);
     }
 
-    boolean combined() {
+    boolean compactProcessor() {
         return id().equals("primitive_chemical_processor");
     }
 
     boolean refining() {
-        return id().equals("primitive_oil_processor") || combined() && selected == 2;
+        return id().equals("primitive_oil_processor");
     }
 
     boolean chemistry() {
-        return id().equals("chemical_processor") || combined() && !refining();
+        return id().equals("chemical_processor") || compactProcessor();
     }
 
     int selected, water, vapor, stop, flow;
@@ -213,11 +222,9 @@ public class Plant extends ElectricTile {
     int choices() {
         return Petroleum.engine(id())
                 ? 3
-                : combined()
-                        ? 3
-                        : id().equals(Petroleum.MIXER)
-                                ? Industry.mixes.length
-                                : id().equals(Petroleum.BOILER) ? 2 : recipes().length;
+                : id().equals(Petroleum.MIXER)
+                        ? Industry.mixes.length
+                        : id().equals(Petroleum.BOILER) ? 2 : recipes().length;
     }
 
     boolean passive() {
@@ -798,7 +805,6 @@ public class Plant extends ElectricTile {
     }
 
     String extra() {
-        if (combined() && refining()) return "500 oil > 300 fuel + 200 feed (mB)";
         if (chemistry()) return "200 mB feedstock per batch";
         if (recipe() != null && Technology.required(recipe().output) != null)
             return Technology.required(recipe().output).title;

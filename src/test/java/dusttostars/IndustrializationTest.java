@@ -52,8 +52,8 @@ public class IndustrializationTest {
                 tank = machine(p.east(), "industrial_fluid_tank"),
                 refine = machine(p.east(2), "primitive_oil_processor"),
                 chem = machine(p.east(3), "chemical_processor"),
-                oil = machine(p.east(4), "crude_oil_generator");
-        for (int i = 0; i <= 4; i++) w.put(p.east(i).up(), Plant.pipe);
+                oil = machine(p.east(6), "crude_oil_generator");
+        for (int i = 0; i <= 6; i++) w.put(p.east(i).north(), Plant.pipe);
         assertFalse(extract.run(FactoryWorld.grid(w)));
         w.put(p.down(), Plant.deposit);
         Reservoir.at(w).record(p.down(), 100000);

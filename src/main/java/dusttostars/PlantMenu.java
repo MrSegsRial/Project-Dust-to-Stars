@@ -55,8 +55,8 @@ final class PlantMenu extends TelemetryMenu {
     public boolean enchantItem(EntityPlayer p, int id) {
         if (!canInteractWith(p) || p.world.isRemote || id < 0 || id >= t.choices()) return false;
         if (t.selected != id) {
-            if (t.combined() && t.pending > 0) {
-                int channel = t.refining() ? 0 : 2;
+            if (t.compactProcessor() && t.pending > 0) {
+                int channel = 2;
                 if (t.fluids[channel] + t.pending > 8000) return false;
                 t.fluids[channel] += t.pending;
                 t.pending = 0;
