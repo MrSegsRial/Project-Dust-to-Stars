@@ -194,3 +194,7 @@ tile.dusttostars.central_research_station.name=Central Research Station
 item.dusttostars.fh_01.name=FH-01
 item.dusttostars.fh_02.name=FH-02
 item.dusttostars.fh_03.name=FH-03
+# Industrialization
+tile.dusttostars.coal_generator.name=Coal Generator
+tile.dusttostars.industrial_cable.name=Industrial Cable
+tile.dusttostars.industrial_energy_storage.name=Industrial Energy Storage

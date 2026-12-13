@@ -56,7 +56,7 @@ final class Factory {
                                 .setRegistryName(DustToStars.ID, "reinforced_casing")
                                 .setTranslationKey("dusttostars.reinforced_casing"),
                 IMPROVED = new Kiln(true, "improved_steel_smelter"));
-        Electrical.register(blocks);
+        Electrical.register(blocks);Plant.register(blocks);
         blocks.add(Electronics.BENCH);
         for (Block b : blocks) registry.register(b);
     }
@@ -64,14 +64,15 @@ final class Factory {
     static void prepare(List<Item> pending) {
         items.add(DustToStars.preparePart(pending, new Journal(), "quest_book"));
         for (Block b : blocks) pending.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
-        for (String name : Hardware.PARTS)
+        for(String id:Products.items)items.add(DustToStars.preparePart(pending,Hardware.part(id),id));
+ for (String name : Hardware.PARTS)
             items.add(DustToStars.preparePart(pending, Hardware.part(name), name));
         for (String name : COMPONENTS)
             items.add(DustToStars.preparePart(pending, new Item(), name));
     }
 
     static void tiles() {
-        Electrical.tiles();
+        Electrical.tiles();GameRegistry.registerTileEntity(Plant.class,new ResourceLocation("dusttostars:plant"));
         GameRegistry.registerTileEntity(
                 Electronics.Bench.class, new ResourceLocation("dusttostars:electronics_bench"));
         GameRegistry.registerTileEntity(

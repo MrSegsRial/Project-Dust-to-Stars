@@ -1,1 +1,5 @@
-{}
+{
+  "coal_generator": "power",
+  "industrial_cable": "power",
+  "industrial_energy_storage": "power"
+}

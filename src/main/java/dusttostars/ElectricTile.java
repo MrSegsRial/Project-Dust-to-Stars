@@ -39,7 +39,10 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     public Port power() {
         if (port == null) {
             Role role = ((Electrical) getBlockType()).role;
-            switch (role) {
+            if(getBlockType() instanceof Plant.Machine){
+ long rate=((Plant.Machine)getBlockType()).watts;port=new Port(TIER,role,rate*5,rate);
+ }else if(getBlockType() instanceof Electrical.Battery&&getBlockType().getRegistryName().getPath().startsWith("industrial_")) port=new Port(TIER,role,600000,4800);
+ else switch (role) {
                 case SOURCE:
                     port = new Port(TIER, role, turbineJ, generation);
                     break;

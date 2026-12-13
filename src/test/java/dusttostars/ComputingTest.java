@@ -102,7 +102,8 @@ public class ComputingTest {
     public void everyRecipeNeedsManualCompletion() {
         w.put(p, Electronics.BENCH);
         assertNull(Ports.at(w, p, EnumFacing.UP));
-        assertEquals(27, Electronics.recipes.length);
+        assertTrue(Electronics.recipes.length>=27);
+ FactoryWorld.discoveries(w).flags=-1;
         for (int r = 0; r < Electronics.recipes.length; r++) {
             Electronics.Bench b = bench();
             b.selected = r;

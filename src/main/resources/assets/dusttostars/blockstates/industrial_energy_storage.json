@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "charge=0,facing=north": {
+      "model": "dusttostars:industrial_energy_storage",
+      "y": 0
+    },
+    "charge=0,facing=east": {
+      "model": "dusttostars:industrial_energy_storage",
+      "y": 90
+    },
+    "charge=0,facing=south": {
+      "model": "dusttostars:industrial_energy_storage",
+      "y": 180
+    },
+    "charge=0,facing=west": {
+      "model": "dusttostars:industrial_energy_storage",
+      "y": 270
+    },
+    "charge=1,facing=north": {
+      "model": "dusttostars:industrial_energy_storage_low",
+      "y": 0
+    },
+    "charge=1,facing=east": {
+      "model": "dusttostars:industrial_energy_storage_low",
+      "y": 90
+    },
+    "charge=1,facing=south": {
+      "model": "dusttostars:industrial_energy_storage_low",
+      "y": 180
+    },
+    "charge=1,facing=west": {
+      "model": "dusttostars:industrial_energy_storage_low",
+      "y": 270
+    },
+    "charge=2,facing=north": {
+      "model": "dusttostars:industrial_energy_storage_high",
+      "y": 0
+    },
+    "charge=2,facing=east": {
+      "model": "dusttostars:industrial_energy_storage_high",
+      "y": 90
+    },
+    "charge=2,facing=south": {
+      "model": "dusttostars:industrial_energy_storage_high",
+      "y": 180
+    },
+    "charge=2,facing=west": {
+      "model": "dusttostars:industrial_energy_storage_high",
+      "y": 270
+    },
+    "charge=3,facing=north": {
+      "model": "dusttostars:industrial_energy_storage_full",
+      "y": 0
+    },
+    "charge=3,facing=east": {
+      "model": "dusttostars:industrial_energy_storage_full",
+      "y": 90
+    },
+    "charge=3,facing=south": {
+      "model": "dusttostars:industrial_energy_storage_full",
+      "y": 180
+    },
+    "charge=3,facing=west": {
+      "model": "dusttostars:industrial_energy_storage_full",
+      "y": 270
+    }
+  }
+}

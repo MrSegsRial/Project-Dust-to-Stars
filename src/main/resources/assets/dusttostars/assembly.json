@@ -338,5 +338,38 @@
       "rubber": 2
     },
     "clicks": 8
+  },
+  {
+    "output": "coal_generator",
+    "count": 1,
+    "inputs": {
+      "minecraft:furnace": 1,
+      "steel_plate": 4,
+      "copper_coil": 2,
+      "steel_rotor": 1,
+      "primitive_cable": 2
+    },
+    "clicks": 5
+  },
+  {
+    "output": "industrial_cable",
+    "count": 6,
+    "inputs": {
+      "copper_wire": 6,
+      "rubber": 3,
+      "gold_wire": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_energy_storage",
+    "count": 1,
+    "inputs": {
+      "basic_energy_storage": 3,
+      "lead_plate": 4,
+      "copper_coil": 2,
+      "industrial_cable": 2
+    },
+    "clicks": 4
   }
 ]

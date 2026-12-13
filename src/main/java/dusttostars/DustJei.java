@@ -56,7 +56,8 @@ public final class DustJei implements IModPlugin {
             this.in = Arrays.asList(inputs);
             this.out = out;
             this.time = time;
-            this.info = info;
+            Research.Job gate=out.isEmpty()?null:Technology.required(out.get(0).getItem().getRegistryName().getPath());
+ this.info=gate==null?info:"Requires "+gate.title;
         }
 
         @Override
@@ -69,7 +70,8 @@ public final class DustJei implements IModPlugin {
         public void drawInfo(Minecraft mc, int width, int height, int x, int y) {
             mc.fontRenderer.drawString("->", 86, 16, 0x525252);
             mc.fontRenderer.drawString(time, 2, 43, 0x333333);
-            mc.fontRenderer.drawString(info, 2, 55, 0x333333);
+            net.minecraft.client.renderer.GlStateManager.pushMatrix();
+ float scale=Math.min(1f,142f/Math.max(1,mc.fontRenderer.getStringWidth(info)));net.minecraft.client.renderer.GlStateManager.translate(2,55,0);net.minecraft.client.renderer.GlStateManager.scale(scale,scale,1);mc.fontRenderer.drawString(info,0,0,0x333333);net.minecraft.client.renderer.GlStateManager.popMatrix();
         }
     }
 
