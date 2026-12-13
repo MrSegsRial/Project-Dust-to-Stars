@@ -27,7 +27,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     }
 
     ItemStack process(ItemStack s) {
-        if (s.isEmpty()||MachineParts.refractory(s)) return ItemStack.EMPTY;
+        if (s.isEmpty() || MachineParts.refractory(s)) return ItemStack.EMPTY;
         if (crusher()) return MachineParts.result(MachineKind.CRUSHER, s);
         Item i = s.getItem();
         if (i == Journal.item("dense_steel_plate"))
@@ -106,7 +106,13 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!world.isRemote) wake();
+        if (!world.isRemote) {
+            // Older saves never recorded who placed the block.
+            if (creativePlacement == null)
+                creativePlacement =
+                        world.getWorldInfo().getGameType() == net.minecraft.world.GameType.CREATIVE;
+            wake();
+        }
     }
 
     @Override
@@ -209,17 +215,23 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
                                 <= Math.min(64, out.getMaxStackSize());
     }
 
+    // Creative test machines keep their own permission. Never derive processing
+    // authority from a viewer, a nearby player, or a client-side container.
+    private Boolean creativePlacement;
+
+    void placed(boolean creative) {
+        creativePlacement = creative;
+        markDirty();
+        wake();
+    }
+
+    final boolean allowed(String output) {
+        return Technology.allows(world, output, Boolean.TRUE.equals(creativePlacement));
+    }
+
     private boolean unlocked() {
         net.minecraft.util.ResourceLocation id = result.getItem().getRegistryName();
-        if (id == null
-                || !DustToStars.ID.equals(id.getNamespace())
-                || Technology.allows(world, id.getPath(), false)) return true;
-        for (net.minecraft.entity.player.EntityPlayer p : world.playerEntities)
-            if (p.isCreative()
-                    && p.openContainer instanceof PowerMenu
-                    && ((PowerMenu) p.openContainer).tile == this
-                    && p.openContainer.canInteractWith(p)) return true;
-        return false;
+        return id == null || !DustToStars.ID.equals(id.getNamespace()) || allowed(id.getPath());
     }
 
     boolean run(PowerGrid grid) {
@@ -258,6 +270,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
 
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound t) {
+        if (creativePlacement != null) t.setBoolean("CreativePlacement", creativePlacement);
         t.setLong("WattTicks", port == null ? saved : port.energy);
         t.setInteger("Steam", steam);
         t.setInteger("Phase", phase);
@@ -270,6 +283,8 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     @Override
     public void readFromNBT(NBTTagCompound t) {
         super.readFromNBT(t);
+        creativePlacement =
+                t.hasKey("CreativePlacement") ? t.getBoolean("CreativePlacement") : null;
         saved = t.getLong("WattTicks");
         port = null;
         steam = Math.max(0, Math.min(tank, t.getInteger("Steam")));

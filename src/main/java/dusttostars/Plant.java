@@ -622,16 +622,6 @@ public class Plant extends ElectricTile {
         return false;
     }
 
-    boolean allowed(String output) {
-        if (Technology.allows(world, output, false)) return true;
-        for (EntityPlayer player : world.playerEntities)
-            if (player.isCreative()
-                    && player.openContainer instanceof PlantMenu
-                    && ((PlantMenu) player.openContainer).t == this
-                    && player.openContainer.canInteractWith(player)) return true;
-        return false;
-    }
-
     boolean room() {
         ItemStack out = slots.getStackInSlot(8);
         return out.isEmpty()

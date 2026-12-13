@@ -228,6 +228,21 @@ class Electrical extends BlockHorizontal implements PowerGrid.Connector {
     }
 
     @Override
+    public void onBlockPlacedBy(
+            World w,
+            BlockPos p,
+            IBlockState state,
+            EntityLivingBase user,
+            net.minecraft.item.ItemStack stack) {
+        super.onBlockPlacedBy(w, p, state, user, stack);
+        if (w.isRemote) return;
+        TileEntity tile = w.getTileEntity(p);
+        if (tile instanceof ElectricTile)
+            ((ElectricTile) tile)
+                    .placed(user instanceof EntityPlayer && ((EntityPlayer) user).isCreative());
+    }
+
+    @Override
     public boolean hasTileEntity(IBlockState s) {
         return true;
     }

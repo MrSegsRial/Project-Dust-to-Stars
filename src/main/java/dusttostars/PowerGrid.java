@@ -409,7 +409,11 @@ final class PowerGrid {
             Set<BlockPos> set = parked.get(bucket(p));
             if (set != null) set.remove(p);
         }
-        if (role == Role.LOAD) jobs.add(p);
+        if (role == Role.LOAD) {
+            Set<BlockPos> pending = waiting.get(bucket(p));
+            if (pending != null) pending.remove(p);
+            jobs.add(p);
+        }
     }
 
     void forget(BlockPos p) {
@@ -477,7 +481,7 @@ final class PowerGrid {
             for (ElectricTile t : sources) {
                 Port p = t.power();
                 if (p.energy == 0) {
-                    if (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit) {
+                    if (!t.running() && p.remaining(w.getTotalWorldTime()) == p.limit) {
                         t.active(false);
                         park(t.getPos());
                     }
@@ -488,7 +492,7 @@ final class PowerGrid {
                 moved += exchange(w, t.getPos(), p, Role.LOAD, p.limit - moved);
                 if (moved > 0) w.markChunkDirty(t.getPos(), t);
                 else if (p.capacity - p.energy < p.limit
-                        || (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit)) {
+                        || (!t.running() && p.remaining(w.getTotalWorldTime()) == p.limit)) {
                     t.active(false);
                     park(t.getPos());
                 }

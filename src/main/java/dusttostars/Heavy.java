@@ -138,6 +138,7 @@ final class Heavy extends Plant.Machine {
     @Override
     public void onBlockPlacedBy(
             World w, BlockPos p, IBlockState state, EntityLivingBase user, ItemStack stack) {
+        super.onBlockPlacedBy(w, p, state, user, stack);
         if (w.isRemote) return;
         TileEntity tile = w.getTileEntity(p);
         if (tile instanceof Plant) {

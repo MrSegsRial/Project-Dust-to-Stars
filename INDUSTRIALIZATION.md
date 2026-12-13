@@ -5,7 +5,7 @@
 1. Power a Server and the Central Research Station and join them with Primitive Data Cable. Install a rated 4-bit board, CPU, RAM and adequate power supply in the Server. Fit an FH-01 with 64 free bytes or better. The station draws 5 W on standby and 40 W while working.
 2. Open **Find → Material → Iron structure**, add two iron ingots and select **Analyze**. The station awards 48 Material SD. Open the Discovery Atlas and spend 32 on Advanced Metallurgy. Analyze a bronze gear for Engineering SD, then unlock Electrical Engineering.
 3. Drag the Atlas left to reveal the later branches. The mouse wheel zooms. Build a Coal Generator and Industrial Cable, then develop oil processing alongside circuitry. Complete the automation, advanced power and 8-bit branches to manufacture upgraded boards.
-4. In JEI, search `@dusttostars` and hover over a product for its required research. Locked recipes remain visible. Unlocks apply across the world. In Creative, open the machine menu to run a locked production test. Closing it restores normal checks.
+4. In JEI, search `@dusttostars` and hover over a product for its required research. Locked recipes remain visible. Unlocks apply across the world. Electrical machines placed in Creative can run unattended without research. This permission stays with the placed block across saves and grants no world research. Survival placements still require research, even if a Creative player views them. Machines from older saves use the world's default game mode when placement information is missing. To test an older locked machine in a Survival world, empty it and place it again in Creative.
 
 ## Queue a research program
 
