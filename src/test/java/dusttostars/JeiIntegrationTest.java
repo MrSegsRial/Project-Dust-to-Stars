@@ -86,8 +86,15 @@ public class JeiIntegrationTest {
                                     DustJei.Row row = (DustJei.Row) o;
                                     if (a[1].toString().endsWith("chemical_processor"))
                                         assertEquals("200 mB feedstock", row.time);
-                                    else assertFalse(row.in.isEmpty());
-                                    assertFalse(row.out.isEmpty());
+                                    else assertTrue(!row.in.isEmpty() || !row.feed.isEmpty());
+                                    assertTrue(
+                                            !row.out.isEmpty()
+                                                    || !row.products.isEmpty()
+                                                    || a[1].toString().endsWith("_generator"));
+                                    for (net.minecraftforge.fluids.FluidStack f : row.feed)
+                                        assertNotNull(f.getFluid());
+                                    for (net.minecraftforge.fluids.FluidStack f : row.products)
+                                        assertNotNull(f.getFluid());
                                     for (ItemStack s : row.in)
                                         assertFalse(a[1].toString(), s.isEmpty());
                                     for (ItemStack s : row.out) {
@@ -110,7 +117,7 @@ public class JeiIntegrationTest {
                                 "pebf_01",
                                 "oil_extractor",
                                 "oil_reserve_sensor")));
-        assertEquals(16 + Plant.machines.size(), keys.size());
+        assertEquals(22 + Plant.machines.size(), keys.size());
         assertEquals(keys, registered);
         assertEquals(1, transfers.size());
         assertTrue(transfers.get(0) instanceof DustJei.Transfer);

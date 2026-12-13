@@ -22,7 +22,11 @@ enum MachineAudio {
     COKE,
     STEEL,
     COMPUTE,
-    SPARK,DIESEL,AGITATOR,INDUSTRIAL_BOIL,PUMP;
+    SPARK,
+    DIESEL,
+    AGITATOR,
+    INDUSTRIAL_BOIL,
+    PUMP;
     final SoundEvent sound;
 
     MachineAudio() {
@@ -45,14 +49,20 @@ enum MachineAudio {
         if (b instanceof Electrical.Battery) return null;
         if (b instanceof Electrical) {
             if (!s.getValue(Electrical.ACTIVE)) return null;
-            if(b instanceof Plant.Machine){
-                switch(((Plant.Machine)b).id){
-                    case Petroleum.A:return SPARK;
-                    case Petroleum.B:return DIESEL;
-                    case Petroleum.BOILER:return INDUSTRIAL_BOIL;
-                    case Petroleum.MIXER:return AGITATOR;
-                    case Petroleum.PUMP:return PUMP;
-                    case "industrial_fluid_tank":return null;
+            if (b instanceof Plant.Machine) {
+                switch (((Plant.Machine) b).id) {
+                    case Petroleum.A:
+                        return SPARK;
+                    case Petroleum.B:
+                        return DIESEL;
+                    case Petroleum.BOILER:
+                        return INDUSTRIAL_BOIL;
+                    case Petroleum.MIXER:
+                        return AGITATOR;
+                    case Petroleum.PUMP:
+                        return PUMP;
+                    case "industrial_fluid_tank":
+                        return null;
                 }
             }
             if (((Electrical) b).host()) return COMPUTE;

@@ -343,7 +343,9 @@ final class PowerGrid {
             if (!pull
                     && (tile instanceof ComputerTile
                             || tile instanceof ResearchTile
-                            || tile instanceof Plant && (((Plant) tile).passive()||((Plant) tile).id().equals(Petroleum.PUMP))))
+                            || tile instanceof Plant
+                                    && (((Plant) tile).passive()
+                                            || ((Plant) tile).id().equals(Petroleum.PUMP))))
                 continue; // no idle precharging
             Port peer = ((Endpoint) tile).power();
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;

@@ -48,16 +48,15 @@ class BoilerScreen extends Workshop {
     @Override protected void drawGuiContainerBackgroundLayer(float partial, int mx, int my) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        frame(0, 0, xSize, ySize, 0xff221b1c, 0xffbe8253);
-        frame(3, 3, 170, 176, 0xFF70452F, 0xFF353436);
-        drawRect(5, 17, 171, 18, 0xFFA67247);
+        bronzePanel();
+
         tank(11, values[0], BoilerCycle.WATER_CAPACITY, 0xFF368DE0);
         tank(147, values[1], BoilerCycle.STEAM_CAPACITY, 0xFFC6DDE4);
         frame(39, 33, 98, 10, 0xFFAC7745, 0xFF1B1817);
         drawRect(41, 35, 41 + 94 * values[2] / BoilerCycle.MAX_HEAT, 41, 0xFFFF8338);
-        drawRect(88, 34, 89, 42, 0xFFFFE5AB);
+        drawRect(41+9400/BoilerCycle.MAX_HEAT,34,42+9400/BoilerCycle.MAX_HEAT,42,0xFFFFE5AB);
         for (Slot slot : inventorySlots.inventorySlots)
-            frame(slot.xPos - 1, slot.yPos - 1, 18, 18, 0xFF181719, 0xFF817B75);
+            frame(slot.xPos - 1, slot.yPos - 1, 18, 18, 0xff10171e, 0xff444753);
         for (int i = 0; i < 3; i++)
             drawRect(40 + i * 22, 82, 56 + i * 22, 85, values[i + 3] > 0 ? 0xFFFFA44F : 0xFF201D1B);
         GlStateManager.popMatrix();
@@ -75,6 +74,6 @@ class BoilerScreen extends Workshop {
         label(I18n.format("dusttostars.boiler.heat", values[2]), 88, 21, 0xFFAD65);
         label(I18n.format("dusttostars.boiler.fuel"), 70, 52, 0xFFDA95);
         label(I18n.format("item.dusttostars.ash.name"), 128, 52, 0xE8DECA);
-        fontRenderer.drawString(I18n.format("container.inventory"), 8, 89, 0xE8DECA);
+        label(values[0]<10?"Add water":values[1]>7900?"Steam full":inventorySlots.getSlot(3).getStack().getCount()>=64?"Clear ash":values[3]+values[4]+values[5]==0?"Add fuel":values[2]>=100?"Boiling  /  100 mB/s":"Heating",88,89,0xE8DECA);
     }
 }

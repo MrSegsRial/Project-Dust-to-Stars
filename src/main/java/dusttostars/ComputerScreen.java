@@ -73,7 +73,8 @@ class ComputerScreen extends GuiContainer {
         box(0, 0, xSize, ySize, 0xff0b1620);
         box(2, 2, 270, 221, 0xff486377);
         box(3, 3, 268, 219, 0xff101d2a);
-        box(6, 6, 262, 12, 0xff0e1d29);
+        box(6, 6, 262, 12, 0xff31485b);
+        box(6, 6, 2, 12, MINT);
         text(
                 (menu.tile.server() ? "SERVER" : "COMPUTER")
                         + (menu.tile.parts.getStackInSlot(0).getItem() instanceof Hardware

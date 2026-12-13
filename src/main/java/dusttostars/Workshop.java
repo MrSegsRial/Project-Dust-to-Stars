@@ -144,6 +144,20 @@ abstract class Workshop extends GuiContainer {
                                     start - Integer.signum(Mouse.getEventDWheel())));
     }
 
+    void bronzePanel() {
+        drawRect(0, 0, xSize, ySize, 0xff161a22);
+        drawRect(1, 1, xSize - 1, ySize - 1, 0xffbd8252);
+        drawRect(2, 2, xSize - 2, ySize - 2, 0xff25252b);
+        drawRect(5, 4, xSize - 5, 18, 0xff48342e);
+        drawRect(5, 4, 8, 18, GOLD);
+        drawRect(5, 86, xSize - 5, 98, 0xff171e27);
+        for (int a = 0; a < 4; a++) {
+            int x = (a & 1) == 0 ? 3 : xSize - 6, y = a < 2 ? 3 : ySize - 6;
+            drawRect(x, y, x + 3, y + 3, 0xff976039);
+            drawRect(x, y, x + 2, y + 1, 0xffffcf83);
+        }
+    }
+
     void heading(String s, int center, int y, int color) {
         s = fontRenderer.trimStringToWidth(s, 2 * Math.min(center, xSize - center) - 8);
         fontRenderer.drawString(s, center - fontRenderer.getStringWidth(s) / 2, y, color);

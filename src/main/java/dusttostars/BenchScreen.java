@@ -177,8 +177,10 @@ final class BenchScreen extends GuiContainer {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
         drawRect(0, 0, 176, 202, 0xff0f1720);
-        drawRect(2, 2, 174, 200, 0xffbe8755);
-        drawRect(3, 3, 173, 199, 0xff1a2a38);
+        drawRect(2, 2, 174, 200, 0xff486377);
+        drawRect(3, 3, 173, 199, 0xff101d2a);
+        drawRect(5, 4, 171, 17, 0xff31485b);
+        drawRect(5, 4, 8, 17, 0xff78e7dc);
         int hover = hit(mx - guiLeft, my - guiTop);
         text(
                 "ELECTRONICS   /   " + (b.selected + 1) + " of " + Electronics.recipes.length,

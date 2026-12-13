@@ -285,7 +285,7 @@ final class Heavy extends Plant.Machine {
         }
 
         public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) {
-            if (owner.manual||owner.id.equals(Petroleum.BOILER)) return FULL_BLOCK_AABB;
+            if (owner.manual || owner.id.equals(Petroleum.BOILER)) return FULL_BLOCK_AABB;
             if (owner.id.equals("oil_extractor"))
                 return s.getValue(FACING).getAxis() == EnumFacing.Axis.Z
                         ? new AxisAlignedBB(0, 0, .25, 1, 1, .75)

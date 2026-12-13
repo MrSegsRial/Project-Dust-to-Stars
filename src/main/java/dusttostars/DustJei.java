@@ -1,5 +1,7 @@
 package dusttostars;
 
+import static dusttostars.Petroleum.*;
+
 import mezz.jei.api.*;
 import mezz.jei.api.gui.*;
 import mezz.jei.api.ingredients.*;
@@ -10,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.math.BigDecimal;
@@ -46,12 +50,22 @@ public final class DustJei implements IModPlugin {
                                 BENCH));
         for (MachineKind m : MachineKind.values()) keys.add(m.id);
         keys.addAll(Plant.machines.keySet());
+        Collections.addAll(keys, BOILER, TOWER, REFINERY, MIXER, A, B);
         return keys;
     }
 
     static final class Row implements IRecipeWrapper {
         final List<ItemStack> in, out;
         final String time, info;
+        final List<FluidStack> feed = new ArrayList<>(), products = new ArrayList<>();
+
+        Row fluids(int[] input, int... output) {
+            for (int n = 0; n < input.length; n += 2)
+                feed.add(new FluidStack(Petroleum.fluids[input[n]], input[n + 1]));
+            for (int n = 0; n < output.length; n += 2)
+                products.add(new FluidStack(Petroleum.fluids[output[n]], output[n + 1]));
+            return this;
+        }
 
         Row(String time, String info, List<ItemStack> out, ItemStack... inputs) {
             this.in = Arrays.asList(inputs);
@@ -66,13 +80,17 @@ public final class DustJei implements IModPlugin {
 
         @Override
         public void getIngredients(IIngredients i) {
-            i.setInputs(VanillaTypes.ITEM, in);
-            i.setOutputs(VanillaTypes.ITEM, out);
+            if (!feed.isEmpty()) i.setInputs(VanillaTypes.FLUID, feed);
+            if (!products.isEmpty()) i.setOutputs(VanillaTypes.FLUID, products);
+            if (!in.isEmpty()) i.setInputs(VanillaTypes.ITEM, in);
+            if (!out.isEmpty()) i.setOutputs(VanillaTypes.ITEM, out);
         }
 
         @Override
         public void drawInfo(Minecraft mc, int width, int height, int x, int y) {
-            mc.fontRenderer.drawString("->", 86, 16, 0x525252);
+            if (!products.isEmpty() || !out.isEmpty())
+                mc.fontRenderer.drawString("->", feed.isEmpty() ? 86 : 72, 16, 0x525252);
+            else mc.fontRenderer.drawString("-> Power", 68, 16, 0x525252);
             mc.fontRenderer.drawString(time, 2, 43, 0x333333);
             net.minecraft.client.renderer.GlStateManager.pushMatrix();
             float scale = Math.min(1f, 142f / Math.max(1, mc.fontRenderer.getStringWidth(info)));
@@ -209,6 +227,51 @@ public final class DustJei implements IModPlugin {
                                                 inputs));
                     }
                 });
+        for (String name : new String[] {"chemical_processor", "primitive_chemical_processor"})
+            for (Row row : table.get(name)) row.fluids(new int[] {FEED, 200});
+        for (String key : new String[] {BOILER, TOWER, REFINERY, MIXER}) {
+            Industry.Batch[] batches =
+                    key.equals(MIXER)
+                            ? Industry.mixes
+                            : new Industry.Batch[] {
+                                key.equals(BOILER)
+                                        ? Industry.heat
+                                        : key.equals(TOWER) ? Industry.tower : Industry.refine
+                            };
+            for (Industry.Batch b : batches) {
+                String duration =
+                        b.ticks / 20
+                                + " s / "
+                                + (key.equals(BOILER) ? "5600 J fuel" : watts(key) + " W");
+                Row row =
+                        new Row(
+                                duration,
+                                Research.index.get(b.gate).title,
+                                Collections.emptyList(),
+                                b.ingredient == null
+                                        ? new ItemStack[0]
+                                        : new ItemStack[] {one(b.ingredient)});
+                table.get(key).add(row.fluids(b.from, b.to));
+            }
+        }
+        Row steamRow =
+                new Row(
+                        "1 s / solid or liquid fuel",
+                        Technology.required(BOILER).title,
+                        Collections.emptyList());
+        steamRow.feed.add(new FluidStack(FluidRegistry.WATER, 120));
+        steamRow.products.add(new FluidStack(FluidRegistry.getFluid("steam"), 1200));
+        table.get(BOILER).add(steamRow);
+        for (String key : new String[] {A, B})
+            for (Fuel f : fuels)
+                if (f.accepts(key))
+                    table.get(key)
+                            .add(
+                                    new Row(
+                                                    watts(key) + " W / " + f.joules + " J",
+                                                    Technology.required(key).title,
+                                                    Collections.emptyList())
+                                            .fluids(new int[] {f.channel, 1000}));
         return table;
     }
 
@@ -254,6 +317,25 @@ public final class DustJei implements IModPlugin {
 
         public void setRecipe(IRecipeLayout l, Row row, IIngredients ingredients) {
             IGuiItemStackGroup g = l.getItemStacks();
+            if (!row.feed.isEmpty()) {
+                IGuiFluidStackGroup liquids = l.getFluidStacks();
+                for (int i = 0; i < row.feed.size(); i++) {
+                    FluidStack fluid = row.feed.get(i);
+                    liquids.init(i, true, 46 - i * 20, 5, 15, 28, fluid.amount, false, null);
+                    liquids.set(i, fluid);
+                }
+                for (int i = 0; i < row.products.size(); i++) {
+                    FluidStack fluid = row.products.get(i);
+                    liquids.init(4 + i, false, 90 + i * 19, 5, 15, 28, fluid.amount, false, null);
+                    liquids.set(4 + i, fluid);
+                }
+                liquids.addTooltipCallback(
+                        (slot, input, stack, lines) -> {
+                            for (Fuel fuel : fuels)
+                                if (stack.getFluid() == fluids[fuel.channel])
+                                    lines.add(fuel.tooltip());
+                        });
+            }
             for (int i = 0; i < row.in.size(); i++) {
                 g.init(i, true, 2 + 20 * (i % 4), 1 + 20 * (i / 4));
                 g.setBackground(i, slot);

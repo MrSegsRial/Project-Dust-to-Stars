@@ -58,7 +58,7 @@ public class HeavyTest {
             assertTrue(w.getBlockState(side.up()).getBlock() instanceof Heavy.Cell);
             t.fluids[0] = 500;
             cycle(t);
-            assertArrayEquals(new int[] {0, 300, 200,0,0,0,0}, t.fluids);
+            assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0}, t.fluids);
             for (int mode = 0; mode < 2; mode++) {
                 t.selected = mode;
                 t.fluids[2] = 200;

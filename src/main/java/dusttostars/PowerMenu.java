@@ -68,6 +68,8 @@ class PowerMenu extends Container {
         sync(2, p.limit);
         sync(3, role == PowerGrid.Role.LOAD ? tile.progress : tile.steam);
         if (role == PowerGrid.Role.LOAD) sync(5, tile.reason());
+        else if (role == PowerGrid.Role.SOURCE)
+            sync(5, tile.running() ? 1 : p.capacity - p.energy < p.limit ? 2 : 0);
         sync(4, role == PowerGrid.Role.LOAD ? tile.duration() : Electrical.tank);
     }
 

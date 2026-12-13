@@ -21,8 +21,9 @@ final class PlantMenu extends TelemetryMenu {
                         public boolean isEnabled() {
                             int slot = getSlotIndex();
                             if (getHasStack()) return true;
-                            if(t.id().equals(Petroleum.BOILER))return slot==0||slot==8;
-                            if (t.id().equals("coal_generator")||t.id().equals(Petroleum.MIXER)) return slot == 0;
+                            if (t.id().equals(Petroleum.BOILER)) return slot == 0 || slot == 8;
+                            if (t.id().equals("coal_generator") || t.id().equals(Petroleum.MIXER))
+                                return slot == 0;
                             return t.recipe() != null
                                     && (slot == 8 || slot < t.recipe().inputs.size());
                         }
@@ -52,10 +53,7 @@ final class PlantMenu extends TelemetryMenu {
 
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
-        if (!canInteractWith(p)
-                || p.world.isRemote
-                || id < 0
-                || id >= t.choices()) return false;
+        if (!canInteractWith(p) || p.world.isRemote || id < 0 || id >= t.choices()) return false;
         if (t.selected != id) {
             if (t.combined() && t.pending > 0) {
                 int channel = t.refining() ? 0 : 2;
@@ -113,13 +111,18 @@ final class PlantMenu extends TelemetryMenu {
         sync(1, t.progress);
         sync(2, t.power().energy / 20);
         sync(3, t.steam);
-        for(int i=0;i<Petroleum.COUNT;i++){
-            sync(11+i,t.fluids[i]);sync(18+i,t.intake[i]);
+        for (int i = 0; i < Petroleum.COUNT; i++) {
+            sync(11 + i, t.fluids[i]);
+            sync(18 + i, t.intake[i]);
         }
-        sync(25,t.water);sync(26,t.vapor);sync(27,t.credit);sync(28,t.fuelChannel);
-        sync(29,t.running()?t.flow:0);sync(30,t.running()?1:0);
-        sync(31,t.pending);sync(32,t.complete?1:0);
-        sync(33,t.id().equals(Petroleum.MIXER)&&!t.allowedTechnology("performance")?1:0);
-        
+        sync(25, t.water);
+        sync(26, t.vapor);
+        sync(27, t.credit);
+        sync(28, t.fuelChannel);
+        sync(29, t.running() ? t.flow : 0);
+        sync(30, t.running() ? 1 : 0);
+        sync(31, t.pending);
+        sync(32, t.complete ? 1 : 0);
+        sync(33, t.id().equals(Petroleum.MIXER) && !t.allowedTechnology("performance") ? 1 : 0);
     }
 }

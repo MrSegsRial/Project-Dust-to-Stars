@@ -119,7 +119,7 @@ public class UnattendedTest {
         chem.fluids[0] = 500;
         chem.power().energy = chem.power().capacity;
         w.advance(40);
-        assertArrayEquals(new int[] {0, 300, 200,0,0,0,0}, chem.fluids);
+        assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0}, chem.fluids);
     }
 
     @Test

@@ -37,9 +37,8 @@ class MachineScreen extends Workshop {
     @Override protected void drawGuiContainerBackgroundLayer(float partial, int mx, int my) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        frame(0, 0, xSize, ySize, 0xff221b1c, 0xffbe8253);
-        frame(3, 3, 170, 176, 0xFF70452F, 0xFF353436);
-        drawRect(5, 17, 171, 18, 0xFFA67247);
+        bronzePanel();
+
         frame(8, 23, 18, 61, 0xFFAC7745, 0xFF111C22);
         int fill = values[0] == 0 ? 0 : Math.max(1, 57 * values[0] / MachineCycle.BUFFER);
         drawRect(10, 82 - fill, 24, 82, 0xFF8FD6EA);
@@ -53,7 +52,7 @@ class MachineScreen extends Workshop {
             drawRect(112 + i, 39 + i, 113 + i, 53 - i, progress > 50 ? 0xFFFFAF53 : 0xFF181719);
         GlStateManager.translate(-12, 0, 0);
         for (Slot slot : inventorySlots.inventorySlots)
-            frame(slot.xPos - 1, slot.yPos - 1, 18, 18, 0xFF181719, 0xFF817B75);
+            frame(slot.xPos - 1, slot.yPos - 1, 18, 18, 0xff10171e, 0xff444753);
         GlStateManager.popMatrix();
         GlStateManager.color(1, 1, 1, 1);
     }

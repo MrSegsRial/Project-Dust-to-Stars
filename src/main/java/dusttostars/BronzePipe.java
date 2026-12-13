@@ -47,7 +47,7 @@ public class BronzePipe extends Block {
                     this==Plant.pipe?Plant.liquid(b):this == Electrical.dataCable ? DataBus.link(b) :
                     this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector && !(b instanceof Plant.Machine && (((Plant.Machine)b).id.equals("industrial_fluid_tank")||((Plant.Machine)b).id.equals(Petroleum.BOILER))) :
                     Factory.pipe(this) ? Factory.pipe(b) || b.hasTileEntity(adjacent) :
-                    b == this || (b instanceof Plant.Machine&&(((Plant.Machine)b).id.equals("electric_ore_washer")||((Plant.Machine)b).id.equals(Petroleum.PUMP)||((Plant.Machine)b).id.equals(Petroleum.BOILER))) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE && (!(b instanceof Plant.Machine)||((Plant.Machine)b).id.equals("industrial_steam_turbine"))) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
+                    b == this || (b instanceof Plant.Machine&&(((Plant.Machine)b).id.equals("electric_ore_washer")||((Plant.Machine)b).id.equals("industrial_fluid_tank")||((Plant.Machine)b).id.equals(Petroleum.PUMP)||((Plant.Machine)b).id.equals(Petroleum.BOILER))) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE && (!(b instanceof Plant.Machine)||((Plant.Machine)b).id.equals("industrial_steam_turbine"))) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }
