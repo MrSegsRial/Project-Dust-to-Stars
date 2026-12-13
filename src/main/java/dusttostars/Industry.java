@@ -216,7 +216,7 @@ final class Industry {
                 } else if (dest.tank()) {
                     n = dest.storageReady() ? dest.accept(-1, left, commit) : 0;
                 } else if (dest.id().equals(BOILER) || dest.id().equals(Fabrication.GAS)) {
-                    n = Math.min(left, WATER - dest.water);
+                    n = dest.storageReady() ? Math.min(left, WATER - dest.water) : 0;
                     if (commit) dest.water += n;
                 } else continue;
                 if (commit && n > 0 && !dest.tank()) dest.wake();

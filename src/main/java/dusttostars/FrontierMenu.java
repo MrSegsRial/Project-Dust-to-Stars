@@ -1,4 +1,5 @@
 package dusttostars;
+import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 
 import net.minecraft.entity.player.*;
 import net.minecraft.inventory.*;
@@ -164,8 +165,7 @@ final class FrontierMenu extends TelemetryMenu {
                     if (l instanceof EntityPlayerMP)
                         ((EntityPlayerMP) l)
                                 .connection.sendPacket(
-                                        new net.minecraft.network.play.server
-                                                .SPacketUpdateTileEntity(plant.getPos(), 0, tag));
+                                        new SPacketUpdateTileEntity(plant.getPos(), 0, tag));
             }
             return;
         }

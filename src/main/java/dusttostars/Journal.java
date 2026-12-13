@@ -35,10 +35,38 @@ public class Journal extends Item {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         EntityPlayer p = e.player;
+        if (!p.world.isRemote) observe(p);
         if (!p.world.isRemote && !data(p).getBoolean("issued")) {
             data(p).setBoolean("issued", true);
             ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(item("quest_book")));
         }
+    }
+
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!event.player.world.isRemote) observe(event.player);
+    }
+
+    private static void observe(EntityPlayer p) {
+        p.inventoryContainer.addListener(
+                new IContainerListener() {
+                    public void sendAllContents(Container c, NonNullList<ItemStack> stacks) {
+                        for (int i = 9; i < stacks.size(); i++)
+                            sendSlotContents(c, i, stacks.get(i));
+                    }
+
+                    public void sendSlotContents(Container c, int i, ItemStack stack) {
+                        if (i < 9 || stack.isEmpty()) return;
+                        for (int j = 24; j < quests.length; j++) {
+                            Quest q = quests[j];
+                            if (q.matches(stack)) data(p).setBoolean("seen_" + q.target, true);
+                        }
+                    }
+
+                    public void sendWindowProperty(Container c, int i, int v) {}
+
+                    public void sendAllWindowProperties(Container c, IInventory inv) {}
+                });
     }
 
     static Item item(String id) {
@@ -49,19 +77,57 @@ public class Journal extends Item {
     static class Quest {
         final String target, title, body, reward;
         final int count;
+        final int[] needs;
+        final String prefix;
 
-        Quest(String t, String name, String b, String r, int n) {
+        Quest(String t, String name, String b, String r, int n, int... parents) {
+            needs = parents;
             target = t;
+            prefix =
+                    t.matches("(p4|p8|p16|m16|printed_p16|functional_p16)_[0-9]+")
+                            ? t.substring(0, t.lastIndexOf('_') + 1)
+                            : null;
             title = name;
             body = b;
             reward = r;
             count = n;
         }
 
+        boolean matches(ItemStack s) {
+            if (s.isEmpty()) return false;
+            ResourceLocation loc = s.getItem().getRegistryName();
+            if (s.getItem() != item(target)) {
+                if (loc == null || !DustToStars.ID.equals(loc.getNamespace())) return false;
+                String key = loc.getPath();
+                if (!(target.equals("word_motherboard") && key.equals("expanded_word_motherboard")
+                        || target.equals("star_quarry_o1") && key.startsWith("star_quarry_")
+                        || prefix != null && key.startsWith(prefix))) return false;
+            }
+            if (s.getItem() instanceof Hardware)
+                return ((Hardware) s.getItem()).valid(s.getSubCompound(Hardware.KEY));
+            if (target.startsWith("printed_") || target.startsWith("functional_")) {
+                NBTTagCompound lot = s.getTagCompound();
+                return lot != null
+                        && lot.hasKey("Lot")
+                        && loc.getPath()
+                                .equals(
+                                        target.substring(0, target.indexOf('_') + 1)
+                                                + lot.getString("DieModel"));
+            }
+            return true;
+        }
+
+        int status(EntityPlayer p) {
+            if (data(p).getBoolean(target)) return 2;
+            for (int n : needs) if (!data(p).getBoolean(quests[n].target)) return 3;
+            if (needs.length > 0 && !Technology.allows(p.world, target, p.isCreative())) return 3;
+            return has(p) ? 1 : 0;
+        }
+
         boolean has(EntityPlayer p) {
-            Item i = item(target);
-            for (ItemStack s : p.inventory.mainInventory)
-                if (!s.isEmpty() && s.getItem() == i) return true;
+            if (data(p).getBoolean("seen_" + target)) return true;
+            if (matches(p.getHeldItemOffhand())) return true;
+            for (ItemStack s : p.inventory.mainInventory) if (matches(s)) return true;
             return false;
         }
     }
@@ -235,13 +301,334 @@ public class Journal extends Item {
                         + " bearing, reinforced casing, bearing. Your factory is ready for"
                         + " electricity.",
                 "minecraft:diamond",
-                1)
+                1),
+        new Quest(
+                "primitive_steam_turbine",
+                "Steam to current",
+                "Pipe steam from your boiler into a turbine. At 100 mB/s it supplies 200 W.",
+                "minecraft:redstone",
+                4),
+        new Quest(
+                "primitive_cable",
+                "Close the circuit",
+                "Connect the turbine to a load. A shared cable limits the whole branch.",
+                "minecraft:iron_ingot",
+                2,
+                24),
+        new Quest(
+                "basic_energy_storage",
+                "Reserve power",
+                "Bank surplus energy. A battery can bridge a short gap in steam supply.",
+                "minecraft:gold_ingot",
+                1,
+                25),
+        new Quest(
+                "electric_furnace",
+                "First electric heat",
+                "Supply 160 W for three seconds per smelt. Leave space for the finished stack.",
+                "minecraft:torch",
+                8,
+                26),
+        new Quest(
+                "primitive_electronics_workbench",
+                "Fine work",
+                "Use the workbench recipe list to prepare components for your first computer.",
+                "minecraft:redstone",
+                4,
+                27),
+        new Quest(
+                "silicon_wafer",
+                "From sand to silicon",
+                "Make a silicon wafer. Save a few for the die and circuit recipes.",
+                "minecraft:iron_ingot",
+                2,
+                28),
+        new Quest(
+                "p4_100",
+                "Four bits",
+                "Build any working P4 processor. Compare clock speed and power before installing"
+                    + " it.",
+                "minecraft:gold_ingot",
+                1,
+                29),
+        new Quest(
+                "primitive_computer",
+                "First boot",
+                "Fit a matching board, CPU, RAM, cooling and a PSU. Add storage for Scientific"
+                    + " Data.",
+                "minecraft:torch",
+                8,
+                30),
+        new Quest(
+                "primitive_data_cable",
+                "A local network",
+                "Run data cable between computers, servers and a station. Supply electricity"
+                    + " separately.",
+                "minecraft:redstone",
+                4,
+                31),
+        new Quest(
+                "primitive_server",
+                "Shared compute",
+                "Install hardware and a drive. Check the server status before assigning research.",
+                "minecraft:iron_ingot",
+                2,
+                32),
+        new Quest(
+                "central_research_station",
+                "Discovery",
+                "Analyze samples for data, then queue technologies. Check the pool for missing"
+                    + " resources.",
+                "minecraft:gold_ingot",
+                1,
+                33),
+        new Quest(
+                "coal_generator",
+                "Firm power",
+                "Research generation. Feed coal automatically and leave headroom in a battery.",
+                "minecraft:torch",
+                8,
+                34),
+        new Quest(
+                "industrial_cable",
+                "Wider lines",
+                "Upgrade the full route. A single primitive span can limit a new generator.",
+                "minecraft:redstone",
+                4,
+                35),
+        new Quest(
+                "industrial_casing",
+                "Industrial grade",
+                "Build a casing for electric production. Stock alloy before scaling up.",
+                "minecraft:iron_ingot",
+                2,
+                36),
+        new Quest(
+                "industrial_item_pipe",
+                "Move in bulk",
+                "Run a line from extraction to insertion. Add a filter only where sorting matters.",
+                "minecraft:gold_ingot",
+                1,
+                37),
+        new Quest(
+                "industrial_assembly_machine",
+                "Assembly line",
+                "Select a mechanical recipe and automate its inputs. Keep the output clear.",
+                "minecraft:torch",
+                8,
+                38),
+        new Quest(
+                "electric_ore_washer",
+                "Wash line",
+                "Supply water and power. Feed sulfur ore to recover three sulfur per block.",
+                "minecraft:redstone",
+                4,
+                37),
+        new Quest(
+                "sulfur",
+                "Yellow seams",
+                "Look below Y 48 in new Overworld terrain. Save washed sulfur for the fab line.",
+                "minecraft:iron_ingot",
+                2,
+                40),
+        new Quest(
+                "oil_reserve_sensor",
+                "Survey the field",
+                "Scan from the surface for underground oil. Work near the indicated deposit.",
+                "minecraft:gold_ingot",
+                1,
+                34),
+        new Quest(
+                "oil_extractor",
+                "Finite reserves",
+                "Connect a powered extractor to storage with steel fluid pipes. Monitor remaining"
+                    + " oil.",
+                "minecraft:torch",
+                8,
+                42),
+        new Quest(
+                "industrial_boiler",
+                "Heat exchanger",
+                "Switch to Oil Heating. Supply fuel and crude oil for a heated batch every seven"
+                    + " seconds.",
+                "minecraft:redstone",
+                4,
+                43),
+        new Quest(
+                "oil_refinery",
+                "Three streams",
+                "Feed heated crude. Drain gasoline, diesel and feedstock to keep the refinery"
+                    + " running.",
+                "minecraft:iron_ingot",
+                2,
+                44),
+        new Quest(
+                "plastic",
+                "Polymer line",
+                "Route chemical feedstock to processing. Keep plastic for electronics"
+                    + " manufacturing.",
+                "minecraft:gold_ingot",
+                1,
+                45),
+        new Quest(
+                "diesel_generator",
+                "Compression power",
+                "Pipe diesel to the B engine. Performance diesel extends runtime at the same"
+                    + " output.",
+                "minecraft:torch",
+                8,
+                45),
+        new Quest(
+                "chemical_mixer",
+                "Blending line",
+                "Combine fuel, additive and other recipe inputs. Budget 640 W for ten seconds.",
+                "minecraft:redstone",
+                4,
+                47),
+        new Quest(
+                "electronics_assembler",
+                "Automate circuits",
+                "Select electronic recipes and feed parts into their matching slots.",
+                "minecraft:iron_ingot",
+                2,
+                46,
+                39),
+        new Quest(
+                "p8_1000",
+                "Eight bits",
+                "Build any working P8. Upgrade the motherboard and memory to match the"
+                    + " architecture.",
+                "minecraft:gold_ingot",
+                1,
+                49),
+        new Quest(
+                "pebf_01",
+                "Beyond steel",
+                "Follow the construction layers in the furnace guide. Check formation before"
+                    + " powering up.",
+                "minecraft:torch",
+                8,
+                50),
+        new Quest(
+                "tungsten_ingot",
+                "Refractory metal",
+                "Run a tungsten batch. Keep ingots for advanced conductors and machinery.",
+                "minecraft:redstone",
+                4,
+                51),
+        new Quest(
+                "sulfuric_acid",
+                "Fab supplies",
+                "Combine sulfur, silica dust and glowstone dust for the fictional acid item.",
+                "minecraft:iron_ingot",
+                2,
+                50,
+                41),
+        new Quest(
+                "primitive_photolithography_machine",
+                "Pattern transfer",
+                "Choose a model print. Reuse it across wafers and set the chip density before"
+                    + " exposure.",
+                "minecraft:gold_ingot",
+                1,
+                53),
+        new Quest(
+                "printed_p16_100",
+                "Expose a wafer",
+                "Expose any P16 pattern. Start at density one for the most reliable single chip.",
+                "minecraft:torch",
+                8,
+                54),
+        new Quest(
+                "primitive_ion_implanter",
+                "Second pass",
+                "Load a printed wafer. Keep the lot and density consistent through processing.",
+                "minecraft:redstone",
+                4,
+                55),
+        new Quest(
+                "functional_p16_100",
+                "Ready to cut",
+                "Retrieve a functional P16 wafer. Leave enough dicer output slots for its density.",
+                "minecraft:iron_ingot",
+                2,
+                56),
+        new Quest(
+                "wafer_dicer",
+                "One roll per chip",
+                "Supply one package per processor. Each chip receives its own permanent result.",
+                "minecraft:gold_ingot",
+                1,
+                57),
+        new Quest(
+                "p16_100",
+                "Sixteen bits",
+                "Recover any working P16 CPU. Defective parts cannot satisfy this objective.",
+                "minecraft:torch",
+                8,
+                58),
+        new Quest(
+                "m16_16384",
+                "Working memory",
+                "Dice DRAM and assemble a 16-bit memory module. Check latency and capacity.",
+                "minecraft:redstone",
+                4,
+                58),
+        new Quest(
+                "word_motherboard",
+                "Word architecture",
+                "Fit either 16-bit board with matching hardware. Bring the system online for late"
+                    + " research.",
+                "minecraft:iron_ingot",
+                2,
+                59,
+                60),
+        new Quest(
+                "advanced_industrial_cable",
+                "High throughput",
+                "Upgrade the supply route before connecting a quarry. Check generation under load.",
+                "minecraft:gold_ingot",
+                1,
+                61,
+                52),
+        new Quest(
+                "star_quarry_o1",
+                "S.T.A.R. mining",
+                "Build any quarry. Connect a working 16-bit computer, power and extraction. Keep"
+                    + " chunks loaded.",
+                "minecraft:torch",
+                8,
+                62),
+        new Quest(
+                "electrolysis_plant",
+                "Dual outputs",
+                "Supply 1000 mB water and 2400 W for 30 seconds. Drain both output tanks.",
+                "minecraft:redstone",
+                4,
+                61),
+        new Quest(
+                "massive_fluid_tank",
+                "Shared reserves",
+                "Share 1024 buckets across ten compartments. Enable Send only on the source.",
+                "minecraft:iron_ingot",
+                2,
+                64),
+        new Quest(
+                "industrial_apex_assembly",
+                "Industrial Apex",
+                "Research Industrial Apex and build the final assembly. Claim to open the Tier 3"
+                    + " tab.",
+                "minecraft:diamond",
+                2,
+                63,
+                65,
+                48)
     };
 
     static class Menu extends Container {
         final FactoryBlock.Drive drive;
         final EntityPlayer player;
-        final int[] state = new int[24];
+        final int[] state = new int[quests.length];
 
         Menu(EntityPlayer p, FactoryBlock.Drive d) {
             player = p;
@@ -278,7 +665,7 @@ public class Journal extends Item {
                 int v;
                 if (drive == null) {
                     Quest q = quests[i];
-                    v = data(player).getBoolean(q.target) ? 2 : q.has(player) ? 1 : 0;
+                    v = q.status(player);
                 } else if (i == 18)
                     v =
                             (drive.receiver ? 1 : 0)
@@ -317,7 +704,7 @@ public class Journal extends Item {
             if (drive == null) {
                 if (id >= quests.length) return false;
                 Quest q = quests[id];
-                if (data(p).getBoolean(q.target) || !q.has(p)) return false;
+                if (q.status(p) != 1) return false;
                 data(p).setBoolean(q.target, true);
                 ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(item(q.reward), q.count));
                 p.inventoryContainer.detectAndSendChanges();

@@ -112,8 +112,60 @@ final class FieldScreen extends GuiContainer {
         {6, 4, 19},
         {6, 2, 18, 19},
         {7, 2, 21},
-        {8, 2, 21, 20, 15}
+        {8, 2, 21, 20, 15},
+        {0, 2},
+        {1, 2},
+        {2, 2},
+        {3, 2},
+        {4, 2},
+        {5, 2},
+        {6, 2},
+        {7, 2},
+        {8, 2},
+        {9, 2},
+        {10, 2},
+        {11, 1},
+        {12, 1},
+        {13, 1},
+        {14, 0},
+        {15, 0},
+        {14, 1},
+        {15, 1},
+        {11, 4},
+        {12, 4},
+        {13, 4},
+        {14, 4},
+        {15, 4},
+        {15, 5},
+        {16, 5},
+        {16, 2},
+        {17, 2},
+        {18, 1},
+        {19, 1},
+        {18, 3},
+        {19, 3},
+        {20, 3},
+        {21, 3},
+        {22, 3},
+        {23, 3},
+        {24, 3},
+        {24, 4},
+        {25, 3},
+        {26, 1},
+        {27, 1},
+        {26, 4},
+        {27, 4},
+        {28, 3}
     };
+
+    static {
+        for (int i = 24; i < MAP.length; i++) {
+            int[] parents = Journal.quests[i].needs;
+            MAP[i] = java.util.Arrays.copyOf(MAP[i], 2 + parents.length);
+            System.arraycopy(parents, 0, MAP[i], 2, parents.length);
+        }
+    }
+
     private int panX, panY, dragX, dragY, hover = -1, step = 43;
     private boolean dragging;
     private String hint;
@@ -144,9 +196,9 @@ final class FieldScreen extends GuiContainer {
 
     private void clamp() {
         int room = Math.max(0, centerX() - 27);
-        int span = (page == 0 ? 4 : 8) * step;
+        int span = (page == 0 ? 4 : page == 1 ? 8 : 28) * step;
         panX = span <= 2 * room ? -span / 2 : Math.max(room - span, Math.min(room, panX));
-        int limit = Math.max(0, 2 * step - (ySize - 76) / 2 + 22);
+        int limit = Math.max(0, (page == 2 ? 3 : 2) * step - (ySize - 76) / 2 + 22);
         panY = Math.max(-limit, Math.min(limit, panY));
     }
 
@@ -210,23 +262,39 @@ final class FieldScreen extends GuiContainer {
     }
 
     private void atlas() {
-        int first = page == 0 ? 0 : 6,
-                end = page == 0 ? 6 : 24,
+        int first = page == 0 ? 0 : page == 1 ? 6 : 24,
+                end = page == 0 ? 6 : page == 1 ? 24 : MAP.length,
                 done = 0,
                 right = panel(),
                 bottom = ySize - 26;
         for (int i = first; i < end; i++) if (m.state[i] == 2) done++;
         label("STAR ATLAS", 11, 11, GOLD);
-        label(page == 0 ? "00  FOUNDATIONS" : "01  STEAM AGE", 99, 11, WHITE);
-        label(done + " / " + (end - first) + " claimed", xSize - 88, 11, TEAL);
+        label(
+                page == 0
+                        ? "00  FOUNDATIONS"
+                        : page == 1 ? "01  STEAM AGE" : page == 2 ? "02  INDUSTRY" : "03  UNLOCKED",
+                99,
+                11,
+                WHITE);
+        if (page != 3) label(done + " / " + (end - first) + " claimed", xSize - 88, 11, TEAL);
         box(9, 23, xSize - 18, 2, NIGHT);
-        box(9, 23, (xSize - 18) * done / (end - first), 2, TEAL);
+        if (page != 3) box(9, 23, (xSize - 18) * done / (end - first), 2, TEAL);
         int tab = (xSize - 16) / 10;
         for (int i = 0; i < 10; i++) {
             int x = 8 + i * tab;
-            button("T" + i, x, 29, tab - 2, i < 2 ? 60 + i : -1);
+            button(
+                    "T" + i,
+                    x,
+                    29,
+                    tab - 2,
+                    i < 3 || i == 3 && m.state[MAP.length - 1] == 2 ? 160 + i : -1);
             if (i == page) box(x, 44, tab - 2, 2, GOLD);
-            if (i >= 2 && over(x, 29, tab - 2, 16)) hint = "Tier " + i + "  /  Uncharted";
+            if (i >= 3 && i != page && over(x, 29, tab - 2, 16))
+                hint = "Tier " + i + "  /  Uncharted";
+        }
+        if (page == 3) {
+            label("Tier 3 unlocked. No projects yet.", 16, 66, TEAL);
+            return;
         }
         int scale = new net.minecraft.client.gui.ScaledResolution(mc).getScaleFactor();
         org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
@@ -269,7 +337,7 @@ final class FieldScreen extends GuiContainer {
                 boolean hot = onMap() && over(x - 13, y - 13, 26, 26);
                 if (hot) {
                     hover = n;
-                    action = 70 + n;
+                    action = 180 + n;
                 }
                 if (n == selected || hot) {
                     box(x - 15, y - 12, 30, 24, hot ? WHITE : GOLD);
@@ -279,7 +347,7 @@ final class FieldScreen extends GuiContainer {
                 box(x - 10, y - 13, 20, 26, color(n));
                 box(x - 11, y - 11, 22, 22, INK);
                 icon(new ItemStack(Journal.item(Journal.quests[n].target)), x - 8, y - 8);
-                if (m.state[n] > 0) {
+                if (m.state[n] == 1 || m.state[n] == 2) {
                     box(x + 5, y + 4, 10, 10, color(n));
                     label(m.state[n] == 2 ? "+" : "!", x + 7, y + 5, INK);
                 }
@@ -294,12 +362,14 @@ final class FieldScreen extends GuiContainer {
                             + "  /  "
                             + (m.state[hover] == 2
                                     ? "Claimed"
-                                    : m.state[hover] == 1 ? "Ready" : "Open");
-        button("-", 8, bottom, 17, 62);
-        button("+", 27, bottom, 17, 63);
-        button("Focus", 46, bottom, 40, 64);
-        button("<", right - 47, bottom, 18, 65);
-        button(">", right - 27, bottom, 18, 66);
+                                    : m.state[hover] == 1
+                                            ? "Ready"
+                                            : m.state[hover] == 3 ? "Locked" : "Open");
+        button("-", 8, bottom, 17, 172);
+        button("+", 27, bottom, 17, 173);
+        button("Focus", 46, bottom, 40, 174);
+        button("<", right - 47, bottom, 18, 175);
+        button(">", right - 27, bottom, 18, 176);
         if (right > 245) label("Drag / scroll to zoom", 91, bottom + 4, MUTED);
         Journal.Quest q = Journal.quests[selected];
         box(right, 49, 146, ySize - 56, NIGHT);
@@ -321,6 +391,17 @@ final class FieldScreen extends GuiContainer {
                 bottom - 19,
                 TEAL);
         int status = m.state[selected];
+        if (status == 3) {
+            String reason = "Complete required research";
+            for (int parent : q.needs)
+                if (m.state[parent] != 2) {
+                    reason = "Claim " + Journal.quests[parent].title;
+                    break;
+                }
+            button(fontRenderer.trimStringToWidth(reason, 128), right + 6, bottom, 134, -1);
+            if (over(right + 6, bottom, 134, 16)) hint = reason;
+            return;
+        }
         button(
                 status == 2 ? "Claimed" : status == 1 ? "Claim reward" : "Bring item above",
                 right + 6,
@@ -362,25 +443,25 @@ final class FieldScreen extends GuiContainer {
     protected void mouseClicked(int x, int y, int b) throws IOException {
 
         if (b != 0) return;
-        if (m.drive == null && onMap()) {
+        if (m.drive == null && page != 3 && onMap()) {
             dragging = true;
             dragX = x;
             dragY = y;
         }
         if (action < 0) return;
-        if (action >= 70) selected = action - 70;
-        else if (action >= 65) {
-            int start = page == 0 ? 0 : 6;
+        if (action >= 180) selected = action - 180;
+        else if (action >= 175) {
+            int start = page == 0 ? 0 : page == 1 ? 6 : 24;
             focus(
                     start
                             + Math.floorMod(
-                                    selected - start + (action == 65 ? -1 : 1),
-                                    page == 0 ? 6 : 18));
-        } else if (action == 64) focus(selected);
-        else if (action >= 62) zoom(action == 62 ? -5 : 5);
-        else if (action >= 60) {
-            page = action - 60;
-            focus(page == 0 ? 0 : 6);
+                                    selected - start + (action == 175 ? -1 : 1),
+                                    page == 0 ? 6 : page == 1 ? 18 : MAP.length - 24));
+        } else if (action == 174) focus(selected);
+        else if (action >= 172) zoom(action == 172 ? -5 : 5);
+        else if (action >= 160) {
+            page = action - 160;
+            focus(page == 0 ? 0 : page == 1 ? 6 : 24);
         } else mc.playerController.sendEnchantPacket(m.windowId, action);
         action = -1;
     }
