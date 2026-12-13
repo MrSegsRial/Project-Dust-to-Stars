@@ -70,5 +70,9 @@
   "chemical_mixer": "advanced_chem",
   "fuel_catalyst": "performance",
   "aether_g": "performance",
-  "flux_d": "performance"
+  "flux_d": "performance",
+  "diamond_drill": "manufacturing8",
+  "star_quarry_o1": "manufacturing8",
+  "star_quarry_k1": "manufacturing8",
+  "star_quarry_s1": "manufacturing8"
 }

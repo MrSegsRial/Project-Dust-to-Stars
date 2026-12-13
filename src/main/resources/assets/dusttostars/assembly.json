@@ -906,5 +906,45 @@
       "copper_dust": 1
     },
     "clicks": 6
+  },
+  {
+    "output": "diamond_drill",
+    "count": 2,
+    "inputs": {
+      "minecraft:diamond": 1,
+      "hardened_shaft": 2,
+      "precision_bearing": 1
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_o1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 10,
+      "industrial_casing": 10,
+      "precision_bearing": 10
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_k1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 12,
+      "industrial_casing": 12,
+      "precision_bearing": 12
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_s1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 15,
+      "industrial_casing": 15,
+      "precision_bearing": 15
+    },
+    "clicks": 10
   }
 ]

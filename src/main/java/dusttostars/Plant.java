@@ -41,6 +41,11 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
+                case "star_quarry_o1":
+                case "star_quarry_k1":
+                case "star_quarry_s1":
+                    blocks.add(new Quarry(id));
+                    break;
                 case Petroleum.BOILER:
                     blocks.add(new Heavy(id, 2, 3, 2));
                     break;

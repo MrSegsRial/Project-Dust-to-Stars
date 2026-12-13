@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "dusttostars:blocks/star_quarry_o1",
+    "side": "dusttostars:blocks/industrial_side",
+    "top": "dusttostars:blocks/industrial_top"
+  }
+}

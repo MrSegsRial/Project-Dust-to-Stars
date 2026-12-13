@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "dusttostars:star_quarry_k1",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "dusttostars:star_quarry_k1",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "dusttostars:star_quarry_k1",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "dusttostars:star_quarry_k1",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "dusttostars:star_quarry_k1_on",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "dusttostars:star_quarry_k1_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "dusttostars:star_quarry_k1_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "dusttostars:star_quarry_k1_on",
+      "y": 270
+    }
+  }
+}

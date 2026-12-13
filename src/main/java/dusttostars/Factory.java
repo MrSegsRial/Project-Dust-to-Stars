@@ -111,6 +111,7 @@ final class Factory {
 
     static void tiles() {
         Electrical.tiles();
+        GameRegistry.registerTileEntity(Quarry.Tile.class, new ResourceLocation("dusttostars:quarry"));
         GameRegistry.registerTileEntity(
                 FactoryBlock.Large.class, new ResourceLocation("dusttostars:large"));
         GameRegistry.registerTileEntity(Plant.class, new ResourceLocation("dusttostars:plant"));

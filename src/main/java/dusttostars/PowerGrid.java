@@ -341,7 +341,7 @@ final class PowerGrid {
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
             if (!pull
-                    && (tile instanceof ComputerTile
+                    && (tile instanceof Quarry.Tile || tile instanceof ComputerTile
                             || tile instanceof ResearchTile
                             || tile instanceof Plant
                                     && (((Plant) tile).passive()

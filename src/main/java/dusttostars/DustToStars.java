@@ -151,6 +151,7 @@ public class DustToStars {
  @Mod.EventBusSubscriber(modid=ID,value=Side.CLIENT)
  public static class Client {
   @SubscribeEvent public static void models(ModelRegistryEvent e){
+   net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(Quarry.Tile.class,new QuarryFrame());
    for(Block b:Factory.blocks) model(Item.getItemFromBlock(b));
    for(Item i:Factory.items) model(i);
    for(Block b:WORKS) model(Item.getItemFromBlock(b));

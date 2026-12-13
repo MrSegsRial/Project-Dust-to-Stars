@@ -278,3 +278,11 @@ fluid.dusttostars_performance_gas_fuel=Performance Gas Fuel
 fluid.dusttostars_performance_diesel_fuel=Performance Diesel Fuel
 item.dusttostars.aether_g.name=Aether-G Additive
 item.dusttostars.flux_d.name=Flux-D Additive
+
+item.dusttostars.diamond_drill.name=Diamond Drill
+
+tile.dusttostars.star_quarry_o1.name=S.T.A.R. Quarry O1
+
+tile.dusttostars.star_quarry_k1.name=S.T.A.R. Quarry K1
+
+tile.dusttostars.star_quarry_s1.name=S.T.A.R. Quarry S1

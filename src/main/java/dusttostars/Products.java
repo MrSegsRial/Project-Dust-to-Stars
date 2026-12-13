@@ -2,6 +2,7 @@ package dusttostars;
 
 final class Products {
     static final String[] blocks = {
+        "star_quarry_o1", "star_quarry_k1", "star_quarry_s1",
         "industrial_boiler",
         "industrial_pump",
         "heating_tower",
@@ -40,6 +41,7 @@ final class Products {
         "oil_deposit"
     };
     static final String[] items = {
+        "diamond_drill",
         "aether_g",
         "flux_d",
         "fuel_catalyst",
