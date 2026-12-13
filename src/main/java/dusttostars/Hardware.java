@@ -57,15 +57,16 @@ final class Hardware extends Item {
     }
 
     final Kind kind;
-    final int bytes;
+    final int bytes,bits;
     final String model;
     final int speed, minW, maxW;
 
     Hardware(String id, int speed, int minW, int maxW) {
-        kind =
-                id.startsWith("g4_")
+        bits=id.matches("[pgm]8_.*|.*octal_motherboard")?8:4;
+ kind =
+                id.matches("g[48]_.*")
                         ? Kind.GPU
-                        : id.startsWith("m4_")
+                        : id.matches("m[48]_.*")
                                 ? Kind.RAM
                                 : id.endsWith("motherboard") ? Kind.BOARD : Kind.CPU;
         bytes = kind == Kind.RAM ? Integer.parseInt(id.substring(3)) : 0;
@@ -99,7 +100,12 @@ final class Hardware extends Item {
                 case "primitive_silicon_die":
                     hint = "Steam Wire Cutter  /  Silicon Wafer";
                     break;
-                case "primitive_power_supply":
+                case "industrial_psu":hint="240 W supply";break;
+ case "heavy_psu":hint="480 W supply";break;
+ case "tower_cooler":hint="240 W cooling / 6 W draw";break;
+ case "dual_cooler":hint="480 W cooling / 12 W draw";break;
+ case "plastic":case "synthetic_rubber":hint="Chemical Processor / 200 mB feedstock";break;
+ case "primitive_power_supply":
                     hint = "Maximum output 60 W";
                     break;
                 case "improved_primitive_power_supply":
@@ -135,7 +141,18 @@ final class Hardware extends Item {
         if (id.equals("fh_02")) return new HardDisk(512, 128, 64);
         if (id.equals("fh_03")) return new HardDisk(2048, 512, 256);
         switch (id) {
-            case "p4_100":
+            case "p8_1000": return new Hardware(id,1000,22,30);
+ case "p8_2000": return new Hardware(id,2000,36,48);
+ case "p8_3300": return new Hardware(id,3300,60,84);
+ case "g8_1000": return new Hardware(id,1000,32,44);
+ case "g8_2000": return new Hardware(id,2000,55,75);
+ case "g8_3300": return new Hardware(id,3300,90,125);
+ case "m8_512": return new Hardware(id,350,6,9);
+ case "m8_2048": return new Hardware(id,240,10,15);
+ case "m8_4096": return new Hardware(id,160,16,21);
+ case "octal_motherboard":return new Hardware(id,2,10,10);
+ case "expanded_octal_motherboard":return new Hardware(id,4,16,16);
+ case "p4_100":
                 return new Hardware(id, 100, 4, 6);
             case "p4_200":
                 return new Hardware(id, 200, 7, 10);
@@ -173,7 +190,7 @@ final class Hardware extends Item {
         NBTTagCompound tag = chip.getOrCreateSubCompound(KEY);
         tag.setInteger("Version", 1);
         tag.setString("Model", model);
-        tag.setInteger("Architecture", 4);
+        tag.setInteger("Architecture", bits);
         switch (kind) {
             case CPU:
                 tag.setInteger("ClockKHz", clock);
@@ -199,7 +216,7 @@ final class Hardware extends Item {
         if (t == null
                 || !model.equals(t.getString("Model"))
                 || t.getInteger("Version") != 1
-                || t.getInteger("Architecture") != 4
+                || t.getInteger("Architecture") != bits
                 || !range(t, "Quality", 60, 100)
                 || !range(t, "Watts", minW, maxW)) return false;
         if (kind == Kind.BOARD)
@@ -230,7 +247,7 @@ final class Hardware extends Item {
         NBTTagCompound t = stack.getSubCompound(KEY);
         String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
         if (kind == Kind.BOARD) {
-            lines.add("4-bit  |  1 CPU  /  1 GPU  /  " + speed + " RAM");
+            lines.add(bits+"-bit  |  1 CPU  /  1 GPU  /  " + speed + " RAM");
             lines.add(
                     t == null
                             ? "CPU / GPU retention 75-100%"
@@ -242,20 +259,19 @@ final class Hardware extends Item {
             lines.add("RAM latency +" + (t == null ? "0-25" : t.getInteger("Penalty")) + "%");
             lines.add(minW + " W");
         } else {
-            lines.add("§b" + model + "  |  4-bit");
+            lines.add("§b" + model + "  |  "+bits+"-bit");
             if (kind == Kind.RAM)
                 lines.add(
-                        bytes
-                                + " bytes  |  "
+                        Units.memory(bytes)+"  |  "
                                 + (t == null
                                         ? (speed * 4 / 5) + "-" + (speed * 6 / 5)
                                         : t.getInteger("Latency"))
                                 + " ns");
-            else if (t == null) lines.add(speed * 4 / 5 + "-" + speed * 6 / 5 + " " + unit);
+            else if (t == null) lines.add(Units.rate(speed*80L,kind==Kind.GPU)+" - "+Units.rate(speed*120L,kind==Kind.GPU));
             else {
                 int value = t.getInteger(kind == Kind.GPU ? "KFLOPS" : "ClockKHz"),
                         watts = t.getInteger("Watts");
-                lines.add(value + " " + unit);
+                lines.add(Units.rate(value*100L,kind==Kind.GPU));
                 if (watts > 0)
                     lines.add(
                             String.format(

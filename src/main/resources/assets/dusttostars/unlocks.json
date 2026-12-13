@@ -26,5 +26,21 @@
   "electric_compressor": "industry",
   "electric_ore_washer": "industry",
   "component_fabricator": "automation",
-  "electronics_assembler": "automation"
+  "electronics_assembler": "automation",
+  "octal_substrate": "eight",
+  "p8_1000": "manufacturing8",
+  "p8_2000": "manufacturing8",
+  "p8_3300": "manufacturing8",
+  "g8_1000": "manufacturing8",
+  "g8_2000": "manufacturing8",
+  "g8_3300": "manufacturing8",
+  "m8_512": "manufacturing8",
+  "m8_2048": "manufacturing8",
+  "m8_4096": "manufacturing8",
+  "octal_motherboard": "manufacturing8",
+  "expanded_octal_motherboard": "manufacturing8",
+  "industrial_psu": "advanced_power",
+  "heavy_psu": "advanced_power",
+  "tower_cooler": "advanced_power",
+  "dual_cooler": "advanced_power"
 }

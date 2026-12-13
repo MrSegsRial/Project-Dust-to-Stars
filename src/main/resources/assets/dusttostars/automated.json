@@ -1,1 +1,160 @@
-[]
+[
+  {
+    "output": "p8_1000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1,
+      "gold_wire": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "p8_2000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "p8_3300",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1,
+      "gold_wire": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_1000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1,
+      "gold_wire": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_2000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_3300",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1,
+      "gold_wire": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m8_512",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "m8_2048",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "m8_4096",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "octal_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "logic_board": 2,
+      "capacitor": 6,
+      "insulated_coil": 1,
+      "copper_contact": 16,
+      "plastic": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "expanded_octal_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "capacitor": 12,
+      "insulated_coil": 2,
+      "copper_contact": 32,
+      "plastic": 2
+    },
+    "clicks": 6
+  }
+]

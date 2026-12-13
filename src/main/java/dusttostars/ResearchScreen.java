@@ -210,8 +210,8 @@ final class ResearchScreen extends GuiContainer {
         rect(183, 76, 122, 1, EDGE);
         label(v[16] == 0 ? "NO LINK" : "SERVERS", 184, 81, v[16] == 0 ? GOLD : CYAN);
         right(v[10] + "/" + v[9], 305, 81, WHITE);
-        fit(rate(v[11]) + " kHz   " + rate(v[12]) + " KFLOPS", 184, 94, 122, WHITE);
-        fit(v[13] + " B   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
+        fit(Units.rate(v[11],false)+"   " + Units.rate(v[12],true)+"", 184, 94, 122, WHITE);
+        fit(Units.memory(v[13])+"   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
         fit(v[15] + " W   HDD " + v[17] + " B free", 184, 118, 122, DIM);
         if (over(179, 116, 130, 13))
             hint = "Server HDDs   Read " + v[18] + " / Write " + v[19] + " B/s";
@@ -336,9 +336,9 @@ final class ResearchScreen extends GuiContainer {
                     61,
                     134,
                     color(j));
-            requirement("CPU", rate(v[11]) + " / " + j.cpu + " kHz", 74, v[11] >= 100L * j.cpu);
-            requirement("GPU", rate(v[12]) + " / " + j.gpu + " KFLOPS", 85, v[12] >= 100L * j.gpu);
-            requirement("RAM", v[13] + " / " + j.ram + " B", 96, v[13] >= j.ram);
+            requirement("CPU", Units.rate(v[11],false) + " / " + j.cpu + " kHz", 74, v[11] >= 100L * j.cpu);
+            requirement("GPU", Units.rate(v[12],true) + " / " + j.gpu + " KFLOPS", 85, v[12] >= 100L * j.gpu);
+            requirement("RAM", Units.memory(v[13]) + " / " + j.ram + " B", 96, v[13] >= j.ram);
             requirement(
                     "Delay",
                     j.latency == 0 ? "Any" : rate(v[14]) + " / " + j.latency + " ns",

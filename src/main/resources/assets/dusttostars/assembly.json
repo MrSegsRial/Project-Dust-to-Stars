@@ -622,5 +622,58 @@
       "synthetic_rubber": 6
     },
     "clicks": 5
+  },
+  {
+    "output": "octal_substrate",
+    "count": 1,
+    "inputs": {
+      "circuit_substrate": 2,
+      "logic_board": 1,
+      "etched_die": 2,
+      "plastic": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_psu",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "capacitor": 8
+    },
+    "clicks": 3
+  },
+  {
+    "output": "heavy_psu",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "capacitor": 16,
+      "logic_board": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "tower_cooler",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "heatsink": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "dual_cooler",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "cooling_fan": 2,
+      "precision_bearing": 1
+    },
+    "clicks": 4
   }
 ]

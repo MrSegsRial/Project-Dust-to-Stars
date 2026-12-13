@@ -82,7 +82,7 @@ class ComputerScreen extends GuiContainer {
         text("Board", 9, 24, SOFT);
         text("CPU", 44, 24, SOFT);
         text("GPU", 77, 24, SOFT);
-        text("RAM  /  bytes", 11, 57, SOFT);
+        text("RAM modules", 11, 57, SOFT);
         text("Power", 11, 91, SOFT);
         text("Cooler", 58, 91, SOFT);
         for (int i = 0; i < inventorySlots.inventorySlots.size(); i++) {
@@ -93,9 +93,9 @@ class ComputerScreen extends GuiContainer {
             if (!enabled) text("-", s.xPos + 5, s.yPos + 4, SOFT);
         }
         if (local || v[8] == 0 || v[0] != 0 || menu.tile.server()) {
-            metric("CPU", rate(v[1]) + " kHz", 26);
-            metric("GPU", rate(v[2]) + " KFLOPS", 39);
-            metric("RAM", v[3] + " B", 52);
+            metric("CPU", Units.rate(v[1],false)+"", 26);
+            metric("GPU", Units.rate(v[2],true)+"", 39);
+            metric("RAM", Units.memory(v[3])+"", 52);
             metric("Delay", rate(v[4]) + " ns", 65);
             metric("Load", v[5] + " / " + v[6] + " W", 78);
             text(
@@ -108,9 +108,9 @@ class ComputerScreen extends GuiContainer {
                     94,
                     v[7] == 1 ? GOLD : MINT);
         } else {
-            metric("CPU", rate(v[11]) + " kHz", 26);
-            metric("GPU", rate(v[12]) + " KFLOPS", 39);
-            metric("RAM", v[13] + " B", 52);
+            metric("CPU", Units.rate(v[11],false)+"", 26);
+            metric("GPU", Units.rate(v[12],true)+"", 39);
+            metric("RAM", Units.memory(v[13])+"", 52);
             metric("Draw", v[14] + " W", 65);
             metric("Online", v[10] + " / " + v[9] + " servers", 78);
             text("Server pool   > Local", 111, 94, MINT);
@@ -123,7 +123,7 @@ class ComputerScreen extends GuiContainer {
         text(
                 !menu.tile.boardFree()
                         ? "Remove cards before the board"
-                        : "Install rated 4-bit parts",
+                        : "Match CPU, GPU and RAM to board",
                 10,
                 129,
                 SOFT);
@@ -144,7 +144,7 @@ class ComputerScreen extends GuiContainer {
         renderHoveredToolTip(x, y);
         if (x - guiLeft >= 220 && x - guiLeft < 269 && y - guiTop >= 170 && y - guiTop < 190)
             drawHoveringText(
-                    "Server pool   " + v[16] + " B free   R " + v[17] + " / W " + v[18] + " B/s",
+                    "Server pool   " + Units.memory(v[16])+" free   R " + v[17] + " / W " + v[18] + " B/s",
                     x,
                     y);
     }
