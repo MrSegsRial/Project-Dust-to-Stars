@@ -67,7 +67,7 @@ final class PipeGraph {
     private final Map<Use, Map<BlockPos, List<Port>>> routes = new EnumMap<>(Use.class);
     private final Set<BlockPos> watched = new HashSet<>();
     private final Set<Long> chunks = new HashSet<>();
-    private long stamp;
+    private long stamp; long rebuilds;
 
     private void watch(BlockPos p) {
         watched.add(p);
@@ -95,7 +95,7 @@ final class PipeGraph {
         if (result != null) return result;
         result = new ArrayList<>();
         watch(source);
-        ++stamp;
+        ++stamp;rebuilds++;
         ArrayDeque<Node> queue = new ArrayDeque<>();
         for (EnumFacing f : EnumFacing.values()) {
             BlockPos p = source.offset(f);

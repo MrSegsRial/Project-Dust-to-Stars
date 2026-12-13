@@ -141,9 +141,11 @@ final class PowerGrid {
         for (BlockPos p : positions) meters.remove(p);
     }
 
+    long rebuilds;
     private List<Route> find(World world, BlockPos start, int tier) {
         Wiring wiring = routes.get(start);
         if (wiring != null) return wiring.links;
+        rebuilds++;
         wiring = new Wiring();
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<Path> queue = new ArrayDeque<>();

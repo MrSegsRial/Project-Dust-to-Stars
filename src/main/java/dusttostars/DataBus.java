@@ -52,7 +52,9 @@ final class DataBus {
         for (Network n : new HashSet<>(members.values())) if (n.chunks.contains(key)) remove(n);
     }
 
+    long rebuilds;
     private Network discover(World w, BlockPos start) {
+        rebuilds++;
         Network n = new Network();
         Deque<BlockPos> q = new ArrayDeque<>();
         q.add(start);

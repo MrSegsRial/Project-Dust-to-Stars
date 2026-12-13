@@ -107,7 +107,7 @@ public final class FactoryWorld implements IWorldEventListener {
  private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
-    private static FactoryWorld get(World w) {
+    static FactoryWorld get(World w) {
         return worlds.computeIfAbsent(
                 w,
                 world -> {
@@ -209,14 +209,17 @@ public final class FactoryWorld implements IWorldEventListener {
         FactoryWorld f = worlds.get(event.getWorld());
         if (f == null) return;
         ChunkPos pos = event.getChunk().getPos();
-        long key = ChunkPos.asLong(pos.x, pos.z);
+        boundary(f,pos,event instanceof ChunkEvent.Unload);}
+ static long[] counters(World w){FactoryWorld f=get(w);return new long[]{f.grid.rebuilds,f.bus.rebuilds,f.items.rebuilds,f.fluid.rebuilds+f.petroleum.rebuilds};}
+ static void boundary(FactoryWorld f,ChunkPos pos,boolean unloading){
+ long key = ChunkPos.asLong(pos.x,pos.z);
         f.bus.chunk(key);
         f.grid.chunk(key);
         f.petroleum.chunk(key);
         f.fluid.chunk(key);
         f.items.chunk(key);
         f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);
-        if (event instanceof ChunkEvent.Unload) {
+        if (unloading) {
             f.regions.remove(key);
             f.lastVent.remove(key);
         }
