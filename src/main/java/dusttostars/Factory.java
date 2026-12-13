@@ -67,9 +67,14 @@ final class Factory {
                                 .setRegistryName(DustToStars.ID, "reinforced_casing")
                                 .setTranslationKey("dusttostars.reinforced_casing"),
                 IMPROVED = new Kiln(true, "improved_steel_smelter"));
-        sulfurOre=new Block(Material.ROCK).setHardness(2.5f).setResistance(5).setCreativeTab(DustToStars.TAB)
-                .setRegistryName(DustToStars.ID,"sulfur_ore").setTranslationKey("dusttostars.sulfur_ore");
-        sulfurOre.setHarvestLevel("pickaxe",1);
+        sulfurOre =
+                new Block(Material.ROCK)
+                        .setHardness(2.5f)
+                        .setResistance(5)
+                        .setCreativeTab(DustToStars.TAB)
+                        .setRegistryName(DustToStars.ID, "sulfur_ore")
+                        .setTranslationKey("dusttostars.sulfur_ore");
+        sulfurOre.setHarvestLevel("pickaxe", 1);
         blocks.add(sulfurOre);
         Electrical.register(blocks);
         Plant.register(blocks);
@@ -116,7 +121,8 @@ final class Factory {
 
     static void tiles() {
         Electrical.tiles();
-        GameRegistry.registerTileEntity(Quarry.Tile.class, new ResourceLocation("dusttostars:quarry"));
+        GameRegistry.registerTileEntity(
+                Quarry.Tile.class, new ResourceLocation("dusttostars:quarry"));
         GameRegistry.registerTileEntity(
                 FactoryBlock.Large.class, new ResourceLocation("dusttostars:large"));
         GameRegistry.registerTileEntity(Plant.class, new ResourceLocation("dusttostars:plant"));

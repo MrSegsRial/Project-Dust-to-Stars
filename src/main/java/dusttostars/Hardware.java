@@ -94,8 +94,10 @@ final class Hardware extends Item {
                 case "liquid_cooler":
                     hint = "720 W cooling / 16 W draw";
                     break;
-                case "sulfur":hint="Wash sulfur ore in an Electric Ore Washer";break;
-case "silica_dust":
+                case "sulfur":
+                    hint = "Wash sulfur ore in an Electric Ore Washer";
+                    break;
+                case "silica_dust":
                     hint = "Crush Nether Quartz in either crusher";
                     break;
                 case "raw_silicon":

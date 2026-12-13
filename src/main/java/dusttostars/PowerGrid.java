@@ -154,7 +154,14 @@ final class PowerGrid {
 
     private static class Neighbors {
         final List<Edge> edges = new ArrayList<>(3);
-        final Set<Long> chunks = new HashSet<>();
+        // The six faces touch at most three chunks. Reuse these keys on each route rebuild.
+        final Long[] chunks = new Long[3];
+        int size;
+
+        void watch(long key) {
+            for (int i = 0; i < size; i++) if (chunks[i] == key) return;
+            chunks[size++] = key;
+        }
     }
 
     private final Map<BlockPos, Neighbors> local = new HashMap<>();
@@ -190,7 +197,7 @@ final class PowerGrid {
         for (EnumFacing f : SIDES) {
             BlockPos p = pos.offset(f);
             long k = key(p);
-            n.chunks.add(k);
+            n.watch(k);
             watched.computeIfAbsent(k, x -> new HashSet<>()).add(p);
             if (!w.isBlockLoaded(p)) continue;
             Block b = w.getBlockState(p).getBlock();
@@ -215,7 +222,7 @@ final class PowerGrid {
             while (!queue.isEmpty()) {
                 Path path = queue.remove();
                 Neighbors n = around(w, path.pos);
-                wiring.chunks.addAll(n.chunks);
+                for (int i = 0; i < n.size; i++) wiring.chunks.add(n.chunks[i]);
                 for (Edge e : n.edges) {
                     if (e.wire != null) {
                         if (e.wire.tier != tier || e.wire.seen == rebuilds) continue;

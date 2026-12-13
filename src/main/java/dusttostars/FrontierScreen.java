@@ -38,13 +38,16 @@ final class FrontierScreen extends GuiContainer {
         drawDefaultBackground();
         super.drawScreen(x, y, partial);
         renderHoveredToolTip(x, y);
-        if(m.plant!=null&&m.plant.tank()){
-            int u=x-guiLeft-9,w=y-guiTop-36;
-            if(u>=0&&u<220&&w>=0&&w<85){
-                net.minecraftforge.fluids.FluidStack a=m.plant.bank().slots[u/110+2*(w/17)];
-                if(a!=null)drawHoveringText(a.getLocalizedName()+"  "+a.amount+" mB",x,y);
+        if (m.plant != null && m.plant.tank()) {
+            int u = x - guiLeft - 9, w = y - guiTop - 36;
+            if (u >= 0 && u < 220 && w >= 0 && w < 85) {
+                net.minecraftforge.fluids.FluidStack a =
+                        m.plant.bank().slots[u / 110 + 2 * (w / 17)];
+                if (a != null)
+                    drawHoveringText(a.getLocalizedName() + "  " + a.amount + " mB", x, y);
             }
-            if(u>=153&&w>=-16&&w<0)drawHoveringText("Send to receiving tanks via steel pipes",x,y);
+            if (u >= 153 && w >= -16 && w < 0)
+                drawHoveringText("Send to receiving tanks via steel pipes", x, y);
         }
     }
 
@@ -99,18 +102,37 @@ final class FrontierScreen extends GuiContainer {
             return;
         }
         if (m.plant.tank()) {
-            FluidBank bank=m.plant.bank();
-            text(v[4]==7?"Check structure":v[4]==2?"Research locked":bank.large()?bank.used+" / 1024000 mB":"32000 mB each",9,23,GOLD);
-            text(bank.export?"[Send ON]":"[Send OFF]",164,23,CYAN);
-            for(int i=0;i<10;i++){
-                int u=9+i%2*110,w=36+i/2*17;
-                net.minecraftforge.fluids.FluidStack a=bank.slots[i];
-                if(a==null){text("Empty",u,w,DIM);continue;}
-                FluidBadge.draw(a,u,w);
-                String count=" "+a.amount;
-                String name=fontRenderer.trimStringToWidth(a.getLocalizedName(),86-fontRenderer.getStringWidth(count));
-                text(name+count,u+15,w,LIGHT);
-                bar(u+15,w+10,86,a.amount,bank.large()?FluidBank.SHARED:FluidBank.SMALL,CYAN);
+            FluidBank bank = m.plant.bank();
+            text(
+                    v[4] == 7
+                            ? "Check structure"
+                            : v[4] == 2
+                                    ? "Research locked"
+                                    : bank.large() ? bank.used + " / 1024000 mB" : "32000 mB each",
+                    9,
+                    23,
+                    GOLD);
+            text(bank.export ? "[Send ON]" : "[Send OFF]", 164, 23, CYAN);
+            for (int i = 0; i < 10; i++) {
+                int u = 9 + i % 2 * 110, w = 36 + i / 2 * 17;
+                net.minecraftforge.fluids.FluidStack a = bank.slots[i];
+                if (a == null) {
+                    text("Empty", u, w, DIM);
+                    continue;
+                }
+                FluidBadge.draw(a, u, w);
+                String count = " " + a.amount;
+                String name =
+                        fontRenderer.trimStringToWidth(
+                                a.getLocalizedName(), 86 - fontRenderer.getStringWidth(count));
+                text(name + count, u + 15, w, LIGHT);
+                bar(
+                        u + 15,
+                        w + 10,
+                        86,
+                        a.amount,
+                        bank.large() ? FluidBank.SHARED : FluidBank.SMALL,
+                        CYAN);
             }
             return;
         }
@@ -152,8 +174,15 @@ final class FrontierScreen extends GuiContainer {
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
         int dx = x - guiLeft - 9, dy = y - guiTop - 84;
-        if(m.plant!=null&&m.plant.tank()&&b==0&&dx>=153&&dx<216&&dy>=-64&&dy<-49){
-            mc.playerController.sendEnchantPacket(m.windowId,5);return;
+        if (m.plant != null
+                && m.plant.tank()
+                && b == 0
+                && dx >= 153
+                && dx < 216
+                && dy >= -64
+                && dy < -49) {
+            mc.playerController.sendEnchantPacket(m.windowId, 5);
+            return;
         }
         if (m.id.equals(Fabrication.PHOTO) && b == 0 && dx >= 0 && dx < 216 && dy >= 0 && dy < 15) {
             mc.playerController.sendEnchantPacket(m.windowId, dx / 54);

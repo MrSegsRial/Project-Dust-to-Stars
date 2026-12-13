@@ -213,38 +213,55 @@ final class Petroleum {
         }
 
         public int fill(FluidStack s, boolean commit) {
-            if (!ready()||s==null||s.amount<=0)return 0;
-            if(t.tank())return t.bank().add(s.getFluid(),s.tag,s.amount,commit);
-            if(s.tag!=null)return 0;
-            if(t.id().equals(Fabrication.GAS)){
-                if(s.getFluid()!=FluidRegistry.WATER)return 0;
-                int n=Math.min(s.amount,Industry.WATER-t.water);
-                if(commit&&n>0){t.water+=n;t.markDirty();t.wake();}
+            if (!ready() || s == null || s.amount <= 0) return 0;
+            if (t.tank()) return t.bank().add(s.getFluid(), s.tag, s.amount, commit);
+            if (s.tag != null) return 0;
+            if (t.id().equals(Fabrication.GAS)) {
+                if (s.getFluid() != FluidRegistry.WATER) return 0;
+                int n = Math.min(s.amount, Industry.WATER - t.water);
+                if (commit && n > 0) {
+                    t.water += n;
+                    t.markDirty();
+                    t.wake();
+                }
                 return n;
             }
-            for(Fuel f:fuels)if(s.getFluid()==fluids[f.channel]&&t.acceptsSupply(f)){
-                int n=Math.min(s.amount,t.capacity()-t.fuelVolume());
-                if(commit&&n>0){t.intake[f.channel]+=n;t.fuelChannel=f.channel;t.markDirty();t.wake();}
-                return n;
-            }
+            for (Fuel f : fuels)
+                if (s.getFluid() == fluids[f.channel] && t.acceptsSupply(f)) {
+                    int n = Math.min(s.amount, t.capacity() - t.fuelVolume());
+                    if (commit && n > 0) {
+                        t.intake[f.channel] += n;
+                        t.fuelChannel = f.channel;
+                        t.markDirty();
+                        t.wake();
+                    }
+                    return n;
+                }
             return 0;
         }
 
-        public FluidStack drain(FluidStack s,boolean commit){
-            if(!ready()||s==null||s.amount<=0)return null;
-            if(t.tank())return t.bank().drain(s,s.amount,commit);
-            if(!t.id().equals(Fabrication.GAS)||s.tag!=null)return null;
-            for(int i=HYDROGEN;i<=OXYGEN;i++)if(s.getFluid()==fluids[i]&&t.fluids[i]>0){
-                int n=Math.min(s.amount,t.fluids[i]);
-                if(commit){t.fluids[i]-=n;t.wake();t.markDirty();}
-                return new FluidStack(fluids[i],n);
-            }
+        public FluidStack drain(FluidStack s, boolean commit) {
+            if (!ready() || s == null || s.amount <= 0) return null;
+            if (t.tank()) return t.bank().drain(s, s.amount, commit);
+            if (!t.id().equals(Fabrication.GAS) || s.tag != null) return null;
+            for (int i = HYDROGEN; i <= OXYGEN; i++)
+                if (s.getFluid() == fluids[i] && t.fluids[i] > 0) {
+                    int n = Math.min(s.amount, t.fluids[i]);
+                    if (commit) {
+                        t.fluids[i] -= n;
+                        t.wake();
+                        t.markDirty();
+                    }
+                    return new FluidStack(fluids[i], n);
+                }
             return null;
         }
-        public FluidStack drain(int n,boolean commit){
-            if(!ready())return null;
-            if(t.tank())return t.bank().drain(null,n,commit);
-            for(int i=HYDROGEN;i<=OXYGEN;i++)if(t.fluids[i]>0)return drain(new FluidStack(fluids[i],n),commit);
+
+        public FluidStack drain(int n, boolean commit) {
+            if (!ready()) return null;
+            if (t.tank()) return t.bank().drain(null, n, commit);
+            for (int i = HYDROGEN; i <= OXYGEN; i++)
+                if (t.fluids[i] > 0) return drain(new FluidStack(fluids[i], n), commit);
             return null;
         }
     }

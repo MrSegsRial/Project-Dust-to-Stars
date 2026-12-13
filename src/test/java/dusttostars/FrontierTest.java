@@ -170,7 +170,7 @@ public class FrontierTest {
                 1000,
                 new Petroleum.Tank(gas).fill(new FluidStack(FluidRegistry.WATER, 1000), true));
         w.advance(599);
-        assertEquals(599,gas.progress);
+        assertEquals(599, gas.progress);
         w.advance(2);
         assertEquals(2000, tank.amount(7));
         assertEquals(1000, tank.amount(8));

@@ -66,7 +66,9 @@ public class IndustrializationTest {
         batch(refine);
         refine.store(1);
         refine.store(2);
-        assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0, 0, 0}, java.util.stream.IntStream.range(0,Petroleum.COUNT).map(tank::amount).toArray());
+        assertArrayEquals(
+                new int[] {0, 300, 200, 0, 0, 0, 0, 0, 0},
+                java.util.stream.IntStream.range(0, Petroleum.COUNT).map(tank::amount).toArray());
         chem.run(FactoryWorld.grid(w));
         assertEquals(200, chem.pending);
         NBTTagCompound save = chem.writeToNBT(new NBTTagCompound());
@@ -78,7 +80,9 @@ public class IndustrializationTest {
         assertSame(Journal.item("synthetic_rubber"), chem.slots.getStackInSlot(8).getItem());
         for (int n = 0; n < 100; n++) oil.generate();
         assertEquals(120000, oil.power().energy);
-        assertArrayEquals(new int[] {0, 200, 0, 0, 0, 0, 0, 0, 0}, java.util.stream.IntStream.range(0,Petroleum.COUNT).map(tank::amount).toArray());
+        assertArrayEquals(
+                new int[] {0, 200, 0, 0, 0, 0, 0, 0, 0},
+                java.util.stream.IntStream.range(0, Petroleum.COUNT).map(tank::amount).toArray());
     }
 
     @Test

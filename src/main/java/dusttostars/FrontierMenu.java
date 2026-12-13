@@ -33,7 +33,7 @@ final class FrontierMenu extends TelemetryMenu {
         "Check structure",
         "Idle"
     };
-    private int seen=-1;
+    private int seen = -1;
     final ElectricTile tile;
     final Quarry.Tile quarry;
     final Plant plant;
@@ -106,8 +106,17 @@ final class FrontierMenu extends TelemetryMenu {
 
     @Override
     public boolean enchantItem(EntityPlayer p, int n) {
-        if(plant!=null&&plant.tank()&&canInteractWith(p)&&!p.world.isRemote&&n==5&&plant.storageReady()){
-            FluidBank bank=plant.bank();bank.export=!bank.export;bank.changed();plant.wake();return true;
+        if (plant != null
+                && plant.tank()
+                && canInteractWith(p)
+                && !p.world.isRemote
+                && n == 5
+                && plant.storageReady()) {
+            FluidBank bank = plant.bank();
+            bank.export = !bank.export;
+            bank.changed();
+            plant.wake();
+            return true;
         }
         if (!canInteractWith(p)
                 || !id.equals(Fabrication.PHOTO)
@@ -143,14 +152,20 @@ final class FrontierMenu extends TelemetryMenu {
                         : plant.getBlockType() instanceof Heavy && !plant.complete
                                 ? 7
                                 : plant.stop == 0 && !plant.running() ? 8 : plant.stop);
-        if(plant.tank()){
-            FluidBank bank=plant.bank();
-            if(bank.revision!=seen && !listeners.isEmpty()&&(seen<0||plant.getWorld().getTotalWorldTime()%5==0)){
-                seen=bank.revision;
-                net.minecraft.nbt.NBTTagCompound tag=new net.minecraft.nbt.NBTTagCompound();
-                tag.setTag("Compartments",bank.save());
-                for(IContainerListener l:listeners)if(l instanceof EntityPlayerMP)
-                    ((EntityPlayerMP)l).connection.sendPacket(new net.minecraft.network.play.server.SPacketUpdateTileEntity(plant.getPos(),0,tag));
+        if (plant.tank()) {
+            FluidBank bank = plant.bank();
+            if (bank.revision != seen
+                    && !listeners.isEmpty()
+                    && (seen < 0 || plant.getWorld().getTotalWorldTime() % 5 == 0)) {
+                seen = bank.revision;
+                net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+                tag.setTag("Compartments", bank.save());
+                for (IContainerListener l : listeners)
+                    if (l instanceof EntityPlayerMP)
+                        ((EntityPlayerMP) l)
+                                .connection.sendPacket(
+                                        new net.minecraft.network.play.server
+                                                .SPacketUpdateTileEntity(plant.getPos(), 0, tag));
             }
             return;
         }

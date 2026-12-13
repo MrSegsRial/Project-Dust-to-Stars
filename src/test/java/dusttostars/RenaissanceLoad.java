@@ -291,6 +291,8 @@ public class RenaissanceLoad {
         build(name);
         long[] timing = new long[N];
         int worst = 0, slow = 0;
+        long reloadPeak = 0, offPeak = 0;
+        int reloadSlow = 0;
         long initial = retained(), peak = initial, mid = 0;
         PowerGrid grid = FactoryWorld.grid(w);
         for (int i = 0; i < N; i++) {
@@ -320,6 +322,10 @@ public class RenaissanceLoad {
             FactoryWorld.pulse(w);
             grid.tick(w);
             timing[i] = System.nanoTime() - start;
+            if (i > 0 && i % 18000 == 0) {
+                reloadPeak = Math.max(reloadPeak, timing[i]);
+                if (timing[i] > 50000000L) reloadSlow++;
+            } else offPeak = Math.max(offPeak, timing[i]);
             if (timing[i] > timing[worst]) worst = i;
             if (timing[i] > 50000000L) slow++;
             for (ElectricTile t : endpoints) {
@@ -342,6 +348,8 @@ public class RenaissanceLoad {
                         + slow
                         + " neighborhoods "
                         + grid.neighborhoods);
+        System.out.println(
+                "RELOAD maxNs " + reloadPeak + " over50 " + reloadSlow + " otherMaxNs " + offPeak);
         service(true);
         long end = retained();
         long stored = 0;

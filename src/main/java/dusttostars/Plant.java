@@ -422,8 +422,9 @@ public class Plant extends ElectricTile {
         if (intake[channel] >= wanted) return;
         for (PipeGraph.Port port : connections()) {
             Plant source = at(port);
-            if(source==null)continue;
-            int n=source.take(channel,wanted-intake[channel]);if(n==0)continue;
+            if (source == null) continue;
+            int n = source.take(channel, wanted - intake[channel]);
+            if (n == 0) continue;
             intake[channel] += n;
 
             markDirty();
@@ -470,33 +471,57 @@ public class Plant extends ElectricTile {
                 ((Heavy) getBlockType()).level(world, pos, level);
             }
         }
-        active(bank().used>0);
+        active(bank().used > 0);
     }
 
     private FluidBank bank;
-    FluidBank bank(){
-        if(bank==null){
-            bank=new FluidBank(this);
+
+    FluidBank bank() {
+        if (bank == null) {
+            bank = new FluidBank(this);
             // Convert legacy indexed compartments only once, after the block has a world.
-            if(water>0){bank.add(fluid(-1),null,water,true);water=0;}
-            for(int i=0;i<fluids.length;i++)if(fluids[i]>0){
-                bank.add(fluid(i),null,fluids[i],true);fluids[i]=0;
+            if (water > 0) {
+                bank.add(fluid(-1), null, water, true);
+                water = 0;
             }
+            for (int i = 0; i < fluids.length; i++)
+                if (fluids[i] > 0) {
+                    bank.add(fluid(i), null, fluids[i], true);
+                    fluids[i] = 0;
+                }
         }
         return bank;
     }
-    static net.minecraftforge.fluids.Fluid fluid(int channel){
-        return channel<0?net.minecraftforge.fluids.FluidRegistry.WATER:Petroleum.fluids[channel];
+
+    static net.minecraftforge.fluids.Fluid fluid(int channel) {
+        return channel < 0
+                ? net.minecraftforge.fluids.FluidRegistry.WATER
+                : Petroleum.fluids[channel];
     }
-    int amount(int c){return tank()?bank().amount(fluid(c)):c<0?water:fluids[c];}
-    int take(int c,int n){
-        if(tank())return bank().take(bank().index(fluid(c),null),n);
-        int moved=Math.min(n,fluids[c]);fluids[c]-=moved;if(moved>0)markDirty();return moved;
+
+    int amount(int c) {
+        return tank() ? bank().amount(fluid(c)) : c < 0 ? water : fluids[c];
     }
-    int accept(int c,int n,boolean commit){return bank().add(fluid(c),null,n,commit);}
-    @Override public void onDataPacket(net.minecraft.network.NetworkManager net,net.minecraft.network.play.server.SPacketUpdateTileEntity packet){
-        if(packet.getNbtCompound().hasKey("Compartments"))bank().load(packet.getNbtCompound().getCompoundTag("Compartments"));
-        else super.onDataPacket(net,packet);
+
+    int take(int c, int n) {
+        if (tank()) return bank().take(bank().index(fluid(c), null), n);
+        int moved = Math.min(n, fluids[c]);
+        fluids[c] -= moved;
+        if (moved > 0) markDirty();
+        return moved;
+    }
+
+    int accept(int c, int n, boolean commit) {
+        return bank().add(fluid(c), null, n, commit);
+    }
+
+    @Override
+    public void onDataPacket(
+            net.minecraft.network.NetworkManager net,
+            net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
+        if (packet.getNbtCompound().hasKey("Compartments"))
+            bank().load(packet.getNbtCompound().getCompoundTag("Compartments"));
+        else super.onDataPacket(net, packet);
     }
 
     boolean tank() {
@@ -504,11 +529,13 @@ public class Plant extends ElectricTile {
     }
 
     int remaining(int channel) {
-        return bank().large()?FluidBank.SHARED-bank().used:bank().room(bank().index(fluid(channel),null));
+        return bank().large()
+                ? FluidBank.SHARED - bank().used
+                : bank().room(bank().index(fluid(channel), null));
     }
 
     boolean storageReady() {
-        return !(id().equals(Fabrication.TANK) || id().equals(Fabrication.GAS))
+        return !(tank() || id().equals(Fabrication.GAS))
                 || allowed(id()) && structure();
     }
 
@@ -529,8 +556,9 @@ public class Plant extends ElectricTile {
         int remaining = qty;
         for (PipeGraph.Port port : links) {
             Plant source = at(port);
-            if(source==null)continue;
-            int take=source.take(channel,remaining);if(take==0)continue;
+            if (source == null) continue;
+            int take = source.take(channel, remaining);
+            if (take == 0) continue;
 
             remaining -= take;
             if (remaining == 0) return true;
@@ -560,7 +588,7 @@ public class Plant extends ElectricTile {
         for (PipeGraph.Port port : connections()) {
             Plant t = at(port);
             if (t == null || !t.tank()) continue;
-            int n=t.accept(channel,fluids[channel],true);
+            int n = t.accept(channel, fluids[channel], true);
             if (n > 0) {
 
                 fluids[channel] -= n;
@@ -676,9 +704,9 @@ public class Plant extends ElectricTile {
                 tungsten(all, "plate", "sheet", 1);
             }
             if (kind == MachineKind.CUTTER) tungsten(all, "rod", "wire", 2);
-            if(kind==MachineKind.WASHER){
-                Electronics.Recipe sulfur=output("sulfur",3);
-                sulfur.inputs.put("sulfur_ore",1);
+            if (kind == MachineKind.WASHER) {
+                Electronics.Recipe sulfur = output("sulfur", 3);
+                sulfur.inputs.put("sulfur_ore", 1);
                 all.add(sulfur);
             }
             machines.put("electric_" + kind.id.replace("steam_", ""), all.toArray(NONE));
@@ -746,7 +774,8 @@ public class Plant extends ElectricTile {
     boolean run(PowerGrid grid) {
         if (tank()) {
             if (!storageReady()) return waitForInput();
-            indicate();bank().route(grid);
+            indicate();
+            bank().route(grid);
             return false;
         }
         if (!structure() || !allowed(id())) return waitForInput();
@@ -910,7 +939,7 @@ public class Plant extends ElectricTile {
 
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound n) {
-        if(bank!=null)n.setTag("Compartments",bank.save());
+        if (bank != null) n.setTag("Compartments", bank.save());
         n.setIntArray("OilChannels", fluids.clone());
         n.setIntArray("LiquidInput", intake.clone());
         n.setLong("BurnCredit", credit);
@@ -927,7 +956,11 @@ public class Plant extends ElectricTile {
     @Override
     public void readFromNBT(NBTTagCompound n) {
         super.readFromNBT(n);
-        bank=null;if(n.hasKey("Compartments")){bank=new FluidBank(this);bank.load(n.getCompoundTag("Compartments"));}
+        bank = null;
+        if (n.hasKey("Compartments")) {
+            bank = new FluidBank(this);
+            bank.load(n.getCompoundTag("Compartments"));
+        }
         int[] data = n.getIntArray("OilChannels");
         int[] input = n.getIntArray("LiquidInput");
         for (int i = 0; i < fluids.length; i++) {
