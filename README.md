@@ -1,10 +1,17 @@
-# Project Dust to Stars v0.2.6
+# Project Dust to Stars v0.2.7
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
 In Creative mode, look for the Project Dust to Stars tab with the primitive steam boiler icon. It contains all the mod’s blocks, tools and materials.
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
+
+## Industrial Refinement · v0.2.7
+
+The Industrial Boiler produces 1,200 mB/s of steam or heats oil for the Oil Refinery. Use a Chemical Processor to make Aether-G or Flux-D additives before blending performance fuels in the Chemical Mixer. Set the S.T.G. generator to **Performance fuel intake** to reserve the base fuel for the mixer.
+
+- [Production line and additive recipes](INDUSTRIALIZATION.md#industrial-refinement)
+- [Changes, save compatibility and verification](CHANGELOG-0.2.7.md)
 
 ## Heavy Industry · v0.2.6
 
@@ -22,7 +29,7 @@ Oil is finite in this build, including natural fields from v0.2.4. Use the Oil D
 - [Changes, fixes, migration and verification checklist](CHANGELOG-0.2.5.md)
 - [Previous v0.2.5 performance report and reproduction steps](PERFORMANCE-0.2.5.md)
 
-Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.6.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
+Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.7.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
 
 - [Research and manufacturing handbook](INDUSTRIALIZATION.md) covers every technology, analysis, new recipe and factory connection.
 - [Release notes and test results](CHANGELOG-0.2.4.md) include upgrade checks and limitations.
@@ -391,7 +398,7 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.6.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.7.jar` in the Minecraft mods folder.
 
 The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 

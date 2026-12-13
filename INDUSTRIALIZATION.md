@@ -1,4 +1,4 @@
-# Research and manufacturing handbook · v0.2.6
+# Research and manufacturing handbook · v0.2.7
 
 ## First shift
 
@@ -62,6 +62,12 @@ SD columns use Material / Engineering / Computational order. Hardware columns li
 | 8-bit Hardware Manufacturing | Foundations of 8-bit Computing, Automated Electronics, Advanced Power Systems | 400 / 320 / 256 | 950 | 512 | 600 | 100 / 160 / 300 |
 | Underground Oil Surveying | Petroleum Science | 160 / 80 / 96 | Any | 192 | 360 | 50 / 70 / 20 |
 | Tungsten Metallurgy | 8-bit Hardware Manufacturing | 1000 / 700 / 512 | 850 | 1024 | 600 | 180 / 200 / 300 |
+| Advanced Steam Engineering | Industrial Manufacturing, Oil Extraction and Processing | 180 / 110 / 128 | Any | 256 | 420 | 60 / 80 / 40 |
+| Industrial Fluid Handling | Advanced Steam Engineering | 220 / 145 / 128 | Any | 256 | 456 | 75 / 100 / 56 |
+| Petroleum Refinement | Industrial Fluid Handling, Synthetic Materials, Advanced Circuit Design | 260 / 180 / 256 | Any | 512 | 492 | 90 / 120 / 72 |
+| Compression Ignition Technology | Petroleum Refinement, Precision Engineering | 300 / 215 / 256 | Any | 512 | 528 | 105 / 140 / 88 |
+| Advanced Chemical Processing | Petroleum Refinement, Precision Engineering | 340 / 250 / 256 | Any | 512 | 564 | 120 / 160 / 104 |
+| High-Performance Fuels | Advanced Chemical Processing, Compression Ignition Technology, Advanced Power Systems | 380 / 285 / 256 | Any | 512 | 600 | 135 / 180 / 120 |
 
 ## Storage upgrades
 
@@ -85,7 +91,8 @@ Industrial Cable carries 4,800 W per segment. Industrial Energy Storage holds 60
 | Generator | Output | Fuel at full load |
 |---|---|---|
 | Coal Generator | 600 W | 1 coal per 15 s or coke per 30 s |
-| Crude Oil Generator | 1,200 W | 100 mB Industrial Fuel per 5 s |
+| S.T.G-01A | 1,200 W | 20 mB/s gasoline or 13⅓ mB/s Performance Gas Fuel |
+| S.T.G-01B | 1,800 W | 12 mB/s diesel or 8 mB/s Performance Diesel Fuel |
 | Industrial Steam Turbine | 2,400 W | 600 mB/s steam via Bronze Pipe, equivalent to six default boilers at full output |
 
 Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generation enabled. Each chunk has a one-in-five chance of a placement attempt. Leave the deposit intact and put an Oil Extractor directly above it. Each field has a finite supply. Its underground blocks and any surface seep draw from the same pool.
@@ -98,17 +105,75 @@ Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generati
 4. Put the Oil Extractor on the surface in that column. Keep one empty block above it for the beam. You can also use the original direct seep connection. Connect power and fluid pipes at the base. The well needs no tunnel. A standard field supplies 1,000 buckets. Fields generated with a seep supply 2,000. Each completed batch debits 500 mB. Working several wells shortens the field's lifetime. Connect steel pipes to drain the local buffer.
 5. Natural v0.2.4 deposits use the original seed and coordinates and start with the standard allowance when first detected or tapped. There is no terrain regeneration. Old artificial deposits away from a natural field cannot produce oil. Depleted records persist. Deposit and seep items cannot be placed.
 
-Connect the following machines to a shared Steel Fluid Pipe. The three channels stay separate. Each Industrial Fluid Tank buffers 32,000 mB per channel. Provide outlets for both processor products to prevent backpressure. The machines below use 320 W each and take two seconds per batch.
+Connect the following machines to a shared Steel Fluid Pipe. Seven petroleum channels stay separate. Water uses a separate bronze connection. Each Industrial Fluid Tank buffers 32,000 mB per channel. Provide outlets for both processor products to prevent backpressure. The machines below use 320 W each and take two seconds per batch.
 
 | Machine | Consumes | Produces |
 |---|---|---|
 | Oil Extractor | Power over a deposit | 500 mB crude |
-| Primitive Chemical Processor | 500 mB crude | 300 mB industrial fuel and 200 mB feedstock |
+| Primitive Chemical Processor | 500 mB crude | 300 mB gasoline and 200 mB feedstock |
 | Primitive Chemical Processor in synthesis mode or Chemical Processor | 200 mB feedstock | 4 Plastic or 4 Synthetic Rubber, selected in its menu |
 
-Place the Primitive Chemical Processor once in a clear 2 × 2 × 1 space. When you face the machine, its second column extends to your left. Attach cables, fluid pipes and item logistics to the controller at the lower right. Select refining in the menu to split crude. After **Synthetic Materials**, select plastic or rubber in the same menu. Feedstock can come from the local buffer or the connected network. Changing modes returns any reserved fluid to its channel and restarts progress. Drain the industrial fuel so the next batch can fit.
+Place the Primitive Chemical Processor once in a clear 2 × 2 × 1 space. When you face the machine, its second column extends to your left. Attach cables, fluid pipes and item logistics to the controller at the lower right. Select refining in the menu to split crude. After **Synthetic Materials**, select plastic or rubber in the same menu. Feedstock can come from the local buffer or the connected network. Changing modes returns any reserved fluid to its channel and restarts progress. Drain the gasoline so the next batch can fit.
+
+## Industrial refinement
+
+### Steam and water
+
+Place an Industrial Pump over a still water block and connect Industrial Cable. It supplies up to 4,000 mB/s through bronze pipes and draws 160 W only when delivering water. A connected Industrial Fluid Tank holds 32,000 mB of water in addition to its separate petroleum channels. Check that the destination has space before troubleshooting power.
+
+Place the Industrial Boiler once with two blocks of width, three of height and two of depth clear. Facing its front, leave space to your left and behind the controller. Attach lines to the controller. Connect bronze pipes for steam and water, steel fluid pipes for crude and liquid fuel, and item pipes for furnace fuel. Extract empty fuel containers at the output slot. Solid fuel is used first. A furnace burn tick supplies 20 J in this model.
+
+Use the arrows or **Search** to switch modes. Switching restarts progress. Stored inputs remain available.
+
+| Mode | Consumes | Produces | Energy |
+|---|---|---|---|
+| Steam Production | 120 mB/s water | 1,200 mB/s steam | 6,000 J/s of fuel |
+| Oil Heating | 1,000 mB crude | 1,000 mB heated crude in 7 s | 5,600 J of fuel |
+| Electric Heating Tower | 1,000 mB crude | 1,000 mB heated crude in 5 s | 700 W for 5 s, or 3,500 J |
+
+The tower processes 40% more oil per second and 60% more per joule. Heated crude is its own fluid. It stays heated while stored. A boiler can supply two Industrial Steam Turbines if the line has sufficient water and fuel.
+
+### Petroleum line
+
+1. Supply the Oil Extractor over a finite field. Use steel fluid pipes to connect an oil heater, the Oil Refinery and an Industrial Fluid Tank. Use industrial electrical cables for each powered machine.
+2. The refinery consumes 1,000 mB heated crude over five seconds at 800 W. Each batch yields 400 mB gasoline, 350 mB diesel and 250 mB chemical feedstock. Drain all three channels to avoid a blocked output.
+3. Unlock High-Performance Fuels. Craft Fuel Catalyst at the Electronics Workbench. In the **Chemical Processor**, select the additive recipe. The Primitive Chemical Processor can supply plastic and rubber for this step.
+4. Route the additive output to the Chemical Mixer with item pipes. Connect the shared steel fluid line. Search for the corresponding blend. Both blends consume **640 W for 10 seconds**, or **6,400 J**. The input slot consumes one additive at completion. Base fuel alone cannot start a batch.
+5. On a shared fuel line, select **Performance fuel intake** on the generator to leave standard fuel for the mixer. Intake selection controls new deliveries. Fuel already accepted can finish burning. The default accepts both compatible grades. Use separate generators for the two families.
+
+| Machine | Inputs per batch | Output |
+|---|---|---|
+| Chemical Processor | 200 mB feedstock, 1 Fuel Catalyst, 1 Plastic | 2 Aether-G Additives |
+| Chemical Processor | 200 mB feedstock, 1 Fuel Catalyst, 1 Synthetic Rubber | 2 Flux-D Additives |
+| Chemical Mixer | 900 mB gasoline, 100 mB feedstock, 1 Aether-G | 1,000 mB Performance Gas Fuel |
+| Chemical Mixer | 900 mB diesel, 100 mB feedstock, 1 Flux-D | 1,000 mB Performance Diesel Fuel |
+
+These are fictional in-game recipes. The extra energy requires fresh materials from outside the electrical network. Neither generator produces oil, feedstock or additives.
+
+| Engine | Tank | Fuel | J per bucket | Full-load rate |
+|---|---:|---|---:|---:|
+| S.T.G-01A | 8,000 mB | Gasoline | 60,000 | 20 mB/s |
+| S.T.G-01A | 8,000 mB | Performance Gas Fuel | 90,000 | 13⅓ mB/s |
+| S.T.G-01B | 12,000 mB | Diesel | 150,000 | 12 mB/s |
+| S.T.G-01B | 12,000 mB | Performance Diesel Fuel | 225,000 | 8 mB/s |
+
+Both grades deliver the same rated power within a family. Performance grades run 50% longer. Steel pipes draw fuel in small batches on demand. Compatible Forge fluid inputs can fill the internal buffer. Stored fuel energy carries over across ticks and saves.
+
+### Electronics Workbench additions
+
+| Output | Research | Ingredients |
+|---|---|---|
+| Industrial Boiler | Advanced Steam Engineering | 2 × Primitive Steam Boiler, 4 × Reinforced Casing, 8 × Steel Plate, 6 × Bronze Pipe, 4 × Steel Fluid Pipe, 2 × Bronze Valve |
+| Industrial Pump | Industrial Fluid Handling | 1 × Industrial Casing, 2 × Bronze Pump, 1 × Steel Rotor, 4 × Copper Coil, 2 × Industrial Cable |
+| Heating Tower | Petroleum Refinement | 2 × Industrial Casing, 6 × Steel Fluid Pipe, 4 × Insulated Coil, 1 × Electric Furnace, 1 × Logic Board |
+| Oil Refinery | Petroleum Refinement | 1 × Primitive Chemical Processor, 3 × Industrial Casing, 8 × Steel Fluid Pipe, 2 × Insulated Coil, 2 × Logic Board |
+| S.T.G-01B | Compression Ignition Technology | 1 × S.T.G-01A, 2 × Industrial Casing, 4 × Precision Bearing, 2 × Hardened Shaft, 4 × Insulated Coil, 2 × Logic Board |
+| Chemical Mixer | Advanced Chemical Processing | 1 × Electric Mixer, 2 × Industrial Casing, 6 × Steel Fluid Pipe, 2 × Precision Bearing, 2 × Logic Board |
+| Fuel Catalyst | High-Performance Fuels | 2 × Coke Residue, 1 × Coal Dust, 1 × Copper Dust |
 
 ## Tungsten metallurgy
+
+Open **Layers** on the P.E.B.F-01. Click a layer or press 1–4 to display its top view. The bottom edge faces the player. Back or Escape returns to production.
 
 1. Complete **8-bit Hardware Manufacturing**, then **Tungsten Metallurgy**. Use the Electronics Workbench to assemble a **P.E.B.F-01** from 4 Industrial Casings, 4 Precision Bearings, 4 Insulated Coils, 4 Logic Boards, 4 Industrial Cables, 8 Dense Steel Plates and 2 Electric Furnaces.
 2. Build a solid 3 × 4 × 3 structure. Place the controller facing outward in the middle of the bottom front row. Fill the remaining 35 positions, including the core, with Reinforced Casings. The shape forms automatically. Each layer below is a top view with the front at the bottom.
@@ -120,7 +185,7 @@ RRR       RRR        RRR      RRR
 RCR       RRR        RRR      RRR
 ```
 
-3. Connect power and item pipes directly to C. Use Industrial Cable for 3,200 W. A continuous supply of one Industrial Steam Turbine and one fueled Crude Oil Generator gives 3,600 W. Each ore takes 600 ticks at full supply and uses 96,000 J. You can remove a casing to pause and replace it to resume. Keep the controller in place to retain progress.
+3. Connect power and item pipes directly to C. Use Industrial Cable for 3,200 W. A continuous supply of one Industrial Steam Turbine and one fueled S.T.G-01A gives 3,600 W. Each ore takes 600 ticks at full supply and uses 96,000 J. You can remove a casing to pause and replace it to resume. Keep the controller in place to retain progress.
 4. Feed Tungsten Ore directly. Steam processing, ordinary furnaces, washing and crushing cannot refine it. Existing tungsten dust stays in your save. It has no smelting recipe.
 5. Use the Electric Press for a plate, the Electric Roller for two rods per ingot or one sheet per plate, and the Electric Wire Cutter for two wires per rod. The Industrial Assembly Machine makes one gear from four ingots and a plate. All require Tungsten Metallurgy.
 
@@ -217,7 +282,7 @@ Unlock **Precision Engineering** and connect electricity. Each batch uses 320 W 
 | 1 × Industrial Fluid Tank | Petroleum Science | 6 × Steel Plate, 1 × Reinforced Casing, 2 × Steel Fluid Pipe |
 | 1 × Oil Extractor | Oil Extraction and Processing | 1 × Reinforced Casing, 1 × Bronze Pump, 2 × Steel Gear, 2 × Steel Fluid Pipe, 1 × Industrial Cable |
 | 1 × Primitive Chemical Processor | Oil Extraction and Processing | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Copper Coil, 1 × Industrial Cable |
-| 1 × Crude Oil Generator | Oil Extraction and Processing | 1 × Coal Generator, 3 × Steel Fluid Pipe, 2 × Steel Gear, 2 × Copper Coil |
+| 1 × S.T.G-01A | Oil Extraction and Processing | 1 × Coal Generator, 3 × Steel Fluid Pipe, 2 × Steel Gear, 2 × Copper Coil |
 | 1 × Chemical Processor | Synthetic Materials | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Glass, 2 × Copper Coil |
 | 4 × Industrial Alloy | Advanced Metallurgy | 3 × Steel Dust, 1 × Bronze Dust |
 | 2 × Hardened Shaft | Advanced Metallurgy | 1 × Industrial Alloy, 2 × Steel Rod |
