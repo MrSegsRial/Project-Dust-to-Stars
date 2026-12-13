@@ -85,7 +85,7 @@ final class DriveScreen extends GuiContainer {
         if (HardDisk.valid(stack)) {
             HardDisk d = (HardDisk) stack.getItem();
             text(
-                    (d.read >= 8192 ? "SSD" : "HDD")
+                    (d.read >= 8192 && d.capacity < 262144 ? "SSD" : "HDD")
                             + "   "
                             + Units.memory(d.capacity - d.free(stack))
                             + "/"

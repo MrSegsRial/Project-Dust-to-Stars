@@ -22,17 +22,29 @@ public class QuarryTest {
     final BlockPos p = new BlockPos(4, 80, 5);
     ElectricTile battery;
 
-    static void word(DigitalTest rig, ComputerTile c){
-        String[] ids={"expanded_word_motherboard","p16_100","g16_100","m16_16384",null,null,null,"frontier_psu","liquid_cooler"};
-        for(int i=0;i<ids.length;i++)c.parts.setStackInSlot(i,ids[i]==null?ItemStack.EMPTY:rig.item(ids[i]));
+    static void word(DigitalTest rig, ComputerTile c) {
+        String[] ids = {
+            "expanded_word_motherboard",
+            "p16_100",
+            "g16_100",
+            "m16_16384",
+            null,
+            null,
+            null,
+            "frontier_psu",
+            "liquid_cooler"
+        };
+        for (int i = 0; i < ids.length; i++)
+            c.parts.setStackInSlot(i, ids[i] == null ? ItemStack.EMPTY : rig.item(ids[i]));
     }
+
     Quarry.Tile place(Quarry.Spec spec) {
         rig.unlock();
-        w.put(p.up(),Electrical.dataCable);
-        ComputerTile host=(ComputerTile)w.machine(p.up(2),5);
-        word(rig.rig,host);
+        w.put(p.up(), Electrical.dataCable);
+        ComputerTile host = (ComputerTile) w.machine(p.up(2), 5);
+        word(rig.rig, host);
         w.wire(p.up(3));
-        w.machine(p.up(4),2).power().energy=1000000;
+        w.machine(p.up(4), 2).power().energy = 1000000;
         w.advance(1);
         w.put(p.west(), Block.getBlockFromItem(Journal.item("industrial_cable")));
         battery = rig.place(p.west(2), "industrial_energy_storage");

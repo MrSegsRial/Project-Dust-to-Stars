@@ -20,7 +20,9 @@ public class BoilerGuiHandler implements IGuiHandler {
         if (id == 14 && world.getBlockState(pos).getBlock() instanceof Meter)
             return new Meter.Menu(world, pos);
         TileEntity tile = world.getTileEntity(pos);
-        if(id==15 && tile instanceof Quarry.Tile || id==12 && tile instanceof Plant && Fabrication.panel(((Plant)tile).id()))return new FrontierMenu(player.inventory,(ElectricTile)tile);
+        if (id == 15 && tile instanceof Quarry.Tile
+                || id == 12 && tile instanceof Plant && Fabrication.panel(((Plant) tile).id()))
+            return new FrontierMenu(player.inventory, (ElectricTile) tile);
         if (id == 13 && tile instanceof FactoryBlock.Large)
             return new Warehouse(player.inventory, (FactoryBlock.Large) tile);
         if (id == 12 && tile instanceof Plant) return new PlantMenu(player.inventory, (Plant) tile);
@@ -63,7 +65,7 @@ public class BoilerGuiHandler implements IGuiHandler {
         Container container = getServerGuiElement(id, player, world, x, y, z);
         if (container instanceof Meter.Menu) return new MeterScreen((Meter.Menu) container);
         if (container instanceof Warehouse) return new WarehouseScreen((Warehouse) container);
-        if(container instanceof FrontierMenu)return new FrontierScreen((FrontierMenu)container);
+        if (container instanceof FrontierMenu) return new FrontierScreen((FrontierMenu) container);
         if (container instanceof PlantMenu) return new PlantScreen((PlantMenu) container);
         if (container instanceof DriveMenu) return new DriveScreen((DriveMenu) container);
         if (container instanceof ResearchMenu) return new ResearchScreen((ResearchMenu) container);

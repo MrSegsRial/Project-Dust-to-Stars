@@ -8,8 +8,9 @@ final class Products {
         "electrolysis_plant",
         "massive_fluid_tank",
         "advanced_industrial_cable",
-
-        "star_quarry_o1", "star_quarry_k1", "star_quarry_s1",
+        "star_quarry_o1",
+        "star_quarry_k1",
+        "star_quarry_s1",
         "industrial_boiler",
         "industrial_pump",
         "heating_tower",
@@ -108,7 +109,6 @@ final class Products {
         "liquid_cooler",
         "fh_06",
         "fh_07",
-
         "diamond_drill",
         "aether_g",
         "flux_d",

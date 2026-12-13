@@ -167,7 +167,9 @@ public final class FactoryWorld implements IWorldEventListener {
                     }
                     if (b instanceof Plant.Machine
                             && (((Plant.Machine) b).id.equals("electric_ore_washer")
-                                    || (((Plant.Machine)b).id.equals("industrial_fluid_tank")||((Plant.Machine)b).id.equals(Fabrication.TANK)||((Plant.Machine)b).id.equals(Fabrication.GAS))))
+                                    || (((Plant.Machine) b).id.equals("industrial_fluid_tank")
+                                            || ((Plant.Machine) b).id.equals(Fabrication.TANK)
+                                            || ((Plant.Machine) b).id.equals(Fabrication.GAS))))
                         return Kind.WASHER;
                     if (b == DustToStars.PIPE
                             || (b == Factory.VALVE && s.getValue(FactoryBlock.OPEN)))

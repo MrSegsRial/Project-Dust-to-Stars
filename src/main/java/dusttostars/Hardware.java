@@ -62,14 +62,17 @@ final class Hardware extends Item {
     final int speed, minW, maxW;
 
     Hardware(String id, int speed, int minW, int maxW) {
-        bits = id.matches("[pgm]16_.*|.*word_motherboard") ? 16 : id.matches("[pgm]8_.*|.*octal_motherboard") ? 8 : 4;
+        bits =
+                id.matches("[pgm]16_.*|.*word_motherboard")
+                        ? 16
+                        : id.matches("[pgm]8_.*|.*octal_motherboard") ? 8 : 4;
         kind =
                 id.matches("g(?:4|8|16)_.*")
                         ? Kind.GPU
                         : id.matches("m(?:4|8|16)_.*")
                                 ? Kind.RAM
                                 : id.endsWith("motherboard") ? Kind.BOARD : Kind.CPU;
-        bytes = kind == Kind.RAM ? Integer.parseInt(id.substring(id.indexOf('_')+1)) : 0;
+        bytes = kind == Kind.RAM ? Integer.parseInt(id.substring(id.indexOf('_') + 1)) : 0;
         model = id.toUpperCase(Locale.ROOT).replace('_', '-');
         this.speed = speed;
         this.minW = minW;
@@ -81,11 +84,17 @@ final class Hardware extends Item {
         final String hint;
 
         Component(String id) {
-if(id.startsWith("printed_")||id.startsWith("functional_")||id.startsWith("print_"))setMaxStackSize(1);
+            if (id.startsWith("printed_")
+                    || id.startsWith("functional_")
+                    || id.startsWith("print_")) setMaxStackSize(1);
             switch (id) {
-                case "frontier_psu": hint="720 W supply";break;
-case "liquid_cooler": hint="720 W cooling / 16 W draw";break;
-case "silica_dust":
+                case "frontier_psu":
+                    hint = "720 W supply";
+                    break;
+                case "liquid_cooler":
+                    hint = "720 W cooling / 16 W draw";
+                    break;
+                case "silica_dust":
                     hint = "Crush Nether Quartz in either crusher";
                     break;
                 case "raw_silicon":
@@ -139,29 +148,40 @@ case "silica_dust":
                     hint = "Craft 1 slimeball into 2 rubber";
                     break;
                 default:
-                    hint = "Assemble at the Primitive Electronics Workbench";
+                    hint =
+                            id.startsWith("die_m16")
+                                    ? "Assemble 4 dies at the Electronics Assembler"
+                                    : id.startsWith("print_")
+                                            ? "Reusable photolithography print"
+                                            : "Assemble at the Primitive Electronics Workbench";
             }
         }
 
         @Override
         @SideOnly(Side.CLIENT)
         public void addInformation(ItemStack s, World w, List<String> lines, ITooltipFlag flags) {
-            if(s.hasTagCompound()&&s.getTagCompound().hasKey("DieModel")){
- lines.add("§b"+s.getTagCompound().getString("DieModel")+" / "+s.getTagCompound().getInteger("Density")+" per wafer");
-}else if(hint!=null&&!hint.isEmpty())lines.add("§7" + hint);
+            if (s.hasTagCompound() && s.getTagCompound().hasKey("DieModel")) {
+                lines.add(
+                        "§b"
+                                + s.getTagCompound().getString("DieModel")
+                                + " / "
+                                + s.getTagCompound().getInteger("Density")
+                                + " per wafer");
+            } else if (hint != null && !hint.isEmpty()) lines.add("§7" + hint);
         }
     }
 
     static Item part(String id) {
-        if (id.matches("[pg]16_[1-4]00")){
- int n=id.charAt(4)-'0';
- return new Hardware(id,n*8000,32*n,48*n);
-}
-if(id.startsWith("m16_"))return new Hardware(id,120,6,10);
-if(id.endsWith("word_motherboard"))return new Hardware(id,id.startsWith("expanded")?4:2,18,18);
-if(id.equals("fh_06"))return new HardDisk(262144,8192,4096,8);
-if(id.equals("fh_07"))return new HardDisk(1048576,16384,8192,12);
-if (id.equals("oil_reserve_sensor")) return new Reservoir.Sensor();
+        if (id.matches("[pg]16_[1-4]00")) {
+            int n = id.charAt(4) - '0';
+            return new Hardware(id, n * 8000, 32 * n, 48 * n);
+        }
+        if (id.startsWith("m16_")) return new Hardware(id, 120, 6, 10);
+        if (id.endsWith("word_motherboard"))
+            return new Hardware(id, id.startsWith("expanded") ? 4 : 2, 18, 18);
+        if (id.equals("fh_06")) return new HardDisk(262144, 8192, 4096, 8);
+        if (id.equals("fh_07")) return new HardDisk(1048576, 16384, 8192, 12);
+        if (id.equals("oil_reserve_sensor")) return new Reservoir.Sensor();
         if (id.equals("oil_detector")) return new Reservoir.Detector();
         if (id.equals("industrial_hdd")) return new HardDisk(16384, 2048, 1024, 4);
         if (id.equals("advanced_hdd")) return new HardDisk(65536, 4096, 2048, 6);
@@ -254,11 +274,12 @@ if (id.equals("oil_reserve_sensor")) return new Reservoir.Sensor();
     }
 
     boolean valid(NBTTagCompound t) {
-        if (t == null || t.getBoolean("Defective")
+        if (t == null
+                || t.getBoolean("Defective")
                 || !model.equals(t.getString("Model"))
                 || t.getInteger("Version") != 1
                 || t.getInteger("Architecture") != bits
-                || !range(t, "Quality", bits==16?30:60, 100)
+                || !range(t, "Quality", bits == 16 ? 30 : 60, 100)
                 || !range(t, "Watts", minW, maxW)) return false;
         if (kind == Kind.BOARD)
             return range(t, "CpuPct", 75, 100)
@@ -268,7 +289,7 @@ if (id.equals("oil_reserve_sensor")) return new Reservoir.Sensor();
         return range(
                 t,
                 kind == Kind.RAM ? "Latency" : kind == Kind.GPU ? "KFLOPS" : "ClockKHz",
-                bits==16 && kind!=Kind.RAM ? speed*3/10 : speed * 4 / 5,
+                bits == 16 && kind != Kind.RAM ? speed * 3 / 10 : speed * 4 / 5,
                 speed * 6 / 5);
     }
 
@@ -286,9 +307,10 @@ if (id.equals("oil_reserve_sensor")) return new Reservoir.Sensor();
     public void addInformation(
             ItemStack stack, World world, List<String> lines, ITooltipFlag flag) {
         NBTTagCompound t = stack.getSubCompound(KEY);
-        if(t!=null && t.getBoolean("Defective"))lines.add("§c§lDEFECTIVE");
-if(bits==16 && (kind==Kind.CPU||kind==Kind.GPU))lines.add("Nominal "+speed/1000+(kind==Kind.CPU?" MHz":" MFLOPS"));
-String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
+        if (t != null && t.getBoolean("Defective")) lines.add("§c§lDEFECTIVE");
+        if (bits == 16 && (kind == Kind.CPU || kind == Kind.GPU))
+            lines.add("Nominal " + speed / 1000 + (kind == Kind.CPU ? " MHz" : " MFLOPS"));
+        String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
         if (kind == Kind.BOARD) {
             lines.add(bits + "-bit  |  1 CPU  /  1 GPU  /  " + speed + " RAM");
             lines.add(
@@ -313,9 +335,9 @@ String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
                                 + " ns");
             else if (t == null)
                 lines.add(
-                        Units.rate(speed * (bits==16?30L:80L), kind == Kind.GPU)
+                        Units.rate(speed * (bits == 16 ? 30L : 80L), kind == Kind.GPU)
                                 + " - "
-                                + Units.rate(speed * (bits==16?100L:120L), kind == Kind.GPU));
+                                + Units.rate(speed * (bits == 16 ? 100L : 120L), kind == Kind.GPU));
             else {
                 int value = t.getInteger(kind == Kind.GPU ? "KFLOPS" : "ClockKHz"),
                         watts = t.getInteger("Watts");
@@ -329,7 +351,9 @@ String unit = kind == Kind.GPU ? "KFLOPS" : "kHz";
         }
         lines.add(
                 t == null
-                        ? bits==16 && (kind==Kind.CPU||kind==Kind.GPU)?"Wafer Dicer / 30-100%":"Quality 60-100%  /  Assemble to rate"
+                        ? bits == 16 && (kind == Kind.CPU || kind == Kind.GPU)
+                                ? "Wafer Dicer / 30-100%"
+                                : "Quality 60-100%  /  Assemble to rate"
                         : "Quality  " + t.getInteger("Quality") + "%");
     }
 }

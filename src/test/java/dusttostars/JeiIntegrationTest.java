@@ -117,7 +117,7 @@ public class JeiIntegrationTest {
                                 "pebf_01",
                                 "oil_extractor",
                                 "oil_reserve_sensor")));
-        assertEquals(22 + Plant.machines.size(), keys.size());
+        assertEquals(23 + Plant.machines.size(), keys.size());
         assertEquals(keys, registered);
         assertEquals(1, transfers.size());
         assertTrue(transfers.get(0) instanceof DustJei.Transfer);

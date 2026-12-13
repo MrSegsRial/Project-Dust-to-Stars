@@ -108,7 +108,8 @@ final class Industry {
             if (t.water < 6) {
                 for (PipeGraph.Port port : FactoryWorld.routes(w, p, PipeGraph.Use.WATER)) {
                     Plant tank = t.at(port);
-                    if (tank == null || !tank.tank() || tank.water <= 0) continue;
+                    if (tank == null || !tank.storageReady() || !tank.tank() || tank.water <= 0)
+                        continue;
                     int n = Math.min(tank.water, 1200 - t.water);
                     tank.water -= n;
                     t.water += n;
@@ -212,12 +213,12 @@ final class Industry {
                     n = Math.min(left, 2000 - dest.steam);
                     if (commit) dest.steam += n;
                 } else if (dest.tank()) {
-                    n = Math.min(left, dest.storageReady()?dest.remaining(-1):0);
+                    n = Math.min(left, dest.storageReady() ? dest.remaining(-1) : 0);
                     if (commit && n > 0) {
                         dest.water += n;
                         dest.indicate();
                     }
-                } else if (dest.id().equals(BOILER)||dest.id().equals(Fabrication.GAS)) {
+                } else if (dest.id().equals(BOILER) || dest.id().equals(Fabrication.GAS)) {
                     n = Math.min(left, WATER - dest.water);
                     if (commit) dest.water += n;
                 } else continue;

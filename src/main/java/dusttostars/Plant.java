@@ -20,8 +20,11 @@ import java.util.*;
 public class Plant extends ElectricTile {
     static class Wire extends BronzePipe implements Cable {
         Wire() {
-            this("industrial_cable");}
-Wire(String id){super(id);
+            this("industrial_cable");
+        }
+
+        Wire(String id) {
+            super(id);
         }
 
         public int tier() {
@@ -29,7 +32,7 @@ Wire(String id){super(id);
         }
 
         public long watts() {
-            return getRegistryName().getPath().equals("advanced_industrial_cable")?12000:4800;
+            return getRegistryName().getPath().equals("advanced_industrial_cable") ? 12000 : 4800;
         }
     }
 
@@ -42,8 +45,10 @@ Wire(String id){super(id);
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
-                case "advanced_industrial_cable":blocks.add(new Wire(id));break;
-case "star_quarry_o1":
+                case "advanced_industrial_cable":
+                    blocks.add(new Wire(id));
+                    break;
+                case "star_quarry_o1":
                 case "star_quarry_k1":
                 case "star_quarry_s1":
                     blocks.add(new Quarry(id));
@@ -54,13 +59,25 @@ case "star_quarry_o1":
                 case "oil_extractor":
                     blocks.add(new Heavy(id, 1, 2, 1));
                     break;
-                case Fabrication.PHOTO:blocks.add(new Heavy(id,5,3,3));break;
-case Fabrication.ION:blocks.add(new Heavy(id,4,2,3));break;
-case Fabrication.DICE:blocks.add(new Heavy(id,1,2,1));break;
-case Fabrication.GAS:blocks.add(new Heavy(id,3,3,3));break;
-case Fabrication.TANK:blocks.add(new Heavy(id,3,5,3));break;
-case Petroleum.TOWER:blocks.add(new Heavy(id,2,3,2));break;
-case Petroleum.REFINERY:
+                case Fabrication.PHOTO:
+                    blocks.add(new Heavy(id, 5, 3, 3));
+                    break;
+                case Fabrication.ION:
+                    blocks.add(new Heavy(id, 4, 2, 3));
+                    break;
+                case Fabrication.DICE:
+                    blocks.add(new Heavy(id, 1, 2, 1));
+                    break;
+                case Fabrication.GAS:
+                    blocks.add(new Heavy(id, 3, 3, 3));
+                    break;
+                case Fabrication.TANK:
+                    blocks.add(new Heavy(id, 3, 5, 3));
+                    break;
+                case Petroleum.TOWER:
+                    blocks.add(new Heavy(id, 2, 3, 2));
+                    break;
+                case Petroleum.REFINERY:
                     blocks.add(new Heavy(id, 2, 4, 2));
                     break;
                 case Petroleum.MIXER:
@@ -135,7 +152,9 @@ case Petroleum.REFINERY:
         final int watts;
 
         boolean fluid() {
-            return id.equals(Fabrication.GAS)||id.equals(Fabrication.TANK)||Petroleum.engine(id)
+            return id.equals(Fabrication.GAS)
+                    || id.equals(Fabrication.TANK)
+                    || Petroleum.engine(id)
                     || Petroleum.special(id) && !id.equals(Petroleum.PUMP)
                     || id.contains("oil")
                     || id.endsWith("chemical_processor")
@@ -201,6 +220,7 @@ case Petroleum.REFINERY:
     public void onLoad() {
         stamp = Long.MIN_VALUE;
         lightsKnown = false;
+        lastLevel = -1;
         super.onLoad();
     }
 
@@ -244,7 +264,7 @@ case Petroleum.REFINERY:
                 @Override
                 public boolean isItemValid(int i, ItemStack s) {
                     if (i >= 8 || s.isEmpty()) return false;
-if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
+                    if (Fabrication.fab(id())) return Fabrication.accepts(Plant.this, i, s);
                     if (id().equals(Petroleum.BOILER)) return i == 0 && Industry.burnTime(s) > 0;
                     if (id().equals(Petroleum.MIXER))
                         return i == 0 && Industry.recipe(Plant.this).accepts(s);
@@ -255,12 +275,16 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
                 @Override
                 protected void onContentsChanged(int i) {
                     if (world != null && !world.isRemote && !isInvalid()) {
+                        if (progress > 0
+                                && Fabrication.fab(id())
+                                && i == (Fabrication.PHOTO.equals(id()) ? 1 : 0)) progress = 0;
                         markDirty();
                         wake();
                     }
                 }
             };
-    final Ports fabPorts=new Ports(slots,7,0x1e0); final Ports ports = new Ports(slots, 255, 256);
+    final Ports fabPorts = new Ports(slots, 7, 0x1e0);
+    final Ports ports = new Ports(slots, 255, 256);
 
     @Override
     public boolean hasCapability(Capability<?> c, EnumFacing f) {
@@ -268,7 +292,10 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
                         == net.minecraftforge.fluids.capability.CapabilityFluidHandler
                                 .FLUID_HANDLER_CAPABILITY
                 && c != null
-                && (tank() || Petroleum.engine(id()) || id().equals(Petroleum.BOILER))) return true;
+                && (tank()
+                        || id().equals(Fabrication.GAS)
+                        || Petroleum.engine(id())
+                        || id().equals(Petroleum.BOILER))) return true;
         return c == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(c, f);
     }
 
@@ -278,14 +305,18 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
                         == net.minecraftforge.fluids.capability.CapabilityFluidHandler
                                 .FLUID_HANDLER_CAPABILITY
                 && c != null
-                && (tank() || Petroleum.engine(id()) || id().equals(Petroleum.BOILER))) {
+                && (tank()
+                        || id().equals(Fabrication.GAS)
+                        || Petroleum.engine(id())
+                        || id().equals(Petroleum.BOILER))) {
             if (adapter == null) adapter = new Petroleum.Tank(this);
             return net.minecraftforge.fluids.capability.CapabilityFluidHandler
                     .FLUID_HANDLER_CAPABILITY
                     .cast(adapter);
         }
         return c == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
-                ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(Fabrication.fab(id())?fabPorts:ports)
+                ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(
+                        Fabrication.fab(id()) ? fabPorts : ports)
                 : super.getCapability(c, f);
     }
 
@@ -431,7 +462,16 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
         return true;
     }
 
+    private int lastLevel = -1;
+
     void indicate() {
+        if (id().equals(Fabrication.TANK) && complete) {
+            int level = (1024000 - remaining(-1) + 255999) / 256000;
+            if (level != lastLevel) {
+                lastLevel = level;
+                ((Heavy) getBlockType()).level(world, pos, level);
+            }
+        }
         if (water > 0) {
             active(true);
             return;
@@ -446,15 +486,19 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
 
     boolean tank() {
         return id().equals("industrial_fluid_tank") || id().equals(Fabrication.TANK);
- }
- int remaining(int channel){
- if(!id().equals(Fabrication.TANK))return Math.max(0,32000-(channel<0?water:fluids[channel]));
- int room=1024000-water;
- for(int n:fluids)room-=n;
- return Math.max(0,room);
- }
- boolean storageReady(){
- return !id().equals(Fabrication.TANK)||allowed(id())&&structure();
+    }
+
+    int remaining(int channel) {
+        if (!id().equals(Fabrication.TANK))
+            return Math.max(0, 32000 - (channel < 0 ? water : fluids[channel]));
+        int room = 1024000 - water;
+        for (int n : fluids) room -= n;
+        return Math.max(0, room);
+    }
+
+    boolean storageReady() {
+        return !(id().equals(Fabrication.TANK) || id().equals(Fabrication.GAS))
+                || allowed(id()) && structure();
     }
 
     List<PipeGraph.Port> connections() {
@@ -464,7 +508,9 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
     Plant at(PipeGraph.Port link) {
         if (!world.isBlockLoaded(link.pos)) return null;
         TileEntity t = world.getTileEntity(link.pos);
-        return t instanceof Plant && !t.isInvalid() && t != this && ((Plant)t).storageReady() ? (Plant) t : null;
+        return t instanceof Plant && !t.isInvalid() && t != this && ((Plant) t).storageReady()
+                ? (Plant) t
+                : null;
     }
 
     boolean draw(int channel, int qty) {
@@ -568,10 +614,17 @@ if(Fabrication.fab(id()))return Fabrication.accepts(Plant.this,i,s);
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);
         }
-try(java.io.Reader reader=new java.io.InputStreamReader(Plant.class.getResourceAsStream("/assets/dusttostars/fabrication.json"),"UTF-8")){
- java.lang.reflect.Type type=new com.google.gson.reflect.TypeToken<LinkedHashMap<String,Electronics.Recipe[]>>(){}.getType();
- machines.putAll(new com.google.gson.Gson().fromJson(reader,type));
-}catch(java.io.IOException ex){throw new IllegalStateException(ex);}
+        try (java.io.Reader reader =
+                new java.io.InputStreamReader(
+                        Plant.class.getResourceAsStream("/assets/dusttostars/fabrication.json"),
+                        "UTF-8")) {
+            java.lang.reflect.Type type =
+                    new com.google.gson.reflect.TypeToken<
+                            LinkedHashMap<String, Electronics.Recipe[]>>() {}.getType();
+            machines.putAll(new com.google.gson.Gson().fromJson(reader, type));
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
         List<Electronics.Recipe> parts = new ArrayList<>(), chips = new ArrayList<>();
         for (Electronics.Recipe r : Electronics.recipes) {
             if (r.output.matches("[pgm]4_.*|.*motherboard")) chips.add(r);
@@ -679,13 +732,14 @@ try(java.io.Reader reader=new java.io.InputStreamReader(Plant.class.getResourceA
     @Override
     boolean run(PowerGrid grid) {
         if (tank()) {
-            if(!storageReady())return waitForInput();
+            if (!storageReady()) return waitForInput();
             indicate();
             return false;
         }
         if (!structure() || !allowed(id())) return waitForInput();
-        if(Fabrication.fab(id())||id().equals(Fabrication.GAS))return Fabrication.tick(this,grid);
-if (Petroleum.special(id())) return Industry.tick(this, grid);
+        if (Fabrication.fab(id()) || id().equals(Fabrication.GAS))
+            return Fabrication.tick(this, grid);
+        if (Petroleum.special(id())) return Industry.tick(this, grid);
         if (!((Machine) getBlockType()).fluid()) return processItems(grid);
         boolean extract = id().equals("oil_extractor"), chem = chemistry();
         if (progress == 0 || world.getTotalWorldTime() % 20 == 0) {

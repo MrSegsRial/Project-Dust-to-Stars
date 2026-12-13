@@ -103,7 +103,7 @@ public class IndustrializationTest {
     public void machines() {
         int x = 0;
         for (String id : Plant.machines.keySet()) {
-            if (Fabrication.fab(id)||id.endsWith("chemical_processor") || id.equals("pebf_01"))
+            if (Fabrication.fab(id) || id.endsWith("chemical_processor") || id.equals("pebf_01"))
                 continue; // HeavyTest exercises formed controllers
             Plant t = machine(p.east(x++), id);
             assertTrue(id, t.recipes().length > 0);

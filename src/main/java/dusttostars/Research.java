@@ -47,8 +47,9 @@ final class Research {
                         if (pre == null || pre.analysis()) throw new IllegalArgumentException(key);
                         job.parents |= pre.bit;
                     }
-                    if(job.tier>=3 || job.bits==0 && projects.size()>=22)job.bits=Math.max(16,job.bits);
-job.bit = 1L << projects.size();
+                    if (job.tier >= 3 || job.bits == 0 && !job.legacy)
+                        job.bits = Math.max(16, job.bits);
+                    job.bit = 1L << projects.size();
                     projects.add(job);
                 }
                 index.put(job.id, job);
@@ -91,7 +92,8 @@ job.bit = 1L << projects.size();
         BUSY("Network in use"),
         DONE("Discovered"),
         FULL("Storage full"),
-        DISK("Server HDD space"),ARCH("Newer CPU required");
+        DISK("Server HDD space"),
+        ARCH("Newer CPU required");
         final String text;
 
         State(String s) {
@@ -104,7 +106,9 @@ job.bit = 1L << projects.size();
         String[] requires = {};
         LinkedHashMap<String, Integer> samples;
         int[] sd;
-        int bits,tier; int previous, seconds, cpu, gpu, ram, latency;
+        boolean legacy;
+        int bits, tier;
+        int previous, seconds, cpu, gpu, ram, latency;
         long bit, parents;
 
         int category() {
@@ -124,7 +128,8 @@ job.bit = 1L << projects.size();
         }
 
         int remaining(DataBus.Pool p, long work) {
-            if (p.bits<bits || p.online == 0
+            if (p.bits < bits
+                    || p.online == 0
                     || p.cpu < cpu * 100L
                     || p.gpu < gpu * 100L
                     || p.bytes < ram
@@ -161,8 +166,8 @@ job.bit = 1L << projects.size();
             }
             if (analysis() && !matches(items)) return State.SAMPLE;
             if (pool.online == 0) return State.SERVER;
-            if(pool.bits<bits)return State.ARCH;
-if (pool.cpu < cpu * 100L) return State.CPU;
+            if (pool.bits < bits) return State.ARCH;
+            if (pool.cpu < cpu * 100L) return State.CPU;
             if (pool.gpu < gpu * 100L) return State.GPU;
             if (pool.bytes < ram) return State.MEMORY;
             if (latency > 0 && pool.latency > latency * 100L) return State.DELAY;

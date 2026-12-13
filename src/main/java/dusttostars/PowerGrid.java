@@ -341,7 +341,8 @@ final class PowerGrid {
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
             if (!pull
-                    && (tile instanceof Quarry.Tile || tile instanceof ComputerTile
+                    && (tile instanceof Quarry.Tile
+                            || tile instanceof ComputerTile
                             || tile instanceof ResearchTile
                             || tile instanceof Plant
                                     && (((Plant) tile).passive()
@@ -474,7 +475,8 @@ final class PowerGrid {
             for (int i = 0; i < count; i++) {
                 ElectricTile t =
                         loads.get((int) Math.floorMod(w.getTotalWorldTime() + i, (long) count));
-                if (!(t instanceof ResearchTile) && !(t instanceof Quarry.Tile) && !t.run(this)) jobs.remove(t.getPos());
+                if (!(t instanceof ResearchTile) && !(t instanceof Quarry.Tile) && !t.run(this))
+                    jobs.remove(t.getPos());
             }
             // Read this tick's server availability only after every server has paid for it.
             for (ElectricTile t : loads) {

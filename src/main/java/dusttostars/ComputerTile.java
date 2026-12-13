@@ -92,14 +92,17 @@ public class ComputerTile extends DiskHost {
                         return named(s, "primitive_power_supply")
                                 || named(s, "improved_primitive_power_supply")
                                 || named(s, "industrial_psu")
-                                || named(s,"frontier_psu") || named(s, "heavy_psu");
+                                || named(s, "frontier_psu")
+                                || named(s, "heavy_psu");
                     if (i == 8)
                         return named(s, "heatsink")
                                 || named(s, "cooling_fan")
                                 || named(s, "tower_cooler")
-                                || named(s,"liquid_cooler") || named(s, "dual_cooler");
-                    if(s.getSubCompound(Hardware.KEY)!=null && s.getSubCompound(Hardware.KEY).getBoolean("Defective"))return false;
-return (i != 0 || boardFree())
+                                || named(s, "liquid_cooler")
+                                || named(s, "dual_cooler");
+                    if (s.getSubCompound(Hardware.KEY) != null
+                            && s.getSubCompound(Hardware.KEY).getBoolean("Defective")) return false;
+                    return (i != 0 || boardFree())
                             && s.getItem() instanceof Hardware
                             && ((Hardware) s.getItem()).kind == TYPES[i]
                             && (i == 0
@@ -133,7 +136,8 @@ return (i != 0 || boardFree())
     static final class Stats {
         Status status = Status.OK;
         long cpu, gpu, bytes, latency, watts, capacity; // effective rates and latency in hundredths
-        int bits;boolean throttled;
+        int bits;
+        boolean throttled;
     }
 
     private Stats cached;
@@ -165,7 +169,9 @@ return (i != 0 || boardFree())
                                 ? 120
                                 : named(psu, "industrial_psu")
                                         ? 240
-                                        : named(psu,"frontier_psu")?720:named(psu, "heavy_psu") ? 480 : 0;
+                                        : named(psu, "frontier_psu")
+                                                ? 720
+                                                : named(psu, "heavy_psu") ? 480 : 0;
         s.watts =
                 diskWatts
                         + (server() ? 8 : 5)
@@ -173,7 +179,9 @@ return (i != 0 || boardFree())
                                 ? 2
                                 : named(cool, "tower_cooler")
                                         ? 6
-                                        : named(cool,"liquid_cooler")?16:named(cool, "dual_cooler") ? 12 : 0);
+                                        : named(cool, "liquid_cooler")
+                                                ? 16
+                                                : named(cool, "dual_cooler") ? 12 : 0);
         if (parts.getStackInSlot(0).isEmpty()) {
             s.status = Status.BOARD;
             return s;
@@ -197,7 +205,8 @@ return (i != 0 || boardFree())
                 s.status = Status.BAD;
                 return s;
             }
-            if(i==1)s.bits=h.bits; s.watts += tag.getInteger("Watts");
+            if (i == 1) s.bits = h.bits;
+            s.watts += tag.getInteger("Watts");
             if (i == 1) s.cpu = (long) tag.getInteger("ClockKHz") * board.getInteger("CpuPct");
             if (i == 2) s.gpu = (long) tag.getInteger("KFLOPS") * board.getInteger("GpuPct");
             if (i >= 3) {
@@ -221,7 +230,9 @@ return (i != 0 || boardFree())
                                         ? 48
                                         : named(cool, "tower_cooler")
                                                 ? 240
-                                                : named(cool,"liquid_cooler")?720:named(cool, "dual_cooler") ? 480 : 120);
+                                                : named(cool, "liquid_cooler")
+                                                        ? 720
+                                                        : named(cool, "dual_cooler") ? 480 : 120);
         if (s.throttled) {
             s.cpu = s.cpu * 4 / 5;
             s.gpu = s.gpu * 4 / 5;

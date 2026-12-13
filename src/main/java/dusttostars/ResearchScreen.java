@@ -54,7 +54,14 @@ final class ResearchScreen extends GuiContainer {
         {276, 204},
         {327, 202},
         {321, 159},
-        {373, 162}, {365,61},{414,62},{414,105},{365,16},{464,62},{414,159},{464,159}
+        {373, 162},
+        {365, 61},
+        {414, 62},
+        {414, 105},
+        {365, 16},
+        {464, 62},
+        {414, 159},
+        {464, 159}
     };
 
     ResearchScreen(ResearchMenu m) {
@@ -317,7 +324,12 @@ final class ResearchScreen extends GuiContainer {
                 y += 10;
             }
             fit((40 + v[30]) + " W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
-            fit((j.bits>0?j.bits+"-bit / ":"")+j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
+            fit(
+                    (j.bits > 0 ? j.bits + "-bit / " : "") + j.cpu + " kHz   " + j.gpu + " KFLOPS",
+                    158,
+                    126,
+                    145,
+                    DIM);
             fit(
                     j.ram + " B RAM   " + (j.latency > 0 ? j.latency + " ns max" : "Any delay"),
                     158,
@@ -533,10 +545,12 @@ final class ResearchScreen extends GuiContainer {
                     134,
                     color(j));
             requirement(
-                    "CPU",
+                    j.bits > 0 ? j.bits + "b CPU" : "CPU",
                     Units.rate(v[11], false) + " / " + j.cpu + " kHz",
                     74,
-                    v[11] >= 100L * j.cpu);
+                    v[32] >= j.bits && v[11] >= 100L * j.cpu);
+            if (j.bits > 0 && over(169, 71, 138, 11))
+                hint = "Requires " + j.bits + "-bit CPU / Best online server " + v[32] + "-bit";
             requirement(
                     "GPU",
                     Units.rate(v[12], true) + " / " + j.gpu + " KFLOPS",

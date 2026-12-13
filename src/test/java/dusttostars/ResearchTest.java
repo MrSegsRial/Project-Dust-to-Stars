@@ -190,8 +190,15 @@ public class ResearchTest {
                     server.parts.setStackInSlot(i, rig.item(parts[i]));
                 w.advance(2);
             }
-            if(j.id.equals("fab")) {server.disks.setStackInSlot(0,rig.item("advanced_hdd")); w.advance(2);}
-            if(j.id.equals("quarry")){assertFalse(station.start(j));QuarryTest.word(rig,server);w.advance(2);}
+            if (j.id.equals("fab")) {
+                server.disks.setStackInSlot(0, rig.item("advanced_hdd"));
+                w.advance(2);
+            }
+            if (j.id.equals("quarry")) {
+                assertFalse(station.start(j));
+                QuarryTest.word(rig, server);
+                w.advance(2);
+            }
             assertTrue(j.id, station.start(j));
             assertTrue(j.seconds > 0);
             station.work = j.total() - 1;

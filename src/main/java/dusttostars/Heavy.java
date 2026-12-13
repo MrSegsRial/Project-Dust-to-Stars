@@ -232,6 +232,7 @@ final class Heavy extends Plant.Machine {
         EnumFacing f = s.getValue(FACING);
         for (Cell c : cells) {
             if (manual && c.z != 0) continue;
+            if (id.equals(Fabrication.TANK)) continue;
             // Only the front indicator strip varies on the static vessel meshes.
             if (vessels() && !c.indicator()) continue;
             BlockPos q = c.at(p, f, 1);
@@ -240,6 +241,18 @@ final class Heavy extends Plant.Machine {
             if (a.getBlock() == c && a.getValue(FACING) == f && a.getValue(ACTIVE) != on)
                 w.setBlockState(q, a.withProperty(ACTIVE, on), 2);
         }
+    }
+
+    void level(World w, BlockPos p, int level) {
+        EnumFacing f = w.getBlockState(p).getValue(FACING);
+        for (Cell c : cells)
+            if (c.x == 1 && c.z == 0 && c.y > 0) {
+                BlockPos q = c.at(p, f, 1);
+                if (!w.isBlockLoaded(q)) continue;
+                IBlockState state = w.getBlockState(q);
+                if (state.getBlock() == c && state.getValue(ACTIVE) != (c.y <= level))
+                    w.setBlockState(q, state.withProperty(ACTIVE, c.y <= level), 2);
+            }
     }
 
     static final class Cell extends BlockHorizontal {
@@ -267,7 +280,12 @@ final class Heavy extends Plant.Machine {
         @Override
         @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
         public BlockRenderLayer getRenderLayer() {
-            return owner.vessels() && y > 0 ? BlockRenderLayer.CUTOUT : BlockRenderLayer.SOLID;
+            return (owner.vessels()
+                                    || owner.id.equals(Petroleum.TOWER)
+                                    || owner.id.equals(Fabrication.GAS))
+                            && y > 0
+                    ? BlockRenderLayer.CUTOUT
+                    : BlockRenderLayer.SOLID;
         }
 
         BlockPos at(BlockPos p, EnumFacing f, int sign) {

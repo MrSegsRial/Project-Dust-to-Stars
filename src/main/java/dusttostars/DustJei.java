@@ -50,7 +50,7 @@ public final class DustJei implements IModPlugin {
                                 BENCH));
         for (MachineKind m : MachineKind.values()) keys.add(m.id);
         keys.addAll(Plant.machines.keySet());
-        Collections.addAll(keys, BOILER, TOWER, REFINERY, MIXER, A, B);
+        Collections.addAll(keys, BOILER, TOWER, REFINERY, MIXER, A, B, Fabrication.GAS);
         return keys;
     }
 
@@ -209,14 +209,21 @@ public final class DustJei implements IModPlugin {
                         ItemStack[] inputs = new ItemStack[recipe.inputs.size()];
                         for (int i = 0; i < inputs.length; i++) inputs[i] = recipe.part(i).copy();
                         String detail =
-                                Fabrication.fab(machine) ? Petroleum.watts(machine)+" W / "+(machine.equals(Fabrication.PHOTO)?"Reusable print":machine.equals(Fabrication.DICE)?"1 casing per die":"5 s") :
-machine.equals("pebf_01")
-                                        ? "3200 W / 30 s"
-                                        : machine.endsWith("chemical_processor")
-                                                ? "200 mB feedstock"
-                                                : machine.equals("electric_ore_washer")
-                                                        ? "250 mB water"
-                                                        : "320 W";
+                                Fabrication.fab(machine)
+                                        ? Petroleum.watts(machine)
+                                                + " W / "
+                                                + (machine.equals(Fabrication.PHOTO)
+                                                        ? "Reusable print"
+                                                        : machine.equals(Fabrication.DICE)
+                                                                ? "1 casing per die"
+                                                                : "5 s")
+                                        : machine.equals("pebf_01")
+                                                ? "3200 W / 30 s"
+                                                : machine.endsWith("chemical_processor")
+                                                        ? "200 mB feedstock"
+                                                        : machine.equals("electric_ore_washer")
+                                                                ? "250 mB water"
+                                                                : "320 W";
                         table.get(machine)
                                 .add(
                                         new Row(
@@ -255,6 +262,13 @@ machine.equals("pebf_01")
                 table.get(key).add(row.fluids(b.from, b.to));
             }
         }
+        Row gas =
+                new Row(
+                        "5 s / 1600 W",
+                        Technology.required(Fabrication.GAS).title,
+                        Collections.emptyList());
+        gas.feed.add(new FluidStack(FluidRegistry.WATER, 1000));
+        table.get(Fabrication.GAS).add(gas.fluids(new int[0], HYDROGEN, 500, OXYGEN, 500));
         Row steamRow =
                 new Row(
                         "1 s / solid or liquid fuel",

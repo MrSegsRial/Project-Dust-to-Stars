@@ -124,7 +124,8 @@ class ResearchMenu extends TelemetryMenu {
         sync(6, tile.status.ordinal());
         sync(7, tile.watts);
         sync(8, tile.paused ? 1 : 0);
-        sync(32,pool.bits);sync(9, pool.connected);
+        sync(32, pool.bits);
+        sync(9, pool.connected);
         sync(10, pool.online);
         sync(11, pool.cpu);
         sync(12, pool.gpu);
@@ -147,7 +148,8 @@ class ResearchMenu extends TelemetryMenu {
 
     DataBus.Pool snapshot() {
         DataBus.Pool p = new DataBus.Pool();
-        p.bits=(int)values[32];p.online = values[10];
+        p.bits = (int) values[32];
+        p.online = values[10];
         p.cpu = values[11];
         p.gpu = values[12];
         p.bytes = values[13];

@@ -131,7 +131,8 @@
     "seconds": 300,
     "cpu": 60,
     "ram": 32,
-    "previous": 40
+    "previous": 40,
+    "legacy": true
   },
   {
     "id": "power",
@@ -145,7 +146,8 @@
     "seconds": 330,
     "cpu": 80,
     "ram": 32,
-    "previous": 50
+    "previous": 50,
+    "legacy": true
   },
   {
     "id": "silicon",
@@ -164,7 +166,8 @@
     "cpu": 120,
     "gpu": 60,
     "ram": 64,
-    "previous": 70
+    "previous": 70,
+    "legacy": true
   },
   {
     "id": "theory",
@@ -183,7 +186,8 @@
     "gpu": 80,
     "ram": 96,
     "latency": 1250,
-    "previous": 80
+    "previous": 80,
+    "legacy": true
   },
   {
     "id": "circuits",
@@ -203,7 +207,8 @@
     "gpu": 160,
     "ram": 128,
     "latency": 1050,
-    "previous": 110
+    "previous": 110,
+    "legacy": true
   },
   {
     "id": "eight",
@@ -222,7 +227,8 @@
     "gpu": 300,
     "ram": 256,
     "latency": 900,
-    "previous": 150
+    "previous": 150,
+    "legacy": true
   },
   {
     "id": "alloy_test",
@@ -320,7 +326,8 @@
     "gpu": 0,
     "ram": 64,
     "seconds": 360,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "industry",
@@ -339,7 +346,8 @@
     "gpu": 60,
     "ram": 64,
     "seconds": 390,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "oil",
@@ -358,7 +366,8 @@
     "gpu": 80,
     "ram": 96,
     "seconds": 420,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "synthetic",
@@ -376,7 +385,8 @@
     "gpu": 100,
     "ram": 128,
     "seconds": 450,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "precision",
@@ -395,7 +405,8 @@
     "gpu": 120,
     "ram": 128,
     "seconds": 450,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "advanced_power",
@@ -414,7 +425,8 @@
     "gpu": 150,
     "ram": 192,
     "seconds": 480,
-    "latency": 950
+    "latency": 950,
+    "legacy": true
   },
   {
     "id": "automation",
@@ -434,7 +446,8 @@
     "gpu": 240,
     "ram": 256,
     "seconds": 540,
-    "latency": 950
+    "latency": 950,
+    "legacy": true
   },
   {
     "id": "manufacturing8",
@@ -454,7 +467,8 @@
     "gpu": 320,
     "ram": 256,
     "seconds": 600,
-    "latency": 950
+    "latency": 950,
+    "legacy": true
   },
   {
     "id": "survey",
@@ -472,7 +486,8 @@
     "gpu": 80,
     "ram": 96,
     "seconds": 360,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "tungsten",
@@ -490,7 +505,8 @@
     "gpu": 700,
     "ram": 512,
     "seconds": 600,
-    "latency": 850
+    "latency": 850,
+    "legacy": true
   },
   {
     "id": "thermal",
@@ -509,7 +525,8 @@
     "gpu": 110,
     "ram": 128,
     "seconds": 420,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "flow",
@@ -527,7 +544,8 @@
     "gpu": 145,
     "ram": 128,
     "seconds": 456,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "refining",
@@ -547,7 +565,8 @@
     "gpu": 180,
     "ram": 256,
     "seconds": 492,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "ignition",
@@ -566,7 +585,8 @@
     "gpu": 215,
     "ram": 256,
     "seconds": 528,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "advanced_chem",
@@ -585,7 +605,8 @@
     "gpu": 250,
     "ram": 256,
     "seconds": 564,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "performance",
@@ -605,7 +626,8 @@
     "gpu": 285,
     "ram": 256,
     "seconds": 600,
-    "latency": 0
+    "latency": 0,
+    "legacy": true
   },
   {
     "id": "fab",

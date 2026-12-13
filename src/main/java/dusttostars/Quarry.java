@@ -11,7 +11,6 @@ import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.util.math.*;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.*;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
@@ -81,7 +80,7 @@ public final class Quarry extends Electrical {
             float x,
             float y,
             float z) {
-        if(!w.isRemote) player.openGui(DustToStars.instance,15,w,p.getX(),p.getY(),p.getZ());
+        if (!w.isRemote) player.openGui(DustToStars.instance, 15, w, p.getX(), p.getY(), p.getZ());
         return true;
     }
 
@@ -100,13 +99,17 @@ public final class Quarry extends Electrical {
         boolean ready(Tile t, int bits);
     }
 
-    static final Computing computing = (tile, bits) -> {
-        DataBus.Pool p=FactoryWorld.bus(tile.getWorld()).totals(tile.getWorld(),tile.getPos());
-        return p.wired && p.hostBits>=bits;
-    };
+    static final Computing computing =
+            (tile, bits) -> {
+                DataBus.Pool p =
+                        FactoryWorld.bus(tile.getWorld()).totals(tile.getWorld(), tile.getPos());
+                return p.wired && p.hostBits >= bits;
+            };
 
     public static final class Tile extends ElectricTile {
         static final int SLOTS = 20, SCAN = 32;
+        int previousCursor = -1;
+        long moved;
         int cursor, targetState = -1, sent = -1;
         EnumFacing back;
         String status = "Waiting";
@@ -167,7 +170,8 @@ public final class Quarry extends Electrical {
             }
             if (!allowed(block.getRegistryName().getPath()))
                 return pause(grid, "Research required");
-            if (!computing.ready(this, spec.bits)) return pause(grid, "Powered 16-bit host required");
+            if (!computing.ready(this, spec.bits))
+                return pause(grid, "Powered 16-bit host required");
             if (!hasRoom()) return pause(grid, "Storage full");
             int limit = spec.limit(pos);
             int before = cursor;
@@ -263,7 +267,12 @@ public final class Quarry extends Electrical {
 
         @Override
         public void handleUpdateTag(NBTTagCompound tag) {
-            cursor = Math.max(0, tag.getInteger("Cursor"));
+            int next = Math.max(0, tag.getInteger("Cursor"));
+            if (world != null && world.isRemote && back != null && next != cursor) {
+                previousCursor = cursor;
+                moved = world.getTotalWorldTime();
+            }
+            cursor = next;
             back = tag.hasKey("Back") ? EnumFacing.byHorizontalIndex(tag.getInteger("Back")) : null;
         }
 

@@ -18,7 +18,9 @@ final class Petroleum {
             DIESEL = 4,
             PLUS = 5,
             HEAVY = 6,
-            HYDROGEN=7,OXYGEN=8,COUNT = 9;
+            HYDROGEN = 7,
+            OXYGEN = 8,
+            COUNT = 9;
     static final String[] names = {
         "Crude Oil",
         "Gasoline",
@@ -26,10 +28,12 @@ final class Petroleum {
         "Heated Crude Oil",
         "Diesel",
         "Performance Gas Fuel",
-        "Performance Diesel Fuel","Hydrogen","Oxygen"
+        "Performance Diesel Fuel",
+        "Hydrogen",
+        "Oxygen"
     };
     static final int[] colors = {
-        0x76503a, 0xf3bd54, 0x44cbbe, 0xf47334, 0xb4c95a, 0xf494cb, 0xaba2fa,0x69dafa,0x9cafe9
+        0x76503a, 0xf3bd54, 0x44cbbe, 0xf47334, 0xb4c95a, 0xf494cb, 0xaba2fa, 0x69dafa, 0x9cafe9
     };
     static final Fluid[] fluids = new Fluid[COUNT];
     static final String A = "crude_oil_generator",
@@ -112,10 +116,14 @@ final class Petroleum {
 
     static int watts(String id) {
         switch (id) {
-case Fabrication.PHOTO:return 2400;
-case Fabrication.ION:return 1800;
-case Fabrication.DICE:return 960;
-case Fabrication.GAS:return 1600;
+            case Fabrication.PHOTO:
+                return 2400;
+            case Fabrication.ION:
+                return 1800;
+            case Fabrication.DICE:
+                return 960;
+            case Fabrication.GAS:
+                return 1600;
             case A:
                 return 1200;
             case B:
@@ -150,6 +158,25 @@ case Fabrication.GAS:return 1600;
         }
 
         public IFluidTankProperties[] getTankProperties() {
+            if (t.id().equals(Fabrication.GAS)) {
+                return new IFluidTankProperties[] {
+                    water(Industry.WATER, false),
+                    new FluidTankProperties(
+                            t.fluids[HYDROGEN] == 0
+                                    ? null
+                                    : new FluidStack(fluids[HYDROGEN], t.fluids[HYDROGEN]),
+                            8000,
+                            false,
+                            true),
+                    new FluidTankProperties(
+                            t.fluids[OXYGEN] == 0
+                                    ? null
+                                    : new FluidStack(fluids[OXYGEN], t.fluids[OXYGEN]),
+                            8000,
+                            false,
+                            true)
+                };
+            }
             if (!t.tank()) {
                 java.util.List<IFluidTankProperties> entries = new ArrayList<>();
                 for (Fuel f : fuels)
@@ -166,24 +193,46 @@ case Fabrication.GAS:return 1600;
                     }
                 return entries.toArray(new IFluidTankProperties[0]);
             }
-            IFluidTankProperties[] a = new IFluidTankProperties[COUNT];
+            IFluidTankProperties[] a = new IFluidTankProperties[COUNT + 1];
+            a[COUNT] = water(t.remaining(-1) + t.water, true);
             for (int i = 0; i < COUNT; i++)
                 a[i] =
                         new FluidTankProperties(
                                 t.fluids[i] == 0 ? null : new FluidStack(fluids[i], t.fluids[i]),
-                                t.remaining(i)+t.fluids[i]);
+                                t.remaining(i) + t.fluids[i]);
             return a;
+        }
+
+        private IFluidTankProperties water(int cap, boolean drain) {
+            return new FluidTankProperties(
+                    t.water == 0 ? null : new FluidStack(FluidRegistry.WATER, t.water),
+                    cap,
+                    true,
+                    drain);
         }
 
         boolean ready() {
             return t.getWorld() != null
                     && !t.getWorld().isRemote
                     && !t.isInvalid()
-                    && t.allowed(t.id()) && t.storageReady();
+                    && t.allowed(t.id())
+                    && t.storageReady();
         }
 
         public int fill(FluidStack s, boolean commit) {
             if (!ready() || s == null || s.amount <= 0 || s.tag != null) return 0;
+            boolean gas = t.id().equals(Fabrication.GAS);
+            if ((gas || t.tank()) && s.getFluid() == FluidRegistry.WATER) {
+                int n = Math.min(s.amount, gas ? Industry.WATER - t.water : t.remaining(-1));
+                if (commit && n > 0) {
+                    t.water += n;
+                    t.markDirty();
+                    if (gas) t.wake();
+                    else t.indicate();
+                }
+                return n;
+            }
+            if (gas) return 0;
             for (int i = 0; i < COUNT; i++)
                 if (s.getFluid() == fluids[i]) {
                     if (!t.tank()) {
@@ -210,13 +259,25 @@ case Fabrication.GAS:return 1600;
         }
 
         public FluidStack drain(FluidStack s, boolean commit) {
-            if (!t.tank() || !ready() || s == null || s.amount <= 0 || s.tag != null) return null;
+            boolean gas = t.id().equals(Fabrication.GAS);
+            if ((!t.tank() && !gas) || !ready() || s == null || s.amount <= 0 || s.tag != null)
+                return null;
+            if (t.tank() && s.getFluid() == FluidRegistry.WATER && t.water > 0) {
+                int n = Math.min(s.amount, t.water);
+                if (commit) {
+                    t.water -= n;
+                    t.markDirty();
+                    t.indicate();
+                }
+                return new FluidStack(FluidRegistry.WATER, n);
+            }
             for (int i = 0; i < COUNT; i++)
                 if (s.getFluid() == fluids[i] && t.fluids[i] > 0) {
                     int n = Math.min(s.amount, t.fluids[i]);
                     if (commit) {
                         t.fluids[i] -= n;
-                        t.indicate();
+                        if (gas) t.wake();
+                        else t.indicate();
                         t.markDirty();
                     }
                     return new FluidStack(fluids[i], n);
@@ -227,6 +288,8 @@ case Fabrication.GAS:return 1600;
         public FluidStack drain(int n, boolean commit) {
             for (int i = 0; i < COUNT; i++)
                 if (t.fluids[i] > 0) return drain(new FluidStack(fluids[i], n), commit);
+            if (t.tank() && t.water > 0)
+                return drain(new FluidStack(FluidRegistry.WATER, n), commit);
             return null;
         }
     }
