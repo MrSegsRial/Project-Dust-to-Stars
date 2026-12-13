@@ -491,5 +491,120 @@
     "ram": 512,
     "seconds": 600,
     "latency": 850
+  },
+  {
+    "id": "thermal",
+    "title": "Advanced Steam Engineering",
+    "icon": "industrial_boiler",
+    "requires": [
+      "industry",
+      "oil"
+    ],
+    "sd": [
+      60,
+      80,
+      40
+    ],
+    "cpu": 180,
+    "gpu": 110,
+    "ram": 128,
+    "seconds": 420,
+    "latency": 0
+  },
+  {
+    "id": "flow",
+    "title": "Industrial Fluid Handling",
+    "icon": "industrial_pump",
+    "requires": [
+      "thermal"
+    ],
+    "sd": [
+      75,
+      100,
+      56
+    ],
+    "cpu": 220,
+    "gpu": 145,
+    "ram": 128,
+    "seconds": 456,
+    "latency": 0
+  },
+  {
+    "id": "refining",
+    "title": "Petroleum Refinement",
+    "icon": "oil_refinery",
+    "requires": [
+      "flow",
+      "synthetic",
+      "circuits"
+    ],
+    "sd": [
+      90,
+      120,
+      72
+    ],
+    "cpu": 260,
+    "gpu": 180,
+    "ram": 256,
+    "seconds": 492,
+    "latency": 0
+  },
+  {
+    "id": "ignition",
+    "title": "Compression Ignition Technology",
+    "icon": "diesel_generator",
+    "requires": [
+      "refining",
+      "precision"
+    ],
+    "sd": [
+      105,
+      140,
+      88
+    ],
+    "cpu": 300,
+    "gpu": 215,
+    "ram": 256,
+    "seconds": 528,
+    "latency": 0
+  },
+  {
+    "id": "advanced_chem",
+    "title": "Advanced Chemical Processing",
+    "icon": "chemical_mixer",
+    "requires": [
+      "refining",
+      "precision"
+    ],
+    "sd": [
+      120,
+      160,
+      104
+    ],
+    "cpu": 340,
+    "gpu": 250,
+    "ram": 256,
+    "seconds": 564,
+    "latency": 0
+  },
+  {
+    "id": "performance",
+    "title": "High-Performance Fuels",
+    "icon": "fuel_catalyst",
+    "requires": [
+      "advanced_chem",
+      "ignition",
+      "advanced_power"
+    ],
+    "sd": [
+      135,
+      180,
+      120
+    ],
+    "cpu": 380,
+    "gpu": 285,
+    "ram": 256,
+    "seconds": 600,
+    "latency": 0
   }
 ]

@@ -242,7 +242,7 @@ final class PowerGrid {
             TileEntity t = w.getTileEntity(r.target);
             if (!(t instanceof Endpoint)
                     || t.isInvalid()
-                    || t instanceof Plant && ((Plant) t).tank()) continue;
+                    || t instanceof Plant && ((Plant) t).passive()) continue;
             Port p = ((Endpoint) t).power();
             boolean recent = p.last >= now - 1;
             if (p.role == Role.SOURCE) {
@@ -343,7 +343,7 @@ final class PowerGrid {
             if (!pull
                     && (tile instanceof ComputerTile
                             || tile instanceof ResearchTile
-                            || tile instanceof Plant && ((Plant) tile).tank()))
+                            || tile instanceof Plant && (((Plant) tile).passive()||((Plant) tile).id().equals(Petroleum.PUMP))))
                 continue; // no idle precharging
             Port peer = ((Endpoint) tile).power();
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;

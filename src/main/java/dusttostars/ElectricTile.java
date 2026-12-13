@@ -225,6 +225,11 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         wake();
     }
 
+    final boolean allowedTechnology(String key){
+        Research.Job job=Research.index.get(key);
+        return job!=null&&(Boolean.TRUE.equals(creativePlacement)||(FactoryWorld.discoveries(world).flags&job.bit)!=0);
+    }
+
     final boolean allowed(String output) {
         return Technology.allows(world, output, Boolean.TRUE.equals(creativePlacement));
     }

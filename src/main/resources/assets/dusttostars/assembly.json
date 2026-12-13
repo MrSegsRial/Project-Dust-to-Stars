@@ -822,5 +822,89 @@
       "electric_furnace": 2
     },
     "clicks": 12
+  },
+  {
+    "output": "industrial_boiler",
+    "count": 1,
+    "inputs": {
+      "primitive_steam_boiler": 2,
+      "reinforced_casing": 4,
+      "steel_plate": 8,
+      "bronze_pipe": 6,
+      "steel_fluid_pipe": 4,
+      "bronze_valve": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "industrial_pump",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "bronze_pump": 2,
+      "steel_rotor": 1,
+      "copper_coil": 4,
+      "industrial_cable": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "heating_tower",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 2,
+      "steel_fluid_pipe": 6,
+      "insulated_coil": 4,
+      "electric_furnace": 1,
+      "logic_board": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "oil_refinery",
+    "count": 1,
+    "inputs": {
+      "primitive_chemical_processor": 1,
+      "industrial_casing": 3,
+      "steel_fluid_pipe": 8,
+      "insulated_coil": 2,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "diesel_generator",
+    "count": 1,
+    "inputs": {
+      "crude_oil_generator": 1,
+      "industrial_casing": 2,
+      "precision_bearing": 4,
+      "hardened_shaft": 2,
+      "insulated_coil": 4,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "chemical_mixer",
+    "count": 1,
+    "inputs": {
+      "electric_mixer": 1,
+      "industrial_casing": 2,
+      "steel_fluid_pipe": 6,
+      "precision_bearing": 2,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "fuel_catalyst",
+    "count": 1,
+    "inputs": {
+      "coke_residue": 2,
+      "coal_dust": 1,
+      "copper_dust": 1
+    },
+    "clicks": 6
   }
 ]

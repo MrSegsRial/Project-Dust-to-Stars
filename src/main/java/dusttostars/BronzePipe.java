@@ -45,9 +45,9 @@ public class BronzePipe extends Block {
             Block b = adjacent.getBlock();
             state = state.withProperty(LINKS[side.getIndex()],
                     this==Plant.pipe?Plant.liquid(b):this == Electrical.dataCable ? DataBus.link(b) :
-                    this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector && !(b instanceof Plant.Machine && ((Plant.Machine)b).id.equals("industrial_fluid_tank")) :
+                    this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector && !(b instanceof Plant.Machine && (((Plant.Machine)b).id.equals("industrial_fluid_tank")||((Plant.Machine)b).id.equals(Petroleum.BOILER))) :
                     Factory.pipe(this) ? Factory.pipe(b) || b.hasTileEntity(adjacent) :
-                    b == this || (b instanceof Plant.Machine&&((Plant.Machine)b).id.equals("electric_ore_washer")) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE && (!(b instanceof Plant.Machine)||((Plant.Machine)b).id.equals("industrial_steam_turbine"))) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
+                    b == this || (b instanceof Plant.Machine&&(((Plant.Machine)b).id.equals("electric_ore_washer")||((Plant.Machine)b).id.equals(Petroleum.PUMP)||((Plant.Machine)b).id.equals(Petroleum.BOILER))) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE && (!(b instanceof Plant.Machine)||((Plant.Machine)b).id.equals("industrial_steam_turbine"))) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;
     }
@@ -84,6 +84,12 @@ public class BronzePipe extends Block {
     static int take(World world, BlockPos p, int amount, int reserve) {
         if (!world.isBlockLoaded(p)) return 0;
         TileEntity tile = world.getTileEntity(p);
+        if(tile instanceof Plant&&((Plant)tile).id().equals(Petroleum.BOILER)){
+            Plant boiler=(Plant)tile;
+            int sent=Math.max(0,Math.min(amount,boiler.vapor-reserve));
+            if(sent>0){boiler.vapor-=sent;boiler.markDirty();boiler.wake();}
+            return sent;
+        }
         FluidTank source;
         if (tile instanceof SteamTank.TankTile) source = ((SteamTank.TankTile) tile).tank;
         else if (tile instanceof PrimitiveSteamBoiler.BoilerTile) source = ((PrimitiveSteamBoiler.BoilerTile) tile).steam;

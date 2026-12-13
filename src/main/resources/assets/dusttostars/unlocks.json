@@ -61,5 +61,14 @@
   "tungsten_sheet": "tungsten",
   "tungsten_rod": "tungsten",
   "tungsten_wire": "tungsten",
-  "tungsten_gear": "tungsten"
+  "tungsten_gear": "tungsten",
+  "industrial_boiler": "thermal",
+  "industrial_pump": "flow",
+  "heating_tower": "refining",
+  "oil_refinery": "refining",
+  "diesel_generator": "ignition",
+  "chemical_mixer": "advanced_chem",
+  "fuel_catalyst": "performance",
+  "aether_g": "performance",
+  "flux_d": "performance"
 }

@@ -123,5 +123,25 @@
     "sounds": [
       "dusttostars:motor_turbine"
     ]
+  },
+  "motor_spark": {
+    "sounds": [
+      "dusttostars:motor_spark"
+    ]
+  },
+  "motor_diesel": {
+    "sounds": [
+      "dusttostars:motor_diesel"
+    ]
+  },
+  "motor_agitator": {
+    "sounds": [
+      "dusttostars:motor_agitator"
+    ]
+  },
+  "motor_industrial_boil": {
+    "sounds": [
+      "dusttostars:motor_industrial_boil"
+    ]
   }
 }

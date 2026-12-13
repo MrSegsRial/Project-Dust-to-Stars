@@ -42,7 +42,7 @@ final class Petroleum {
    case PUMP:return 160;
    case TOWER:return 700;
    case REFINERY:return 800;
-   case MIXER:return 4000;
+   case MIXER:return 640;
    case BOILER:return 1; // excluded from electrical routing
    case "coal_generator":return 600;
    case "industrial_steam_turbine":return 2400;

@@ -41,6 +41,7 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
+                case Petroleum.BOILER: blocks.add(new Heavy(id,2,3,2));break;
                 case "oil_extractor":
                     blocks.add(new Heavy(id, 1, 2, 1));
                     break;
@@ -198,12 +199,17 @@ public class Plant extends ElectricTile {
         return id().equals("chemical_processor") || combined() && !refining();
     }
 
-    int selected;
+    int selected,water,vapor,stop,flow;
+    int choices(){return combined()?3:id().equals(Petroleum.MIXER)?Industry.mixes.length:id().equals(Petroleum.BOILER)?2:recipes().length;}
+    boolean passive(){return tank()||id().equals(Petroleum.BOILER);}
+
     final ItemStackHandler slots =
             new ItemStackHandler(9) {
                 @Override
                 public boolean isItemValid(int i, ItemStack s) {
                     if (i >= 8 || s.isEmpty()) return false;
+                    if(id().equals(Petroleum.BOILER))return i==0&&Industry.burnTime(s)>0;
+                    if(id().equals(Petroleum.MIXER))return i==0&&Industry.recipe(Plant.this).accepts(s);
                     if (id().equals("coal_generator")) return i == 0 && fuel(s) > 0;
                     return recipe() != null && ItemStack.areItemsEqual(recipe().part(i), s);
                 }
@@ -453,7 +459,10 @@ public class Plant extends ElectricTile {
     static final Map<String, Electronics.Recipe[]> machines = new LinkedHashMap<>();
 
     static {
-        machines.put("chemical_processor", CHEM);
+        Electronics.Recipe aether=output("aether_g",2), flux=output("flux_d",2);
+        aether.inputs.put("fuel_catalyst",1);aether.inputs.put("plastic",1);
+        flux.inputs.put("fuel_catalyst",1);flux.inputs.put("synthetic_rubber",1);
+        machines.put("chemical_processor",new Electronics.Recipe[]{CHEM[0],CHEM[1],aether,flux});
         machines.put("primitive_chemical_processor", CHEM);
         Electronics.Recipe melt = output("tungsten_ingot", 1);
         melt.inputs.put("tungsten_ore", 1);
@@ -535,6 +544,7 @@ public class Plant extends ElectricTile {
 
     @Override
     int duration() {
+        Industry.Batch batch=Industry.recipe(this);if(batch!=null)return batch.ticks;
         switch (id()) {
             case "pebf_01":
                 return 600;
@@ -577,6 +587,7 @@ public class Plant extends ElectricTile {
             return false;
         }
         if (!structure() || !allowed(id())) return waitForInput();
+        if(Petroleum.special(id()))return Industry.tick(this,grid);
         if (!((Machine) getBlockType()).fluid()) return processItems(grid);
         boolean extract = id().equals("oil_extractor"), chem = chemistry();
         if (progress == 0 || world.getTotalWorldTime() % 20 == 0) {
@@ -590,6 +601,10 @@ public class Plant extends ElectricTile {
                     || !Reservoir.access(world, tap(), false)) return waitForInput();
         } else if (chem) {
             if (!room() || !allowed(recipe().output)) return waitForInput();
+            for(int i=0;i<recipe().inputs.size();i++){
+                ItemStack have=slots.getStackInSlot(i),need=recipe().part(i);
+                if(!ItemStack.areItemsEqual(have,need)||have.getCount()<need.getCount())return waitForInput();
+            }
         } else if (fluids[1] > 7700 || fluids[2] > 7800) return waitForInput();
         if (!extract) {
             int cost = chem ? 200 : 500;
@@ -612,7 +627,10 @@ public class Plant extends ElectricTile {
             pending = 0;
             if (extract) {
                 if (Reservoir.access(world, tap(), true)) fluids[0] += 500;
-            } else if (chem) produce();
+            } else if (chem) {
+                for(int i=0;i<recipe().inputs.size();i++)slots.extractItem(i,recipe().part(i).getCount(),false);
+                produce();
+            }
             else {
                 fluids[1] += 300;
                 fluids[2] += 200;
@@ -681,6 +699,8 @@ public class Plant extends ElectricTile {
     int reason() {
         if (!structure()) return 11;
         if (tank()) return 10;
+        if(Petroleum.special(id()))return stop;
+        if(Petroleum.engine(id()))return power().energy+power().limit>power().capacity?9:running()||credit>=power().limit||fuelVolume()>0?0:8;
         if (power().role == Role.SOURCE)
             return power().energy + power().limit > power().capacity
                     ? 9
@@ -723,7 +743,7 @@ public class Plant extends ElectricTile {
         n.setIntArray("LiquidInput",intake.clone());
         n.setLong("BurnCredit",credit);
         n.setInteger("FuelChannel",fuelChannel);
-        n.setBoolean("Expanded", expanded);
+        n.setInteger("FeedWater",water);n.setInteger("Vapor",vapor);n.setBoolean("Expanded", expanded);
         n.setInteger("Held", pending);
         n.setTag("PlantSlots", slots.serializeNBT());
         n.setInteger("Selected", selected);
@@ -741,7 +761,7 @@ public class Plant extends ElectricTile {
         }
         credit=Math.max(0,n.getLong("BurnCredit"));
         fuelChannel=n.hasKey("FuelChannel")?n.getInteger("FuelChannel"):-1;
-        expanded = n.getBoolean("Expanded");
+        water=n.getInteger("FeedWater");vapor=n.getInteger("Vapor");expanded = n.getBoolean("Expanded");
         stamp = Long.MIN_VALUE;
         pending = n.getInteger("Held");
         selected = n.getInteger("Selected");

@@ -23,7 +23,7 @@ final class Heavy extends Plant.Machine {
 
     Heavy(String name, int width, int height, int depth) {
         super(name);
-        manual = depth > 1;
+        manual = name.equals("pebf_01");
         setDefaultState(getDefaultState().withProperty(FORMED, false));
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
@@ -152,7 +152,7 @@ final class Heavy extends Plant.Machine {
     }
 
     boolean check(Plant t) {
-        if (!manual && !t.expanded && !t.combined()) return true; // legacy well
+        if (id.equals("oil_extractor") && !t.expanded) return true; // legacy well
         World w = t.getWorld();
         BlockPos p = t.getPos();
         long stamp = FactoryWorld.revision(w, p);
@@ -285,7 +285,7 @@ final class Heavy extends Plant.Machine {
         }
 
         public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) {
-            if (owner.manual) return FULL_BLOCK_AABB;
+            if (owner.manual||owner.id.equals(Petroleum.BOILER)) return FULL_BLOCK_AABB;
             if (owner.id.equals("oil_extractor"))
                 return s.getValue(FACING).getAxis() == EnumFacing.Axis.Z
                         ? new AxisAlignedBB(0, 0, .25, 1, 1, .75)

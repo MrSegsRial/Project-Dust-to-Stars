@@ -529,35 +529,8 @@ public class FactoryBlock extends Block {
             if (left.getCount() != current.getCount()) cargo.setStackInSlot(0, left);
         }
 
-        private boolean pump() {
-            BlockPos below = pos.down();
-            if (!world.isBlockLoaded(below)
-                    || world.getBlockState(below).getBlock() != Blocks.WATER
-                    || world.getBlockState(below).getValue(net.minecraft.block.BlockLiquid.LEVEL)
-                            != 0) return false;
-            int left = 250;
-            for (PipeGraph.Port port : FactoryWorld.routes(world, pos, PipeGraph.Use.WATER)) {
-                if (!world.isBlockLoaded(port.pos)) continue;
-                TileEntity t = world.getTileEntity(port.pos);
-                int accepted;
-                if (t instanceof PrimitiveSteamBoiler.BoilerTile) {
-                    BoilerCycle c = ((PrimitiveSteamBoiler.BoilerTile) t).cycle;
-                    accepted = Math.min(left, BoilerCycle.WATER_CAPACITY - c.water);
-                    c.water += accepted;
-                } else if (t instanceof Plant && ((Plant) t).washer()) {
-                    Plant washer = (Plant) t;
-                    accepted = Math.min(left, 2000 - washer.steam);
-                    washer.steam += accepted;
-                    if (accepted > 0) washer.wake();
-                } else if (t instanceof SteamMachine.MachineTile) {
-                    SteamMachine.MachineTile machine = (SteamMachine.MachineTile) t;
-                    accepted = Math.min(left, 2000 - machine.water);
-                    machine.water += accepted;
-                } else continue;
-                if (accepted > 0) t.markDirty();
-                if ((left -= accepted) == 0) break;
-            }
-            return left < 250;
+        private boolean pump(){
+            return Industry.waterSource(world,pos)&&Industry.water(world,pos,250,true)>0;
         }
 
         @Override

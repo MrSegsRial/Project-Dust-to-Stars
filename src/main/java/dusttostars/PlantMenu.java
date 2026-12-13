@@ -15,13 +15,14 @@ final class PlantMenu extends TelemetryMenu {
                     new SlotItemHandler(
                             t.slots,
                             i,
-                            i == 8 ? 173 : 14 + i % 4 * 25,
-                            i == 8 ? 65 : 54 + i / 4 * 25) {
+                            i == 8 ? 201 : 15 + i % 4 * 26,
+                            i == 8 ? 70 : 54 + i / 4 * 28) {
                         @Override
                         public boolean isEnabled() {
                             int slot = getSlotIndex();
                             if (getHasStack()) return true;
-                            if (t.id().equals("coal_generator")) return slot == 0;
+                            if(t.id().equals(Petroleum.BOILER))return slot==0||slot==8;
+                            if (t.id().equals("coal_generator")||t.id().equals(Petroleum.MIXER)) return slot == 0;
                             return t.recipe() != null
                                     && (slot == 8 || slot < t.recipe().inputs.size());
                         }
@@ -36,8 +37,8 @@ final class PlantMenu extends TelemetryMenu {
                     new Slot(
                             inv,
                             i < 27 ? 9 + i : i - 27,
-                            24 + i % 9 * 18,
-                            i < 27 ? 123 + i / 9 * 18 : 181));
+                            37 + i % 9 * 18,
+                            i < 27 ? 136 + i / 9 * 18 : 194));
     }
 
     @Override
@@ -54,7 +55,7 @@ final class PlantMenu extends TelemetryMenu {
         if (!canInteractWith(p)
                 || p.world.isRemote
                 || id < 0
-                || id >= t.recipes().length + (t.combined() ? 1 : 0)) return false;
+                || id >= t.choices()) return false;
         if (t.selected != id) {
             if (t.combined() && t.pending > 0) {
                 int channel = t.refining() ? 0 : 2;
@@ -112,6 +113,13 @@ final class PlantMenu extends TelemetryMenu {
         sync(1, t.progress);
         sync(2, t.power().energy / 20);
         sync(3, t.steam);
-        for (int i = 0; i < 3; i++) sync(4 + i, t.fluids[i]);
+        for(int i=0;i<Petroleum.COUNT;i++){
+            sync(11+i,t.fluids[i]);sync(18+i,t.intake[i]);
+        }
+        sync(25,t.water);sync(26,t.vapor);sync(27,t.credit);sync(28,t.fuelChannel);
+        sync(29,t.running()?t.flow:0);sync(30,t.running()?1:0);
+        sync(31,t.pending);sync(32,t.complete?1:0);
+        sync(33,t.id().equals(Petroleum.MIXER)&&!t.allowedTechnology("performance")?1:0);
+        
     }
 }
