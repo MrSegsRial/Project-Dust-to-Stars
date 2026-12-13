@@ -36,7 +36,7 @@ final class Products {
         "industrial_ssd",
         "advanced_hdd",
         "industrial_hdd",
-        "oil_detector",
+        "oil_detector", "oil_reserve_sensor",
         "plastic",
         "synthetic_rubber",
         "industrial_alloy",

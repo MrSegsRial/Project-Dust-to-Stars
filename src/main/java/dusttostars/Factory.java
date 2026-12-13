@@ -94,7 +94,7 @@ final class Factory {
                                     : new ItemBlock(b))
                             .setRegistryName(b.getRegistryName()));
         for (String id : Products.items)
-            items.add(DustToStars.preparePart(pending, Hardware.part(id), id));
+            items.add(DustToStars.preparePart(pending, Hardware.part(id), id).setCreativeTab(id.endsWith("_ssd") ? null : DustToStars.TAB));
         for (String name : Hardware.PARTS)
             items.add(DustToStars.preparePart(pending, Hardware.part(name), name));
         for (String name : COMPONENTS)

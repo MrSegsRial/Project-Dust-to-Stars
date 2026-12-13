@@ -799,27 +799,13 @@
     "clicks": 4
   },
   {
-    "output": "industrial_ssd",
+    "output": "oil_reserve_sensor",
     "count": 1,
     "inputs": {
-      "logic_board": 2,
-      "etched_die": 8,
-      "chip_casing": 2,
-      "plastic": 4,
-      "gold_wire": 4
-    },
-    "clicks": 4
-  },
-  {
-    "output": "advanced_ssd",
-    "count": 1,
-    "inputs": {
-      "octal_substrate": 2,
-      "etched_die": 16,
-      "logic_gate": 8,
-      "chip_casing": 4,
-      "plastic": 8,
-      "gold_wire": 8
+      "oil_detector": 1,
+      "copper_coil": 2,
+      "data_connector": 1,
+      "steel_plate": 2
     },
     "clicks": 4
   }

@@ -268,6 +268,9 @@ public final class DustJei implements IModPlugin {
 
     @Override
     public void register(IModRegistry reg) {
+        if(reg.getJeiHelpers()!=null && reg.getJeiHelpers().getIngredientBlacklist()!=null)
+            for(String id:new String[]{"industrial_ssd","advanced_ssd"})
+                reg.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(one(id));
         rows().forEach(
                         (key, list) -> {
                             reg.addRecipes(list, uid(key));

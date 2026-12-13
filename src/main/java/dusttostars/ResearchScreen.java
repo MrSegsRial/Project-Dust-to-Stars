@@ -46,7 +46,7 @@ final class ResearchScreen extends GuiContainer {
         {170, 106},
         {265, 68},
         {245, 126},
-        {310, 119}
+        {310, 119}, {120, 40}
     };
 
     ResearchScreen(ResearchMenu m) {
@@ -763,7 +763,7 @@ final class ResearchScreen extends GuiContainer {
     }
 
     void bound() {
-        int limit = (int) (280 * zoom);
+        int limit = (int) (400 * zoom);
         panX = Math.max(-limit, Math.min(limit, panX));
         panY = Math.max(-limit, Math.min(limit, panY));
     }

@@ -455,5 +455,23 @@
     "ram": 256,
     "seconds": 600,
     "latency": 950
+  },
+  {
+    "id": "survey",
+    "title": "Underground Oil Surveying",
+    "icon": "oil_reserve_sensor",
+    "requires": [
+      "petroleum"
+    ],
+    "sd": [
+      50,
+      70,
+      20
+    ],
+    "cpu": 160,
+    "gpu": 80,
+    "ram": 96,
+    "seconds": 360,
+    "latency": 0
   }
 ]

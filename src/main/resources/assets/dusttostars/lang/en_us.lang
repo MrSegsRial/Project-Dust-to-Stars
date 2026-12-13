@@ -254,3 +254,5 @@ item.dusttostars.industrial_hdd.name=Industrial HDD
 item.dusttostars.advanced_hdd.name=Advanced HDD
 item.dusttostars.industrial_ssd.name=Industrial SSD
 item.dusttostars.advanced_ssd.name=Advanced SSD
+
+item.dusttostars.oil_reserve_sensor.name=Oil Reserve Sensor

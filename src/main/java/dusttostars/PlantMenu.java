@@ -92,6 +92,12 @@ final class PlantMenu extends TelemetryMenu {
                         ? 1
                         : t.recipe() != null && !t.allowed(t.recipe().output) ? 2 : 0);
         sync(8, t.reason());
+        if(t.id().equals("oil_extractor")){
+            net.minecraft.util.math.BlockPos at=t.tap();
+            Reservoir.Field f=Reservoir.at(t.getWorld()).fields.get(Reservoir.key(at));
+            sync(9,f==null?0:f.remaining);
+            sync(10,f==null?0:t.getPos().getY()-f.center.getY());
+        }
         sync(0, t.selected);
         sync(1, t.progress);
         sync(2, t.power().energy / 20);

@@ -142,7 +142,7 @@ public class IndustrializationTest {
     @Test
     public void gate() {
         FactoryWorld.discoveries(w).flags = 0;
-        for (String id : Products.items) assertNotNull(id, Technology.required(id));
+        for (String id : Products.items) if(!id.endsWith("_ssd"))assertNotNull(id, Technology.required(id));
         for (String id : Products.blocks)
             if (!id.equals("oil_deposit") && !id.equals("oil_seep"))
                 assertNotNull(id, Technology.required(id));

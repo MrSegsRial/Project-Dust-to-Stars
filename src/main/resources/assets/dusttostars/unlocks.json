@@ -54,6 +54,5 @@
   "industrial_assembly_machine": "precision",
   "industrial_hdd": "precision",
   "advanced_hdd": "automation",
-  "industrial_ssd": "automation",
-  "advanced_ssd": "manufacturing8"
+  "oil_reserve_sensor": "survey"
 }

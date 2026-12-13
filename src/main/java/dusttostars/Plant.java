@@ -447,6 +447,11 @@ public class Plant extends ElectricTile {
         }
     }
 
+    BlockPos tap(){
+        BlockPos buried=Reservoir.bore(world,pos);
+        return buried!=null?buried:pos.down();
+    }
+
     @Override
     boolean run(PowerGrid grid) {
         if (tank()) {
@@ -464,7 +469,7 @@ public class Plant extends ElectricTile {
         if (extract) {
             if (fluids[0] > 7500
                     || !world.isBlockLoaded(pos.down())
-                    || !Reservoir.access(world, pos.down(), false)) return waitForInput();
+                    || !Reservoir.access(world, tap(), false)) return waitForInput();
         } else if (chem) {
             if (!room() || !allowed(recipe().output)) return waitForInput();
         } else if (fluids[1] > 7700 || fluids[2] > 7800) return waitForInput();
@@ -481,7 +486,7 @@ public class Plant extends ElectricTile {
             progress = 0;
             pending = 0;
             if (extract) {
-                if (Reservoir.access(world, pos.down(), true)) fluids[0] += 500;
+                if (Reservoir.access(world, tap(), true)) fluids[0] += 500;
             } else if (chem) produce();
             else {
                 fluids[1] += 300;
@@ -573,7 +578,7 @@ public class Plant extends ElectricTile {
             if (washer() && steam < 250) return 4;
         }
         if (id().equals("oil_extractor")) {
-            if (!world.isBlockLoaded(pos.down()) || !Reservoir.access(world, pos.down(), false))
+            if (!world.isBlockLoaded(pos.down()) || !Reservoir.access(world, tap(), false))
                 return 5;
             if (fluids[0] > 7500) return 7;
         }

@@ -126,7 +126,12 @@ final class PlantScreen extends Workshop {
                     MINT);
             text("Energy capacity   " + t.power().capacity / 20 + " J", 88, 0xffb5cddd);
         } else if (r == null) {
-            for (int i = 0; i < 3 && ((Plant.Machine) t.getBlockType()).fluid(); i++) {
+            if(t.id().equals("oil_extractor")){
+                text("Deposit depth   "+menu.values[10]+" blocks",35,MINT);
+                text("Remaining   "+menu.values[9]+" mB",49,MINT);
+                text("Rate   250 mB/s rated",63,GOLD);
+                text("Crude   "+t.fluids[0]+" / 8000 mB",77,MINT);
+            } else for (int i = 0; i < 3 && ((Plant.Machine) t.getBlockType()).fluid(); i++) {
                 int y0 = 32 + i * 20;
                 text(
                         new String[] {"Crude", "Fuel", "Feed"}[i] + "  " + t.fluids[i] + " mB",
