@@ -148,7 +148,11 @@ final class Hardware extends Item {
     }
 
     static Item part(String id) {
-        if(id.equals("oil_detector"))return new Reservoir.Detector();if (id.equals("fh_01")) return new HardDisk(128, 32, 16);
+        if(id.equals("oil_detector"))return new Reservoir.Detector();if(id.equals("industrial_hdd"))return new HardDisk(16384,2048,1024,4);
+ if(id.equals("advanced_hdd"))return new HardDisk(65536,4096,2048,6);
+ if(id.equals("industrial_ssd"))return new HardDisk(16384,8192,4096,5);
+ if(id.equals("advanced_ssd"))return new HardDisk(32768,16384,8192,8);
+ if (id.equals("fh_01")) return new HardDisk(128, 32, 16);
         if (id.equals("fh_02")) return new HardDisk(512, 128, 64);
         if (id.equals("fh_03")) return new HardDisk(2048, 512, 256);
         switch (id) {

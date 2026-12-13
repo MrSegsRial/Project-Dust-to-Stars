@@ -9,9 +9,9 @@ import net.minecraftforge.fml.relauncher.*;
 import java.util.List;
 
 final class HardDisk extends Item {
-    final int capacity, read, write;
+    final int capacity, read, write,watts;
 
-    HardDisk(int capacity, int read, int write) {
+    HardDisk(int capacity,int read,int write){this(capacity,read,write,0);} HardDisk(int capacity,int read,int write,int watts){this.watts=watts;
         this.capacity = capacity;
         this.read = read;
         this.write = write;
@@ -66,8 +66,8 @@ final class HardDisk extends Item {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack s, World w, List<String> lines, ITooltipFlag flag) {
         lines.add(
-                "§bHDD  /  " + Units.memory(capacity - free(s)) + " of " + Units.memory(capacity));
-        lines.add("Read " + read + " B/s  /  Write " + write + " B/s");
+                "§b"+(read>=8192?"SSD":"HDD")+"  /  " + Units.memory(capacity - free(s)) + " of " + Units.memory(capacity));
+        lines.add("Read "+Units.memory(read)+"/s  /  Write "+Units.memory(write)+"/s");if(watts>0)lines.add(watts+" W installed");
         for (int i = 0; i < 3; i++) lines.add("§7" + Research.FIELDS[i] + " SD  " + data(s, i));
     }
 }

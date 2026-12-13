@@ -43,6 +43,8 @@ final class PowerGrid {
         final Role role;
         final long capacity, limit;
         long energy;
+ long last=Long.MIN_VALUE,requested,actual;
+ void sample(World w,long demand,long work){last=w.getTotalWorldTime();requested=demand;actual=work;}
         private long epoch = Long.MIN_VALUE, used;
 
         Port(int tier, Role role, long joules, long watts) {
@@ -107,7 +109,7 @@ final class PowerGrid {
     private final Map<BlockPos, Wire> meters = new HashMap<>();
 
     private static final class Wiring {
-        final List<Route> links = new ArrayList<>();
+        final List<Route> links = new ArrayList<>();final List<Wire> segments=new ArrayList<>();
         final Set<Long> chunks = new HashSet<>();
     }
 
@@ -158,9 +160,9 @@ final class PowerGrid {
                 Block b = world.getBlockState(p).getBlock();
                 if (b instanceof Cable) {
                     Cable cable = (Cable) b;
-                    if (cable.tier() == tier)
+                    if(cable.tier()==tier){wiring.segments.add(meters.computeIfAbsent(p,k->new Wire(cable)));
                         queue.add(
-                                new Path(p, path, meters.computeIfAbsent(p, k -> new Wire(cable))));
+                                new Path(p,path,meters.get(p)));}
                 } else if (path.wire != null && b instanceof Connector)
                     wiring.links.add(new Route(p, path));
                 else if (path.wire == null)
@@ -172,12 +174,25 @@ final class PowerGrid {
     }
 
     // Atomic loads reserve cable and endpoint budgets, then commit only a complete tick.
-    private final List<Route> reserved = new ArrayList<>();
+    void inspect(World w,BlockPos at,Meter.Menu menu){
+ long[] v=new long[12];long now=w.getTotalWorldTime();
+ for(Route r:find(w,at,Electrical.TIER)){
+ if(!w.isBlockLoaded(r.target))continue;TileEntity t=w.getTileEntity(r.target);
+ if(!(t instanceof Endpoint)||t.isInvalid()||t instanceof Plant&&((Plant)t).tank())continue;
+ Port p=((Endpoint)t).power();boolean recent=p.last>=now-1;
+ if(p.role==Role.SOURCE){v[0]++;v[4]+=p.limit;if(recent)v[3]+=p.actual;}
+ if(p.role==Role.LOAD){v[1]++;if(recent){v[5]+=p.actual;v[6]+=p.requested;}}
+ if(p.role==Role.STORAGE){v[2]++;v[7]+=p.energy;v[8]+=p.capacity;}
+ }
+ for(Wire wire:routes.get(at).segments){v[11]++;if(v[9]==0||v[9]>wire.limit)v[9]=wire.limit;if(wire.epoch>=now-1&&wire.used>=wire.limit)v[10]++;}
+ for(int i=0;i<v.length;i++)menu.sync(i,v[i]);
+ }
+ private final List<Route> reserved = new ArrayList<>();
     private final List<Port> suppliers = new ArrayList<>();
     private long[] amounts = new long[4];
 
     boolean supply(World w, BlockPos start, Port load, long watts) {
-        long time = w.getTotalWorldTime(), left = watts;
+        load.sample(w,watts,0);long time = w.getTotalWorldTime(), left = watts;
         if (watts <= 0 || load.remaining(time) < watts) return false;
         List<Route> links = find(w, start, load.tier);
         for (int pass = 0; pass < 2 && left > 0; pass++) {
@@ -218,7 +233,7 @@ final class PowerGrid {
         }
         reserved.clear();
         suppliers.clear();
-        if (left == 0) load.used += watts;
+        if(left==0){load.used+=watts;load.actual=watts;}
         return left == 0;
     }
 

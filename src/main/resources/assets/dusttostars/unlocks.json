@@ -48,5 +48,12 @@
   "industrial_insertion_pipe": "industry",
   "industrial_filter_pipe": "industry",
   "large_storage_crate": "industry",
-  "oil_detector": "petroleum"
+  "oil_detector": "petroleum",
+  "electrical_network_monitor": "power",
+  "data_network_monitor": "circuits",
+  "industrial_assembly_machine": "precision",
+  "industrial_hdd": "precision",
+  "advanced_hdd": "automation",
+  "industrial_ssd": "automation",
+  "advanced_ssd": "manufacturing8"
 }

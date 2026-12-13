@@ -16,7 +16,7 @@ public class ResearchTile extends DiskHost {
     }
 
     private final PowerGrid.Port draw =
-            new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 2, ACTIVE);
+            new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 4, ACTIVE+32);
     final long[] sd = new long[3];
     Job job;
     long work;
@@ -122,10 +122,10 @@ public class ResearchTile extends DiskHost {
             if (status == State.DONE) clear();
             if (status == State.RUN) {
                 if (!bus.available(world, pos)) status = State.BUSY;
-                else if (!grid.supply(world, pos, draw, ACTIVE)) status = State.GRID;
+                else if (!grid.supply(world, pos, draw, ACTIVE+diskWatts)) status = State.GRID;
                 else {
                     bus.claim(world, pos);
-                    watts = ACTIVE;
+                    watts = ACTIVE+diskWatts;
                     work += job.speed(pool, work);
                     if (work >= job.total()) {
                         finish(ledger);
@@ -136,10 +136,10 @@ public class ResearchTile extends DiskHost {
             }
         }
         if (watts == 0) {
-            if (grid.supply(world, pos, draw, IDLE)) watts = IDLE;
+            if (grid.supply(world, pos, draw, IDLE+diskWatts)) watts = IDLE+diskWatts;
             else status = State.POWER;
         }
-        active(watts == ACTIVE);
+        active(watts == ACTIVE+diskWatts);
         return true;
     }
 

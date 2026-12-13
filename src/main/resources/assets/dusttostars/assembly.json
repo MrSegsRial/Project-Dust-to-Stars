@@ -738,5 +738,89 @@
       "minecraft:redstone": 2
     },
     "clicks": 4
+  },
+  {
+    "output": "electrical_network_monitor",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 1,
+      "copper_wire": 4,
+      "minecraft:glass": 1,
+      "steel_plate": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "data_network_monitor",
+    "count": 1,
+    "inputs": {
+      "logic_board": 1,
+      "primitive_data_cable": 2,
+      "minecraft:glass": 1,
+      "steel_plate": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_assembly_machine",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "precision_bearing": 2,
+      "steel_assembly": 2,
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "industrial_cable": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_hdd",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 4,
+      "precision_bearing": 1,
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "copper_contact": 4
+    },
+    "clicks": 4
+  },
+  {
+    "output": "advanced_hdd",
+    "count": 1,
+    "inputs": {
+      "industrial_alloy": 4,
+      "precision_bearing": 2,
+      "insulated_coil": 2,
+      "logic_board": 1,
+      "copper_contact": 8
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_ssd",
+    "count": 1,
+    "inputs": {
+      "logic_board": 2,
+      "etched_die": 8,
+      "chip_casing": 2,
+      "plastic": 4,
+      "gold_wire": 4
+    },
+    "clicks": 4
+  },
+  {
+    "output": "advanced_ssd",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "etched_die": 16,
+      "logic_gate": 8,
+      "chip_casing": 4,
+      "plastic": 8,
+      "gold_wire": 8
+    },
+    "clicks": 4
   }
 ]

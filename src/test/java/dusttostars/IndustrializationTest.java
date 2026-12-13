@@ -114,7 +114,7 @@ public class IndustrializationTest {
                     assertTrue(t.ports.extractItem(i, 1, false).isEmpty());
                 }
                 if (Technology.required(r.output) != null) {
-                    FactoryWorld.discoveries(w).flags = Technology.required(id).bit;
+                    FactoryWorld.discoveries(w).flags = ~Technology.required(r.output).bit;
                     assertFalse(t.run(FactoryWorld.grid(w)));
                     assertEquals(0, t.progress);
                     FactoryWorld.discoveries(w).flags = -1;

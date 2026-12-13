@@ -85,7 +85,7 @@ final class DriveScreen extends GuiContainer {
         if (HardDisk.valid(stack)) {
             HardDisk d = (HardDisk) stack.getItem();
             text(
-                    stack.getDisplayName()
+                    (d.read>=8192?"SSD":"HDD")
                             + "   "
                             + Units.memory(d.capacity - d.free(stack))
                             + "/"
@@ -93,7 +93,7 @@ final class DriveScreen extends GuiContainer {
                     8,
                     53,
                     MINT);
-            right("R " + d.read + "   W " + d.write + " B/s", 230, 53, GRAY);
+            right("R "+Units.memory(d.read)+"/s W "+Units.memory(d.write)+"/s", 230, 53, GRAY);
         } else text("Insert an HDD   /   Click a bay number", 8, 53, GRAY);
         box(6, 65, 226, 12, FACE);
         text("SD", 10, 67, GRAY);

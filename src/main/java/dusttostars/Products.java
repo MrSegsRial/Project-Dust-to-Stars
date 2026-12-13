@@ -2,6 +2,9 @@ package dusttostars;
 
 final class Products {
     static final String[] blocks = {
+        "industrial_assembly_machine",
+        "data_network_monitor",
+        "electrical_network_monitor",
         "oil_seep",
         "large_storage_crate",
         "industrial_filter_pipe",
@@ -29,6 +32,10 @@ final class Products {
         "oil_deposit"
     };
     static final String[] items = {
+        "advanced_ssd",
+        "industrial_ssd",
+        "advanced_hdd",
+        "industrial_hdd",
         "oil_detector",
         "plastic",
         "synthetic_rubber",

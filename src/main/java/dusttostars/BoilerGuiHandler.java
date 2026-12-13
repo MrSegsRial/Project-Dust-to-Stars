@@ -17,7 +17,7 @@ public class BoilerGuiHandler implements IGuiHandler {
         if (id == 4) return new Journal.Menu(player, null);
         BlockPos pos = new BlockPos(x, y, z);
         if (!world.isBlockLoaded(pos)) return null;
-        TileEntity tile = world.getTileEntity(pos);
+        if(id==14&&world.getBlockState(pos).getBlock() instanceof Meter)return new Meter.Menu(world,pos);TileEntity tile = world.getTileEntity(pos);
         if(id==13&&tile instanceof FactoryBlock.Large)return new Warehouse(player.inventory,(FactoryBlock.Large)tile);if (id == 12 && tile instanceof Plant) return new PlantMenu(player.inventory, (Plant) tile);
         if (id == 10 && tile instanceof DiskHost)
             return new DriveMenu(player.inventory, (DiskHost) tile, null);
@@ -56,7 +56,7 @@ public class BoilerGuiHandler implements IGuiHandler {
     public Object getClientGuiElement(
             int id, EntityPlayer player, World world, int x, int y, int z) {
         Container container = getServerGuiElement(id, player, world, x, y, z);
-        if(container instanceof Warehouse)return new WarehouseScreen((Warehouse)container);if (container instanceof PlantMenu) return new PlantScreen((PlantMenu) container);
+        if(container instanceof Meter.Menu)return new MeterScreen((Meter.Menu)container);if(container instanceof Warehouse)return new WarehouseScreen((Warehouse)container);if (container instanceof PlantMenu) return new PlantScreen((PlantMenu) container);
         if (container instanceof DriveMenu) return new DriveScreen((DriveMenu) container);
         if (container instanceof ResearchMenu) return new ResearchScreen((ResearchMenu) container);
         if (container instanceof ComputerMenu) return new ComputerScreen((ComputerMenu) container);

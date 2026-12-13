@@ -41,7 +41,9 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
-                case "industrial_item_pipe":blocks.add(Factory.line=new BronzePipe(id));break;
+                case "electrical_network_monitor":blocks.add(Meter.electric=new Meter.Grid(id));break;
+ case "data_network_monitor":blocks.add(Meter.data=new Meter(id));break;
+ case "industrial_item_pipe":blocks.add(Factory.line=new BronzePipe(id));break;
  case "industrial_filter_pipe":blocks.add(Factory.filter=new FactoryBlock.Nozzle(id));break;
  case "industrial_insertion_pipe":blocks.add(Factory.push=new FactoryBlock.Nozzle(id));break;
  case "industrial_extraction_pipe":blocks.add(Factory.pull=new FactoryBlock.Nozzle(id));break;
@@ -202,7 +204,7 @@ public class Plant extends ElectricTile {
                 return;
             }
             steam -= 30;
-            p.energy += p.limit;
+            p.energy += p.limit;p.sample(world,p.limit,p.limit);
             active(true);
             world.markChunkDirty(pos, this);
             return;
@@ -219,7 +221,7 @@ public class Plant extends ElectricTile {
             }
             steam--;
             active(true);
-            p.energy += p.limit;
+            p.energy += p.limit;p.sample(world,p.limit,p.limit);
             world.markChunkDirty(pos, this);
             return;
         }
@@ -236,7 +238,7 @@ public class Plant extends ElectricTile {
             return;
         }
         steam--;
-        p.energy += p.limit;
+        p.energy += p.limit;p.sample(world,p.limit,p.limit);
         active(true);
         world.markChunkDirty(pos, this);
     }
@@ -321,7 +323,7 @@ public class Plant extends ElectricTile {
             if (p.energy < cost) n += grid.exchange(world, pos, p, Role.STORAGE, cost - p.energy);
             if (n > 0) world.markChunkDirty(pos, this);
         }
-        if (p.energy < cost) return waitForInput();
+        p.sample(world,cost,p.energy>=cost?cost:0);if (p.energy < cost) return waitForInput();
         active(true);
         p.energy -= cost;
         progress++;
@@ -343,6 +345,8 @@ public class Plant extends ElectricTile {
 
     static {
         machines.put("chemical_processor", CHEM);
+ try(java.io.Reader in=new java.io.InputStreamReader(Plant.class.getResourceAsStream("/assets/dusttostars/mechanical.json"),"UTF-8")){
+ machines.put("industrial_assembly_machine",new com.google.gson.Gson().fromJson(in,Electronics.Recipe[].class));}catch(java.io.IOException e){throw new IllegalStateException(e);}
         List<Electronics.Recipe> parts = new ArrayList<>(), chips = new ArrayList<>();
         for (Electronics.Recipe r : Electronics.recipes) {
             if (r.output.matches("[pgm]4_.*|.*motherboard")) chips.add(r);
@@ -396,7 +400,7 @@ public class Plant extends ElectricTile {
     @Override
     int duration() {
         switch (id()) {
-            case "component_fabricator":
+            case "industrial_assembly_machine":return 60;case "component_fabricator":
                 return 30;
             case "electronics_assembler":
                 return 100;

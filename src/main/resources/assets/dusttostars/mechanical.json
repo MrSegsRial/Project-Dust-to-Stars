@@ -1,0 +1,202 @@
+[
+  {
+    "output": "iron_gear",
+    "count": 1,
+    "inputs": {
+      "minecraft:iron_ingot": 4,
+      "iron_plate": 1
+    }
+  },
+  {
+    "output": "gold_gear",
+    "count": 1,
+    "inputs": {
+      "minecraft:gold_ingot": 4,
+      "gold_plate": 1
+    }
+  },
+  {
+    "output": "copper_gear",
+    "count": 1,
+    "inputs": {
+      "copper_ingot": 4,
+      "copper_plate": 1
+    }
+  },
+  {
+    "output": "tin_gear",
+    "count": 1,
+    "inputs": {
+      "tin_ingot": 4,
+      "tin_plate": 1
+    }
+  },
+  {
+    "output": "bronze_gear",
+    "count": 1,
+    "inputs": {
+      "bronze_ingot": 4,
+      "bronze_plate": 1
+    }
+  },
+  {
+    "output": "lead_gear",
+    "count": 1,
+    "inputs": {
+      "lead_ingot": 4,
+      "lead_plate": 1
+    }
+  },
+  {
+    "output": "steel_gear",
+    "count": 1,
+    "inputs": {
+      "steel_ingot": 4,
+      "steel_plate": 1
+    }
+  },
+  {
+    "output": "bronze_bearing",
+    "count": 2,
+    "inputs": {
+      "bronze_plate": 2,
+      "bronze_ingot": 2
+    }
+  },
+  {
+    "output": "iron_bearing",
+    "count": 2,
+    "inputs": {
+      "iron_plate": 2,
+      "minecraft:iron_ingot": 2
+    }
+  },
+  {
+    "output": "bronze_piston",
+    "count": 1,
+    "inputs": {
+      "bronze_plate": 3,
+      "bronze_ingot": 1,
+      "bronze_bearing": 1
+    }
+  },
+  {
+    "output": "iron_piston",
+    "count": 1,
+    "inputs": {
+      "iron_plate": 3,
+      "minecraft:iron_ingot": 1,
+      "iron_bearing": 1
+    }
+  },
+  {
+    "output": "mechanical_bearing",
+    "count": 2,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_rod": 2,
+      "iron_bearing": 1
+    }
+  },
+  {
+    "output": "bronze_assembly",
+    "count": 1,
+    "inputs": {
+      "bronze_gear": 1,
+      "bronze_bearing": 2,
+      "bronze_piston": 1,
+      "bronze_plate": 1
+    }
+  },
+  {
+    "output": "steel_assembly",
+    "count": 1,
+    "inputs": {
+      "steel_gear": 1,
+      "mechanical_bearing": 2,
+      "iron_piston": 1,
+      "dense_steel_plate": 1
+    }
+  },
+  {
+    "output": "bronze_machine_casing",
+    "count": 1,
+    "inputs": {
+      "bronze_plate": 8
+    }
+  },
+  {
+    "output": "reinforced_casing",
+    "count": 4,
+    "inputs": {
+      "refractory_bricks": 4,
+      "steel_rod": 2,
+      "dense_iron_plate": 2,
+      "dense_steel_plate": 1
+    }
+  },
+  {
+    "output": "steel_rotor",
+    "count": 1,
+    "inputs": {
+      "steel_sheet": 4,
+      "mechanical_bearing": 1
+    }
+  },
+  {
+    "output": "copper_coil",
+    "count": 2,
+    "inputs": {
+      "copper_wire": 8,
+      "iron_rod": 1
+    }
+  },
+  {
+    "output": "industrial_alloy",
+    "count": 4,
+    "inputs": {
+      "steel_dust": 3,
+      "bronze_dust": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "hardened_shaft",
+    "count": 2,
+    "inputs": {
+      "industrial_alloy": 1,
+      "steel_rod": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "precision_bearing",
+    "count": 2,
+    "inputs": {
+      "mechanical_bearing": 1,
+      "hardened_shaft": 1,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_casing",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "industrial_alloy": 4,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "insulated_coil",
+    "count": 2,
+    "inputs": {
+      "synthetic_rubber": 2,
+      "copper_coil": 2,
+      "plastic": 1
+    },
+    "clicks": 3
+  }
+]

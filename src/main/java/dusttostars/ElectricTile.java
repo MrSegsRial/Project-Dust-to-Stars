@@ -173,7 +173,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         active(true);
         steam -= cost;
         phase = (int) (due % HZ);
-        p.energy += generation;
+        p.energy += generation;p.sample(world,generation,generation);
         world.markChunkDirty(pos, this);
     }
 
@@ -232,7 +232,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         if (p.energy < consumption)
             took += grid.exchange(world, pos, p, Role.STORAGE, consumption - p.energy);
         if (took > 0) world.markChunkDirty(pos, this);
-        if (p.energy < consumption) {
+        p.sample(world,consumption,p.energy>=consumption?consumption:0);if (p.energy < consumption) {
             active(false);
             return true;
         }
