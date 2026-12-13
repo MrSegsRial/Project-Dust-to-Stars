@@ -47,7 +47,7 @@ public abstract class DiskHost extends ElectricTile {
     }
 
     void dropDisks() {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < bays(); i++) {
             ItemStack disk = disks.extractItem(i, 1, false);
             if (!disk.isEmpty())
                 InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), disk);

@@ -49,8 +49,8 @@ class BenchMenu extends Container {
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
         if (!canInteractWith(p) || p.world.isRemote) return false;
-        if (id >= 70) {
-            if (!transfer(bench, p.inventory.mainInventory, id - 70, true)) return false;
+        if (id < 0) {
+            if (!transfer(bench, p.inventory.mainInventory, -1 - id, true)) return false;
             p.inventory.markDirty();
             return true;
         }

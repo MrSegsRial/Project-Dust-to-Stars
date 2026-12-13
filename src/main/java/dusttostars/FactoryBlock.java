@@ -135,12 +135,12 @@ public class FactoryBlock extends Block {
             int meta,
             EntityLivingBase player,
             EnumHand hand) {
-        if (this instanceof Nozzle
+        if (this instanceof Nozzle && w.isBlockLoaded(p.offset(side.getOpposite()))
                 && w.getBlockState(p.offset(side.getOpposite())).getBlock() == Factory.ITEM_PIPE) {
             // When extending from a pipe, point the socket at an adjacent inventory.
             EnumFacing socket = side;
             for (EnumFacing f : EnumFacing.values()) {
-                Block b = w.getBlockState(p.offset(f)).getBlock();
+                if(!w.isBlockLoaded(p.offset(f)))continue;Block b = w.getBlockState(p.offset(f)).getBlock();
                 if (b instanceof Kiln
                         || b == Factory.REINFORCED
                         || b == DustToStars.REFRACTORY

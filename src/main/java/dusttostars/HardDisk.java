@@ -20,6 +20,7 @@ final class HardDisk extends Item {
 
     static int data(ItemStack s, int field) {
         NBTTagCompound tag = s.getSubCompound("ScientificData");
+        if(s.hasTagCompound()&&s.getTagCompound().hasKey("ScientificData")&&tag==null||tag!=null&&tag.hasKey(Research.FIELDS[field])&&!tag.hasKey(Research.FIELDS[field],3))return -1;
         return tag == null ? 0 : tag.getInteger(Research.FIELDS[field]);
     }
 

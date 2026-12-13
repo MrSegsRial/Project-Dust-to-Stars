@@ -257,7 +257,7 @@ public class Journal extends Item {
                         || p.getHeldItemOffhand().getItem() instanceof Journal;
             return !drive.isInvalid()
                     && p.world == drive.getWorld()
-                    && p.world.getTileEntity(drive.getPos()) == drive
+                    && p.world.isBlockLoaded(drive.getPos()) && p.world.getTileEntity(drive.getPos()) == drive
                     && drive.getBlockType() == Factory.FILTER
                     && p.getDistanceSq(
                                     drive.getPos().getX() + .5,

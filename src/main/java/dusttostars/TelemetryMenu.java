@@ -4,7 +4,7 @@ import net.minecraft.inventory.*;
 
 /** Changed 16-bit words only, even for 64-bit SD and pooled performance. */
 abstract class TelemetryMenu extends Container {
-    final long[] values = new long[20];
+    final long[] values = new long[48];
 
     final void sync(int i, long v) {
         long diff = values[i] ^ v;
@@ -18,7 +18,7 @@ abstract class TelemetryMenu extends Container {
 
     @Override
     public void updateProgressBar(int id, int v) {
-        int shift = id % 4 * 16;
+        if(id<0||id>=values.length*4)return; int shift = id % 4 * 16;
         values[id / 4] = values[id / 4] & ~(65535L << shift) | (v & 65535L) << shift;
     }
 }
