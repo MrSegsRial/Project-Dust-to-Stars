@@ -81,24 +81,7 @@ public final class Quarry extends Electrical {
             float x,
             float y,
             float z) {
-        if (!w.isRemote && w.getTileEntity(p) instanceof Tile) {
-            Tile t = (Tile) w.getTileEntity(p);
-            player.sendStatusMessage(
-                    new TextComponentString(
-                            spec
-                                    + " | "
-                                    + t.status
-                                    + " | "
-                                    + t.cursor
-                                    + " / "
-                                    + spec.limit(p)
-                                    + " | "
-                                    + t.progress
-                                    + "/"
-                                    + spec.ticks
-                                    + " ticks | Extract via item pipe"),
-                    true);
-        }
+        if(!w.isRemote) player.openGui(DustToStars.instance,15,w,p.getX(),p.getY(),p.getZ());
         return true;
     }
 
@@ -117,8 +100,10 @@ public final class Quarry extends Electrical {
         boolean ready(Tile t, int bits);
     }
 
-    // Internal checkpoint only. Replace with the computer network admission check.
-    static Computing computing = (tile, bits) -> true;
+    static final Computing computing = (tile, bits) -> {
+        DataBus.Pool p=FactoryWorld.bus(tile.getWorld()).totals(tile.getWorld(),tile.getPos());
+        return p.wired && p.hostBits>=bits;
+    };
 
     public static final class Tile extends ElectricTile {
         static final int SLOTS = 20, SCAN = 32;
@@ -182,7 +167,7 @@ public final class Quarry extends Electrical {
             }
             if (!allowed(block.getRegistryName().getPath()))
                 return pause(grid, "Research required");
-            if (!computing.ready(this, spec.bits)) return pause(grid, "Computer required");
+            if (!computing.ready(this, spec.bits)) return pause(grid, "Powered 16-bit host required");
             if (!hasRoom()) return pause(grid, "Storage full");
             int limit = spec.limit(pos);
             int before = cursor;

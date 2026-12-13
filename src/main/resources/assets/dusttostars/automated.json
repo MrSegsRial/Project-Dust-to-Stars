@@ -156,5 +156,107 @@
       "plastic": 2
     },
     "clicks": 6
+  },
+  {
+    "output": "m16_16384",
+    "count": 1,
+    "inputs": {
+      "die_m16_16384": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_32768",
+    "count": 1,
+    "inputs": {
+      "die_m16_32768": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_65536",
+    "count": 1,
+    "inputs": {
+      "die_m16_65536": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_131072",
+    "count": 1,
+    "inputs": {
+      "die_m16_131072": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "word_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "transistor": 12,
+      "etched_die": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "expanded_word_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "transistor": 12,
+      "etched_die": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "frontier_psu",
+    "count": 1,
+    "inputs": {
+      "heavy_psu": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "liquid_cooler",
+    "count": 1,
+    "inputs": {
+      "dual_cooler": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "fh_06",
+    "count": 1,
+    "inputs": {
+      "precision_bearing": 2,"gold_plate": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "fh_07",
+    "count": 1,
+    "inputs": {
+      "precision_bearing": 4,"gold_plate": 4,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
   }
 ]

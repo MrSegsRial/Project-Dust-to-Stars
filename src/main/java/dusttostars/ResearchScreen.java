@@ -54,7 +54,7 @@ final class ResearchScreen extends GuiContainer {
         {276, 204},
         {327, 202},
         {321, 159},
-        {373, 162}
+        {373, 162}, {365,61},{414,62},{414,105},{365,16},{464,62},{414,159},{464,159}
     };
 
     ResearchScreen(ResearchMenu m) {
@@ -317,7 +317,7 @@ final class ResearchScreen extends GuiContainer {
                 y += 10;
             }
             fit((40 + v[30]) + " W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
-            fit(j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
+            fit((j.bits>0?j.bits+"-bit / ":"")+j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
             fit(
                     j.ram + " B RAM   " + (j.latency > 0 ? j.latency + " ns max" : "Any delay"),
                     158,
@@ -771,7 +771,7 @@ final class ResearchScreen extends GuiContainer {
     }
 
     void bound() {
-        int limit = (int) (400 * zoom);
+        int limit = (int) (520 * zoom);
         panX = Math.max(-limit, Math.min(limit, panX));
         panY = Math.max(-limit, Math.min(limit, panY));
     }

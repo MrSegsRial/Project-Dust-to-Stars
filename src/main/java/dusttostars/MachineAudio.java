@@ -57,11 +57,11 @@ enum MachineAudio {
                         return DIESEL;
                     case Petroleum.BOILER:
                         return INDUSTRIAL_BOIL;
-                    case Petroleum.MIXER:
+                    case Fabrication.ION:case Petroleum.MIXER:
                         return AGITATOR;
-                    case Petroleum.PUMP:
+                    case Fabrication.GAS:case Petroleum.PUMP:
                         return PUMP;
-                    case "industrial_fluid_tank":
+                    case Fabrication.TANK:case "industrial_fluid_tank":
                         return null;
                 }
             }

@@ -1,0 +1,356 @@
+{
+  "primitive_photolithography_machine": [
+    {
+      "output": "printed_p16_100",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_p16_100": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_g16_100",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_g16_100": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_m16_16384",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_m16_16384": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_p16_200",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_p16_200": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_g16_200",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_g16_200": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_m16_32768",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_m16_32768": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_p16_300",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_p16_300": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_g16_300",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_g16_300": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_m16_65536",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_m16_65536": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_p16_400",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_p16_400": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_g16_400",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_g16_400": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "printed_m16_131072",
+      "inputs": {
+        "silicon_wafer": 1,
+        "print_m16_131072": 1,
+        "photoresist_chemical": 1
+      },
+      "count": 1,
+      "clicks": 1
+    }
+  ],
+  "primitive_ion_implanter": [
+    {
+      "output": "functional_p16_100",
+      "inputs": {
+        "printed_p16_100": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_g16_100",
+      "inputs": {
+        "printed_g16_100": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_m16_16384",
+      "inputs": {
+        "printed_m16_16384": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_p16_200",
+      "inputs": {
+        "printed_p16_200": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_g16_200",
+      "inputs": {
+        "printed_g16_200": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_m16_32768",
+      "inputs": {
+        "printed_m16_32768": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_p16_300",
+      "inputs": {
+        "printed_p16_300": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_g16_300",
+      "inputs": {
+        "printed_g16_300": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_m16_65536",
+      "inputs": {
+        "printed_m16_65536": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_p16_400",
+      "inputs": {
+        "printed_p16_400": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_g16_400",
+      "inputs": {
+        "printed_g16_400": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "functional_m16_131072",
+      "inputs": {
+        "printed_m16_131072": 1,
+        "sulfuric_acid": 1,
+        "minecraft:redstone": 1
+      },
+      "count": 1,
+      "clicks": 1
+    }
+  ],
+  "wafer_dicer": [
+    {
+      "output": "p16_100",
+      "inputs": {
+        "functional_p16_100": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "g16_100",
+      "inputs": {
+        "functional_g16_100": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "die_m16_16384",
+      "inputs": {
+        "functional_m16_16384": 1,
+        "chip_casing": 4
+      },
+      "count": 4,
+      "clicks": 1
+    },
+    {
+      "output": "p16_200",
+      "inputs": {
+        "functional_p16_200": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "g16_200",
+      "inputs": {
+        "functional_g16_200": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "die_m16_32768",
+      "inputs": {
+        "functional_m16_32768": 1,
+        "chip_casing": 4
+      },
+      "count": 4,
+      "clicks": 1
+    },
+    {
+      "output": "p16_300",
+      "inputs": {
+        "functional_p16_300": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "g16_300",
+      "inputs": {
+        "functional_g16_300": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "die_m16_65536",
+      "inputs": {
+        "functional_m16_65536": 1,
+        "chip_casing": 4
+      },
+      "count": 4,
+      "clicks": 1
+    },
+    {
+      "output": "p16_400",
+      "inputs": {
+        "functional_p16_400": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "g16_400",
+      "inputs": {
+        "functional_g16_400": 1,
+        "chip_casing": 1
+      },
+      "count": 1,
+      "clicks": 1
+    },
+    {
+      "output": "die_m16_131072",
+      "inputs": {
+        "functional_m16_131072": 1,
+        "chip_casing": 4
+      },
+      "count": 4,
+      "clicks": 1
+    }
+  ]
+}

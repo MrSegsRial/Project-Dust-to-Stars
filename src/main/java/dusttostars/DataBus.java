@@ -12,7 +12,7 @@ import java.util.*;
 /** One cached network per loaded connected component. No tile or World references retained. */
 final class DataBus {
     static boolean link(Block b) {
-        return b == Meter.data
+        return b instanceof Quarry || b == Meter.data
                 || b == Electrical.station
                 || b == Electrical.computer
                 || b == Electrical.server
@@ -21,11 +21,11 @@ final class DataBus {
 
     static class Pool {
         long connected, online, cpu, gpu, bytes, watts, latency, free, read, write;
-        boolean wired;
+        int bits,hostBits; boolean wired;
     }
 
     private static class Network {
-        final Set<BlockPos> nodes = new HashSet<>(), servers = new HashSet<>();
+        final Set<BlockPos> hosts = new HashSet<>(), nodes = new HashSet<>(), servers = new HashSet<>();
         final Set<Long> chunks = new HashSet<>();
         Pool total;
         BlockPos firstStation, owner;
@@ -67,7 +67,7 @@ final class DataBus {
             if (block == Electrical.station
                     && (n.firstStation == null || pos.compareTo(n.firstStation) < 0))
                 n.firstStation = pos;
-            if (block == Electrical.server) n.servers.add(pos);
+            if (block == Electrical.server || block==Electrical.computer) n.hosts.add(pos);if (block == Electrical.server) n.servers.add(pos);
             boolean wire = block == Electrical.dataCable;
             n.wired |= wire;
             members.put(pos, n);
@@ -201,6 +201,10 @@ final class DataBus {
         if (n.total != null) return n.total;
         Pool p = new Pool();
         p.wired = n.wired;
+for(BlockPos at:n.hosts)if(w.isBlockLoaded(at)){
+ TileEntity t=w.getTileEntity(at);
+ if(t instanceof ComputerTile&&!t.isInvalid()&&((ComputerTile)t).online)p.hostBits=Math.max(p.hostBits,((ComputerTile)t).stats().bits);
+}
         for (BlockPos at : n.servers) {
             if (!w.isBlockLoaded(at)) continue;
             TileEntity t = w.getTileEntity(at);
@@ -209,7 +213,7 @@ final class DataBus {
             ComputerTile host = (ComputerTile) t;
             if (!host.online) continue;
             ComputerTile.Stats s = host.stats();
-            p.online++;
+            p.online++;p.bits=Math.max(p.bits,s.bits);
             for (int i = 0; i < host.bays(); i++) {
                 net.minecraft.item.ItemStack disk = host.disks.getStackInSlot(i);
                 if (!HardDisk.valid(disk)) continue;

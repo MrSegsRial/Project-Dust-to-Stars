@@ -1,0 +1,1 @@
+{"parent":"block/block","textures":{"particle":"dusttostars:blocks/industrial_side","alloy":"dusttostars:blocks/hi_alloy"},"elements":[{"from":[0,0,0],"to":[16,1,16],"faces":{"down":{"texture":"#alloy"}}}]}

@@ -169,10 +169,10 @@ public class RefinementTest {
     public void productionLine() {
         Plant tank = plant(p.north(), "industrial_fluid_tank");
         pipe(p);
-        Plant heat = plant(p.west(), TOWER), refinery = plant(p.east(), REFINERY);
-        cable(p.west(2));
+        Plant heat = plant(p.west(2), TOWER), refinery = plant(p.east(), REFINERY);
+        pipe(p.west(2).north());pipe(p.west().north());cable(p.west(3));
         cable(p.east().north());
-        ElectricTile left = place(p.west(3), "industrial_energy_storage"),
+        ElectricTile left = place(p.west(4), "industrial_energy_storage"),
                 right = place(p.east().north(2), "industrial_energy_storage");
         left.power().energy = right.power().energy = PowerGrid.units(200000);
         tank.fluids[CRUDE] = 3000;
@@ -265,6 +265,7 @@ public class RefinementTest {
         gen.selected = 2;
         for (int i = 0; i <= 21; i++) pipe(p.east(i).north());
         for (int i : new int[] {0, 3, 6, 10, 15, 21}) {
+            if(i==6){cable(p.east(i).down());place(p.east(i).down(2),"industrial_energy_storage").power().energy=PowerGrid.units(200000);continue;}
             cable(p.east(i).west());
             ElectricTile b = place(p.east(i).west(2), "industrial_energy_storage");
             if (i != 21) b.power().energy = PowerGrid.units(200000);

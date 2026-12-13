@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "dusttostars:items/functional_g16_200"
+  }
+}

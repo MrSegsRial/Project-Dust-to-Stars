@@ -111,7 +111,7 @@ final class PlantMenu extends TelemetryMenu {
         sync(1, t.progress);
         sync(2, t.power().energy / 20);
         sync(3, t.steam);
-        for (int i = 0; i < Petroleum.COUNT; i++) {
+        for (int i = 0; i < 7; i++) {
             sync(11 + i, t.fluids[i]);
             sync(18 + i, t.intake[i]);
         }

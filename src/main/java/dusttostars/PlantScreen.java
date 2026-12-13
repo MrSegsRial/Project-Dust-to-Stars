@@ -259,7 +259,7 @@ final class PlantScreen extends Workshop {
         if (t.tank()) {
             gauge("Water", 121, 92, 103, v[25], 32000, WATER);
             String[] codes = {"Crude", "Gas", "Feed", "Hot", "Diesel", "Gas +", "Diesel +"};
-            for (int i = 0; i < COUNT; i++) {
+            for (int i = 0; i < 7; i++) {
                 int x = 11 + i % 2 * 110, y = 35 + i / 2 * 19;
                 gauge(codes[i], x, y, 103, v[11 + i], 32000, 0xff000000 | colors[i]);
                 if (over(x, y, 104, 17)) hint = names[i] + "   " + v[11 + i] + " / 32000 mB";

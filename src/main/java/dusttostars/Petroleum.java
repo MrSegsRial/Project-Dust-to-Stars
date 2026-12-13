@@ -18,7 +18,7 @@ final class Petroleum {
             DIESEL = 4,
             PLUS = 5,
             HEAVY = 6,
-            COUNT = 7;
+            HYDROGEN=7,OXYGEN=8,COUNT = 9;
     static final String[] names = {
         "Crude Oil",
         "Gasoline",
@@ -26,10 +26,10 @@ final class Petroleum {
         "Heated Crude Oil",
         "Diesel",
         "Performance Gas Fuel",
-        "Performance Diesel Fuel"
+        "Performance Diesel Fuel","Hydrogen","Oxygen"
     };
     static final int[] colors = {
-        0x76503a, 0xf3bd54, 0x44cbbe, 0xf47334, 0xb4c95a, 0xf494cb, 0xaba2fa
+        0x76503a, 0xf3bd54, 0x44cbbe, 0xf47334, 0xb4c95a, 0xf494cb, 0xaba2fa,0x69dafa,0x9cafe9
     };
     static final Fluid[] fluids = new Fluid[COUNT];
     static final String A = "crude_oil_generator",
@@ -112,6 +112,10 @@ final class Petroleum {
 
     static int watts(String id) {
         switch (id) {
+case Fabrication.PHOTO:return 2400;
+case Fabrication.ION:return 1800;
+case Fabrication.DICE:return 960;
+case Fabrication.GAS:return 1600;
             case A:
                 return 1200;
             case B:
@@ -167,7 +171,7 @@ final class Petroleum {
                 a[i] =
                         new FluidTankProperties(
                                 t.fluids[i] == 0 ? null : new FluidStack(fluids[i], t.fluids[i]),
-                                32000);
+                                t.remaining(i)+t.fluids[i]);
             return a;
         }
 
@@ -175,7 +179,7 @@ final class Petroleum {
             return t.getWorld() != null
                     && !t.getWorld().isRemote
                     && !t.isInvalid()
-                    && t.allowed(t.id());
+                    && t.allowed(t.id()) && t.storageReady();
         }
 
         public int fill(FluidStack s, boolean commit) {
@@ -194,7 +198,7 @@ final class Petroleum {
                         }
                         return accepted;
                     }
-                    int n = Math.min(s.amount, 32000 - t.fluids[i]);
+                    int n = Math.min(s.amount, t.remaining(i));
                     if (commit && n > 0) {
                         t.fluids[i] += n;
                         t.indicate();

@@ -946,5 +946,215 @@
       "precision_bearing": 15
     },
     "clicks": 10
+  },
+  {
+    "output": "primitive_photolithography_machine",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "etched_die": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "primitive_ion_implanter",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "insulated_coil": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "wafer_dicer",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "precision_bearing": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "electrolysis_plant",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "copper_coil": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "massive_fluid_tank",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "industrial_fluid_tank": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "advanced_industrial_cable",
+    "count": 3,
+    "inputs": {
+      "tungsten_wire": 3,
+      "industrial_cable": 3,
+      "synthetic_rubber": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "photoresist_chemical",
+    "count": 4,
+    "inputs": {
+      "plastic": 1,
+      "minecraft:dye": 1,
+      "coal_dust": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "sulfuric_acid",
+    "count": 4,
+    "inputs": {
+      "minecraft:slime_ball": 1,
+      "silica_dust": 1,
+      "minecraft:glowstone_dust": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_100",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_100",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_16384",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_200",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_200",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_32768",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_300",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_300",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_65536",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_400",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_400",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_131072",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
   }
 ]

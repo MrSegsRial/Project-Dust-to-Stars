@@ -66,7 +66,7 @@ public class IndustrializationTest {
         batch(refine);
         refine.store(1);
         refine.store(2);
-        assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0}, tank.fluids);
+        assertArrayEquals(new int[] {0, 300, 200, 0, 0, 0, 0, 0, 0}, tank.fluids);
         chem.run(FactoryWorld.grid(w));
         assertEquals(200, chem.pending);
         NBTTagCompound save = chem.writeToNBT(new NBTTagCompound());
@@ -78,7 +78,7 @@ public class IndustrializationTest {
         assertSame(Journal.item("synthetic_rubber"), chem.slots.getStackInSlot(8).getItem());
         for (int n = 0; n < 100; n++) oil.generate();
         assertEquals(120000, oil.power().energy);
-        assertArrayEquals(new int[] {0, 200, 0, 0, 0, 0, 0}, tank.fluids);
+        assertArrayEquals(new int[] {0, 200, 0, 0, 0, 0, 0, 0, 0}, tank.fluids);
     }
 
     @Test
@@ -103,7 +103,7 @@ public class IndustrializationTest {
     public void machines() {
         int x = 0;
         for (String id : Plant.machines.keySet()) {
-            if (id.endsWith("chemical_processor") || id.equals("pebf_01"))
+            if (Fabrication.fab(id)||id.endsWith("chemical_processor") || id.equals("pebf_01"))
                 continue; // HeavyTest exercises formed controllers
             Plant t = machine(p.east(x++), id);
             assertTrue(id, t.recipes().length > 0);

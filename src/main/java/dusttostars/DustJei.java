@@ -209,7 +209,8 @@ public final class DustJei implements IModPlugin {
                         ItemStack[] inputs = new ItemStack[recipe.inputs.size()];
                         for (int i = 0; i < inputs.length; i++) inputs[i] = recipe.part(i).copy();
                         String detail =
-                                machine.equals("pebf_01")
+                                Fabrication.fab(machine) ? Petroleum.watts(machine)+" W / "+(machine.equals(Fabrication.PHOTO)?"Reusable print":machine.equals(Fabrication.DICE)?"1 casing per die":"5 s") :
+machine.equals("pebf_01")
                                         ? "3200 W / 30 s"
                                         : machine.endsWith("chemical_processor")
                                                 ? "200 mB feedstock"

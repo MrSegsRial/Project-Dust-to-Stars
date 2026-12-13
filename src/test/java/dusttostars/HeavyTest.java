@@ -239,7 +239,7 @@ public class HeavyTest {
                                         assertFalse(c.hasTileEntity(s));
                                     });
                 }
-        assertEquals(108, count);
+        assertEquals(257, count);
     }
 
     @Test

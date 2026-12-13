@@ -474,11 +474,12 @@ final class PowerGrid {
             for (int i = 0; i < count; i++) {
                 ElectricTile t =
                         loads.get((int) Math.floorMod(w.getTotalWorldTime() + i, (long) count));
-                if (!(t instanceof ResearchTile) && !t.run(this)) jobs.remove(t.getPos());
+                if (!(t instanceof ResearchTile) && !(t instanceof Quarry.Tile) && !t.run(this)) jobs.remove(t.getPos());
             }
             // Read this tick's server availability only after every server has paid for it.
             for (ElectricTile t : loads) {
                 if (t instanceof ResearchTile) t.run(this);
+                if (t instanceof Quarry.Tile && !t.run(this)) jobs.remove(t.getPos());
             }
             for (ElectricTile t : sources) {
                 Port p = t.power();

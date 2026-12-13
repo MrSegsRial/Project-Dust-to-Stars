@@ -212,12 +212,12 @@ final class Industry {
                     n = Math.min(left, 2000 - dest.steam);
                     if (commit) dest.steam += n;
                 } else if (dest.tank()) {
-                    n = Math.min(left, 32000 - dest.water);
+                    n = Math.min(left, dest.storageReady()?dest.remaining(-1):0);
                     if (commit && n > 0) {
                         dest.water += n;
                         dest.indicate();
                     }
-                } else if (dest.id().equals(BOILER)) {
+                } else if (dest.id().equals(BOILER)||dest.id().equals(Fabrication.GAS)) {
                     n = Math.min(left, WATER - dest.water);
                     if (commit) dest.water += n;
                 } else continue;

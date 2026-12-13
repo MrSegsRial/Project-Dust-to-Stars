@@ -47,7 +47,8 @@ final class Research {
                         if (pre == null || pre.analysis()) throw new IllegalArgumentException(key);
                         job.parents |= pre.bit;
                     }
-                    job.bit = 1L << projects.size();
+                    if(job.tier>=3 || job.bits==0 && projects.size()>=22)job.bits=Math.max(16,job.bits);
+job.bit = 1L << projects.size();
                     projects.add(job);
                 }
                 index.put(job.id, job);
@@ -90,7 +91,7 @@ final class Research {
         BUSY("Network in use"),
         DONE("Discovered"),
         FULL("Storage full"),
-        DISK("Server HDD space");
+        DISK("Server HDD space"),ARCH("Newer CPU required");
         final String text;
 
         State(String s) {
@@ -103,7 +104,7 @@ final class Research {
         String[] requires = {};
         LinkedHashMap<String, Integer> samples;
         int[] sd;
-        int previous, seconds, cpu, gpu, ram, latency;
+        int bits,tier; int previous, seconds, cpu, gpu, ram, latency;
         long bit, parents;
 
         int category() {
@@ -123,7 +124,7 @@ final class Research {
         }
 
         int remaining(DataBus.Pool p, long work) {
-            if (p.online == 0
+            if (p.bits<bits || p.online == 0
                     || p.cpu < cpu * 100L
                     || p.gpu < gpu * 100L
                     || p.bytes < ram
@@ -160,7 +161,8 @@ final class Research {
             }
             if (analysis() && !matches(items)) return State.SAMPLE;
             if (pool.online == 0) return State.SERVER;
-            if (pool.cpu < cpu * 100L) return State.CPU;
+            if(pool.bits<bits)return State.ARCH;
+if (pool.cpu < cpu * 100L) return State.CPU;
             if (pool.gpu < gpu * 100L) return State.GPU;
             if (pool.bytes < ram) return State.MEMORY;
             if (latency > 0 && pool.latency > latency * 100L) return State.DELAY;

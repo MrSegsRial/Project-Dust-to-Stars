@@ -606,5 +606,141 @@
     "ram": 256,
     "seconds": 600,
     "latency": 0
+  },
+  {
+    "id": "fab",
+    "title": "Advanced Semiconductor Manufacturing",
+    "requires": [
+      "manufacturing8",
+      "advanced_chem"
+    ],
+    "icon": "primitive_photolithography_machine",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "word",
+    "title": "16-bit Computing",
+    "requires": [
+      "fab"
+    ],
+    "icon": "p16_100",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "dram",
+    "title": "Dynamic Memory Technology",
+    "requires": [
+      "word"
+    ],
+    "icon": "m16_16384",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "transmission",
+    "title": "Advanced Electrical Transmission",
+    "requires": [
+      "tungsten"
+    ],
+    "icon": "advanced_industrial_cable",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "quarry",
+    "title": "Automated Mineral Extraction",
+    "requires": [
+      "dram",
+      "transmission"
+    ],
+    "icon": "star_quarry_o1",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "electrolysis",
+    "title": "Electrolysis",
+    "requires": [
+      "dram",
+      "flow"
+    ],
+    "icon": "electrolysis_plant",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "reservoirs",
+    "title": "Large-Scale Fluid Storage",
+    "requires": [
+      "electrolysis"
+    ],
+    "icon": "massive_fluid_tank",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
   }
 ]

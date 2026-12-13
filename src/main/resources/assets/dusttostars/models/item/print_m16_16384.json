@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "dusttostars:items/print_m16_16384"
+  }
+}

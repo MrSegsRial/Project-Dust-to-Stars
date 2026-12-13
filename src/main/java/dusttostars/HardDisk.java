@@ -75,7 +75,7 @@ final class HardDisk extends Item {
     public void addInformation(ItemStack s, World w, List<String> lines, ITooltipFlag flag) {
         lines.add(
                 "§b"
-                        + (read >= 8192 ? "SSD" : "HDD")
+                        + (read >= 8192 && capacity<262144 ? "SSD" : "HDD")
                         + "  /  "
                         + Units.memory(capacity - free(s))
                         + " of "

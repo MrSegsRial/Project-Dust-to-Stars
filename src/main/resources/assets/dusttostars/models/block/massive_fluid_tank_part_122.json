@@ -1,0 +1,1 @@
+{"parent":"block/block","textures":{"particle":"dusttostars:blocks/industrial_side","industrial_side":"dusttostars:blocks/industrial_side"},"elements":[{"from":[0,0,11],"to":[16,16,12],"faces":{"south":{"texture":"#industrial_side"}}}]}
