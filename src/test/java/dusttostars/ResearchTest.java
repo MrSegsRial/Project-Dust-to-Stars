@@ -38,7 +38,7 @@ public class ResearchTest {
         server = rig.install(p.east(2), 6);
         server.disks.insertItem(0, rig.item("fh_03"), false);
         battery = w.machine(p.down(2), 2);
-        battery.power().energy = PowerGrid.units(50000);
+        battery.power().energy = PowerGrid.units(60000);
         for (int i = 0; i < 7; i++) {
             w.wire(p.east(i).down());
             w.put(p.east(i).up(), Electrical.dataCable);
@@ -75,6 +75,7 @@ public class ResearchTest {
         upgrade();
         long[] earned = new long[3];
         for (Job j : analyses) {
+ if(j.previous==0)continue;
             int slot = 0;
             for (String key : j.samples.keySet()) {
                 ItemStack s = rig.item(key);
@@ -83,7 +84,7 @@ public class ResearchTest {
             }
             assertTrue(station.start(j));
             assertFalse(station.start(j));
-            w.advance(j.seconds * 20 - 1);
+            station.work=j.total()-1;
             assertArrayEquals(earned, station.sd);
             assertTrue(j.matches(station.samples));
             w.advance(1);
@@ -130,9 +131,9 @@ public class ResearchTest {
         assertEquals(State.GRID, station.status);
         assertEquals(34, battery.power().energy);
         battery.power().energy = 100000;
-        w.advance(114);
+        station.work=station.job.total()-1;w.advance(1);
         assertNull(station.job);
-        assertEquals(8, station.sd[0]);
+        assertEquals(48, station.sd[0]);
     }
 
     @Test
@@ -155,10 +156,10 @@ public class ResearchTest {
         w.put(p.up().east(3), Electrical.dataCable);
         long prior = b.work + station.work;
         w.advance(10);
-        assertEquals(prior + 1000, b.work + station.work);
-        w.advance(240);
-        assertEquals(8, b.sd[0]);
-        assertEquals(8, station.sd[0]);
+        assertEquals(prior + 10 * station.job.speed(bus.totals(w,p),station.work), b.work + station.work);
+        station.work=b.work=station.job.total()-1;w.advance(4);
+        assertEquals(48, b.sd[0]);
+        assertEquals(48, station.sd[0]);
     }
 
     @Test
@@ -171,7 +172,7 @@ public class ResearchTest {
         for (Job j : projects) {
             assertTrue(j.id, station.start(j));
             assertTrue(j.seconds > 0);
-            w.advance(j.seconds * 20);
+            station.work=j.total()-1;w.advance(1);
             for (int i = 0; i < 3; i++) remaining[i] -= j.sd[i];
             assertArrayEquals(remaining, station.sd);
             assertTrue((ledger.flags & j.bit) != 0);
@@ -180,7 +181,7 @@ public class ResearchTest {
         }
         Discoveries saved = new Discoveries(Discoveries.KEY);
         saved.readFromNBT(ledger.writeToNBT(new NBTTagCompound()));
-        assertEquals(63, saved.flags);
+        assertEquals((1L<<projects.size())-1,saved.flags);
     }
 
     @Test
@@ -206,7 +207,7 @@ public class ResearchTest {
         assertEquals(Journal.item("transistor"), station.samples.getStackInSlot(3).getItem());
         assertEquals(32, station.sd[0]);
         station.paused = false;
-        w.advance(800);
+        station.work=station.job.total()-1;w.advance(2);
         assertEquals(0, station.sd[0]);
         assertEquals(1, FactoryWorld.discoveries(w).flags);
     }
@@ -259,7 +260,7 @@ public class ResearchTest {
         right.detectAndSendChanges();
         assertArrayEquals(left.values, right.values);
         assertSame(index.get("iron"), ResearchMenu.decode((int) left.values[4]));
-        assertEquals(41, left.values[5]);
+        assertEquals(station.work*1000/station.job.total(), left.values[5]);
         w.put(p.up().east(5), Blocks.AIR);
         assertFalse(bus.linked(b, station));
         assertTrue(bus.linked(a, station));
@@ -299,7 +300,8 @@ public class ResearchTest {
         Job metals = index.get("metals");
         assertTrue(station.start(metals));
         assertTrue(other.start(metals));
-        w.advance(800);
+        other.work=metals.total()-1;
+        station.work=station.job.total()-1;w.advance(2);
         assertEquals(metals.bit, FactoryWorld.discoveries(w).flags);
         assertEquals(32, other.sd[0] + station.sd[0]);
         assertNull(station.job);

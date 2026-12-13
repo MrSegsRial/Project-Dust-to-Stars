@@ -1,16 +1,459 @@
 [
-  {"id":"iron","title":"Iron structure","samples":{"minecraft:iron_ingot":2},"sd":[8,0,0],"seconds":6,"cpu":60,"ram":32},
-  {"id":"steel","title":"Steel microstructure","samples":{"steel_ingot":2},"sd":[20,4,0],"seconds":10,"cpu":90,"ram":32},
-  {"id":"bronze","title":"Bronze gearing","samples":{"bronze_gear":1},"sd":[2,10,0],"seconds":8,"cpu":60,"ram":32},
-  {"id":"coil","title":"Coil inductance","samples":{"copper_coil":1,"iron_rod":1},"sd":[0,18,0],"seconds":10,"cpu":90,"ram":64},
-  {"id":"wafer","title":"Wafer geometry","samples":{"silicon_wafer":2},"sd":[0,0,8],"seconds":8,"cpu":60,"ram":32},
-  {"id":"transistor","title":"Transistor response","samples":{"transistor":2,"diode":1},"sd":[0,4,20],"seconds":12,"cpu":120,"gpu":60,"ram":64},
-  {"id":"board","title":"Circuit diagnostics","samples":{"primitive_circuit_board":1,"capacitor":2,"resistor":2,"copper_contact":4},"sd":[0,12,40],"seconds":16,"cpu":180,"gpu":100,"ram":128,"latency":1100},
-
-  {"id":"metals","title":"Advanced Metallurgy","icon":"steel_ingot","sd":[32,0,0],"seconds":40,"cpu":60,"ram":32},
-  {"id":"power","title":"Electrical Engineering","icon":"copper_coil","sd":[8,30,0],"seconds":50,"cpu":80,"ram":32},
-  {"id":"silicon","title":"Semiconductor Engineering","icon":"silicon_wafer","requires":["metals","power"],"sd":[30,16,16],"seconds":70,"cpu":120,"gpu":60,"ram":64},
-  {"id":"theory","title":"Computational Theory","icon":"p4_200","requires":["power"],"sd":[0,20,32],"seconds":80,"cpu":140,"gpu":80,"ram":96,"latency":1250},
-  {"id":"circuits","title":"Advanced Circuit Design","icon":"primitive_circuit_board","requires":["silicon","theory"],"sd":[20,40,56],"seconds":110,"cpu":220,"gpu":160,"ram":128,"latency":1050},
-  {"id":"eight","title":"Foundations of 8-bit Computing","icon":"g4_500","requires":["circuits"],"sd":[32,60,96],"seconds":150,"cpu":350,"gpu":300,"ram":256,"latency":900}
+  {
+    "id": "iron",
+    "title": "Iron structure",
+    "samples": {
+      "minecraft:iron_ingot": 2
+    },
+    "sd": [
+      48,
+      0,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 6
+  },
+  {
+    "id": "steel",
+    "title": "Steel microstructure",
+    "samples": {
+      "steel_ingot": 2
+    },
+    "sd": [
+      120,
+      24,
+      0
+    ],
+    "seconds": 360,
+    "cpu": 90,
+    "ram": 32,
+    "previous": 10
+  },
+  {
+    "id": "bronze",
+    "title": "Bronze gearing",
+    "samples": {
+      "bronze_gear": 1
+    },
+    "sd": [
+      12,
+      60,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 8
+  },
+  {
+    "id": "coil",
+    "title": "Coil inductance",
+    "samples": {
+      "copper_coil": 1,
+      "iron_rod": 1
+    },
+    "sd": [
+      0,
+      108,
+      0
+    ],
+    "seconds": 360,
+    "cpu": 90,
+    "ram": 64,
+    "previous": 10
+  },
+  {
+    "id": "wafer",
+    "title": "Wafer geometry",
+    "samples": {
+      "silicon_wafer": 2
+    },
+    "sd": [
+      0,
+      0,
+      48
+    ],
+    "seconds": 330,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 8
+  },
+  {
+    "id": "transistor",
+    "title": "Transistor response",
+    "samples": {
+      "transistor": 2,
+      "diode": 1
+    },
+    "sd": [
+      0,
+      24,
+      120
+    ],
+    "seconds": 420,
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "previous": 12
+  },
+  {
+    "id": "board",
+    "title": "Circuit diagnostics",
+    "samples": {
+      "primitive_circuit_board": 1,
+      "capacitor": 2,
+      "resistor": 2,
+      "copper_contact": 4
+    },
+    "sd": [
+      0,
+      72,
+      240
+    ],
+    "seconds": 480,
+    "cpu": 180,
+    "gpu": 100,
+    "ram": 128,
+    "latency": 1100,
+    "previous": 16
+  },
+  {
+    "id": "metals",
+    "title": "Advanced Metallurgy",
+    "icon": "steel_ingot",
+    "sd": [
+      32,
+      0,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 40
+  },
+  {
+    "id": "power",
+    "title": "Electrical Engineering",
+    "icon": "copper_coil",
+    "sd": [
+      8,
+      30,
+      0
+    ],
+    "seconds": 330,
+    "cpu": 80,
+    "ram": 32,
+    "previous": 50
+  },
+  {
+    "id": "silicon",
+    "title": "Semiconductor Engineering",
+    "icon": "silicon_wafer",
+    "requires": [
+      "metals",
+      "power"
+    ],
+    "sd": [
+      30,
+      16,
+      16
+    ],
+    "seconds": 420,
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "previous": 70
+  },
+  {
+    "id": "theory",
+    "title": "Computational Theory",
+    "icon": "p4_200",
+    "requires": [
+      "power"
+    ],
+    "sd": [
+      0,
+      20,
+      32
+    ],
+    "seconds": 420,
+    "cpu": 140,
+    "gpu": 80,
+    "ram": 96,
+    "latency": 1250,
+    "previous": 80
+  },
+  {
+    "id": "circuits",
+    "title": "Advanced Circuit Design",
+    "icon": "primitive_circuit_board",
+    "requires": [
+      "silicon",
+      "theory"
+    ],
+    "sd": [
+      20,
+      40,
+      56
+    ],
+    "seconds": 480,
+    "cpu": 220,
+    "gpu": 160,
+    "ram": 128,
+    "latency": 1050,
+    "previous": 110
+  },
+  {
+    "id": "eight",
+    "title": "Foundations of 8-bit Computing",
+    "icon": "g4_500",
+    "requires": [
+      "circuits"
+    ],
+    "sd": [
+      32,
+      60,
+      96
+    ],
+    "seconds": 540,
+    "cpu": 350,
+    "gpu": 300,
+    "ram": 256,
+    "latency": 900,
+    "previous": 150
+  },
+  {
+    "id": "alloy_test",
+    "title": "Alloy fatigue",
+    "samples": {
+      "industrial_alloy": 2
+    },
+    "sd": [
+      180,
+      72,
+      0
+    ],
+    "cpu": 150,
+    "gpu": 60,
+    "ram": 64,
+    "seconds": 420
+  },
+  {
+    "id": "polymer_test",
+    "title": "Polymer stress",
+    "samples": {
+      "plastic": 3
+    },
+    "sd": [
+      120,
+      180,
+      0
+    ],
+    "cpu": 200,
+    "gpu": 90,
+    "ram": 96,
+    "seconds": 450
+  },
+  {
+    "id": "bearing_test",
+    "title": "Bearing endurance",
+    "samples": {
+      "precision_bearing": 1
+    },
+    "sd": [
+      40,
+      220,
+      0
+    ],
+    "cpu": 240,
+    "gpu": 120,
+    "ram": 128,
+    "seconds": 480
+  },
+  {
+    "id": "logic_test",
+    "title": "Logic validation",
+    "samples": {
+      "logic_board": 1
+    },
+    "sd": [
+      0,
+      80,
+      260
+    ],
+    "cpu": 300,
+    "gpu": 210,
+    "ram": 192,
+    "seconds": 540
+  },
+  {
+    "id": "die_test",
+    "title": "Die inspection",
+    "samples": {
+      "etched_die": 2
+    },
+    "sd": [
+      60,
+      40,
+      400
+    ],
+    "cpu": 380,
+    "gpu": 300,
+    "ram": 256,
+    "seconds": 600
+  },
+  {
+    "id": "petroleum",
+    "title": "Petroleum Science",
+    "icon": "steel_fluid_pipe",
+    "requires": [
+      "metals"
+    ],
+    "sd": [
+      40,
+      20,
+      0
+    ],
+    "cpu": 100,
+    "gpu": 0,
+    "ram": 64,
+    "seconds": 360,
+    "latency": 0
+  },
+  {
+    "id": "industry",
+    "title": "Industrial Manufacturing",
+    "icon": "electric_press",
+    "requires": [
+      "metals",
+      "power"
+    ],
+    "sd": [
+      60,
+      60,
+      8
+    ],
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "seconds": 390,
+    "latency": 0
+  },
+  {
+    "id": "oil",
+    "title": "Oil Extraction and Processing",
+    "icon": "oil_extractor",
+    "requires": [
+      "petroleum",
+      "industry"
+    ],
+    "sd": [
+      40,
+      80,
+      20
+    ],
+    "cpu": 160,
+    "gpu": 80,
+    "ram": 96,
+    "seconds": 420,
+    "latency": 0
+  },
+  {
+    "id": "synthetic",
+    "title": "Synthetic Materials",
+    "icon": "plastic",
+    "requires": [
+      "oil"
+    ],
+    "sd": [
+      80,
+      60,
+      30
+    ],
+    "cpu": 200,
+    "gpu": 100,
+    "ram": 128,
+    "seconds": 450,
+    "latency": 0
+  },
+  {
+    "id": "precision",
+    "title": "Precision Engineering",
+    "icon": "precision_bearing",
+    "requires": [
+      "industry",
+      "silicon"
+    ],
+    "sd": [
+      60,
+      100,
+      40
+    ],
+    "cpu": 220,
+    "gpu": 120,
+    "ram": 128,
+    "seconds": 450,
+    "latency": 0
+  },
+  {
+    "id": "advanced_power",
+    "title": "Advanced Power Systems",
+    "icon": "industrial_steam_turbine",
+    "requires": [
+      "precision",
+      "synthetic"
+    ],
+    "sd": [
+      100,
+      120,
+      50
+    ],
+    "cpu": 300,
+    "gpu": 150,
+    "ram": 192,
+    "seconds": 480,
+    "latency": 950
+  },
+  {
+    "id": "automation",
+    "title": "Automated Electronics",
+    "icon": "component_fabricator",
+    "requires": [
+      "precision",
+      "synthetic",
+      "circuits"
+    ],
+    "sd": [
+      80,
+      140,
+      160
+    ],
+    "cpu": 330,
+    "gpu": 240,
+    "ram": 256,
+    "seconds": 540,
+    "latency": 950
+  },
+  {
+    "id": "manufacturing8",
+    "title": "8-bit Hardware Manufacturing",
+    "icon": "p8_1000",
+    "requires": [
+      "eight",
+      "automation",
+      "advanced_power"
+    ],
+    "sd": [
+      100,
+      160,
+      300
+    ],
+    "cpu": 400,
+    "gpu": 320,
+    "ram": 256,
+    "seconds": 600,
+    "latency": 950
+  }
 ]

@@ -46,8 +46,8 @@ class BenchMenu extends Container {
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
         if (!canInteractWith(p) || p.world.isRemote) return false;
-        if (id >= 60) {
-            if (!transfer(bench, p.inventory.mainInventory, id - 60, true)) return false;
+        if (id >= 70) {
+            if (!transfer(bench, p.inventory.mainInventory, id - 70, true)) return false;
             p.inventory.markDirty();
             return true;
         }
@@ -60,7 +60,7 @@ class BenchMenu extends Container {
             }
             return true;
         }
-        return bench.action(id);
+        return bench.action(id,p.isCreative());
     }
 
     // Dry run and server commit share validation. Recipe indices are the only client input.

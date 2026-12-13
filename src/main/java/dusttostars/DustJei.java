@@ -280,7 +280,7 @@ public final class DustJei implements IModPlugin {
                     return errors.createUserErrorWithTooltip(
                             "Clear unmatched slots and check quantities");
                 if (commit)
-                    Minecraft.getMinecraft().playerController.sendEnchantPacket(c.windowId, 60 + i);
+                    Minecraft.getMinecraft().playerController.sendEnchantPacket(c.windowId, 70 + i);
                 return null;
             }
             return errors.createInternalError();
