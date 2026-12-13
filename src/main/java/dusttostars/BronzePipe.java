@@ -46,7 +46,7 @@ public class BronzePipe extends Block {
             state = state.withProperty(LINKS[side.getIndex()],
                     this==Plant.pipe?Plant.liquid(b):this == Electrical.dataCable ? DataBus.link(b) :
                     this instanceof PowerGrid.Cable ? b instanceof PowerGrid.Cable || b instanceof PowerGrid.Connector && !(b instanceof Plant.Machine && ((Plant.Machine)b).id.equals("industrial_fluid_tank")) :
-                    this == Factory.ITEM_PIPE ? b == this || b.hasTileEntity(adjacent) :
+                    Factory.pipe(this) ? Factory.pipe(b) || b.hasTileEntity(adjacent) :
                     b == this || (b instanceof Plant.Machine&&((Plant.Machine)b).id.equals("electric_ore_washer")) || (b instanceof Electrical && ((Electrical)b).role==PowerGrid.Role.SOURCE && (!(b instanceof Plant.Machine)||((Plant.Machine)b).id.equals("industrial_steam_turbine"))) || b == Factory.PUMP || b == Factory.VALVE || b == DustToStars.BOILER || b == DustToStars.CONTROLLER || b instanceof SteamMachine);
         }
         return state;

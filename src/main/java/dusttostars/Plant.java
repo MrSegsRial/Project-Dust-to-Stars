@@ -41,7 +41,13 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
-                case "steel_fluid_pipe":
+                case "industrial_item_pipe":blocks.add(Factory.line=new BronzePipe(id));break;
+ case "industrial_filter_pipe":blocks.add(Factory.filter=new FactoryBlock.Nozzle(id));break;
+ case "industrial_insertion_pipe":blocks.add(Factory.push=new FactoryBlock.Nozzle(id));break;
+ case "industrial_extraction_pipe":blocks.add(Factory.pull=new FactoryBlock.Nozzle(id));break;
+ case "large_storage_crate":blocks.add(Factory.large=new FactoryBlock(id));break;
+ case "oil_seep":blocks.add(Reservoir.seep=new Reservoir.Seep());break;
+ case "steel_fluid_pipe":
                     blocks.add(pipe = new BronzePipe(id));
                     break;
                 case "oil_deposit":
@@ -424,7 +430,7 @@ public class Plant extends ElectricTile {
         if (extract) {
             if (fluids[0] > 7500
                     || !world.isBlockLoaded(pos.down())
-                    || world.getBlockState(pos.down()).getBlock() != deposit) return waitForInput();
+                    || !Reservoir.access(world,pos.down(),false)) return waitForInput();
         } else if (chem) {
             if (!room() || !allowed(recipe().output)) return waitForInput();
         } else if (fluids[1] > 7700 || fluids[2] > 7800) return waitForInput();
@@ -440,7 +446,7 @@ public class Plant extends ElectricTile {
         if (progress >= duration()) {
             progress = 0;
             pending = 0;
-            if (extract) fluids[0] += 500;
+            if (extract){if(Reservoir.access(world,pos.down(),true))fluids[0]+=500;}
             else if (chem) produce();
             else {
                 fluids[1] += 300;
@@ -525,7 +531,7 @@ public class Plant extends ElectricTile {
  if(washer()&&steam<250)return 4;
  }
  if(id().equals("oil_extractor")){
- if(!world.isBlockLoaded(pos.down())||world.getBlockState(pos.down()).getBlock()!=deposit)return 5;
+ if(!world.isBlockLoaded(pos.down())||!Reservoir.access(world,pos.down(),false))return 5;
  if(fluids[0]>7500)return 7;
  }
  if(id().equals("primitive_oil_processor")&&(fluids[1]>7700||fluids[2]>7800))return 7;

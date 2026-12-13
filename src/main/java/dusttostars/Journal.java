@@ -258,7 +258,7 @@ public class Journal extends Item {
             return !drive.isInvalid()
                     && p.world == drive.getWorld()
                     && p.world.isBlockLoaded(drive.getPos()) && p.world.getTileEntity(drive.getPos()) == drive
-                    && drive.getBlockType() == Factory.FILTER
+                    && Factory.filter(drive.getBlockType())
                     && p.getDistanceSq(
                                     drive.getPos().getX() + .5,
                                     drive.getPos().getY() + .5,
@@ -323,7 +323,7 @@ public class Journal extends Item {
             } else {
                 if (id == 46 && drive.cargo.getStackInSlot(0).isEmpty())
                     drive.receiver = !drive.receiver;
-                else if (id == 45) drive.deny = !drive.deny;
+                else if(id==47&&drive.getBlockType()==Factory.filter){for(int i=0;i<9;i++)drive.set(i,ItemStack.EMPTY);}else if (id == 45) drive.deny = !drive.deny;
                 else if (id >= 36 && id < 45) drive.set(id - 36, ItemStack.EMPTY);
                 else if (id < 36) {
                     ItemStack s = p.inventory.getStackInSlot(id);
@@ -336,7 +336,7 @@ public class Journal extends Item {
                     if (first < 0) return false;
                     drive.set(first, new ItemStack(s.getItem(), 1, s.getMetadata()));
                 } else return false;
-                drive.markDirty();
+                drive.schedule();drive.markDirty();
             }
             refresh();
             return true;

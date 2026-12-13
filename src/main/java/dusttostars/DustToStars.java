@@ -171,12 +171,7 @@ public class DustToStars {
  static class Generator implements IWorldGenerator {
   public void generate(Random r,int x,int z,World w,IChunkGenerator g,IChunkProvider p){
    if(!generate||w.provider.getDimension()!=0)return;
- Random oil=new Random(w.getSeed()^x*341873128712L^z*132897987541L);
- if(oil.nextInt(5)==0){
- BlockPos at=new BlockPos(x*16+3+oil.nextInt(10),8+oil.nextInt(26),z*16+3+oil.nextInt(10));
- for(int i=-2;i<=2;i++)for(int k=-2;k<=2;k++){
- BlockPos q=at.add(i,0,k);if(i*i+k*k<=5&&w.isBlockLoaded(q)&&w.getBlockState(q).getBlock()==net.minecraft.init.Blocks.STONE)w.setBlockState(q,Plant.deposit.getDefaultState(),2);}
- }
+   Reservoir.generate(w,x,z);
    for(int i=0;i<ORES.length;i++){
     WorldGenMinable vein=new WorldGenMinable(ORES[i].getDefaultState(),SIZES[i]);
     for(int j=0;j<VEINS[i];j++) vein.generate(w,r,new BlockPos(x*16+r.nextInt(16),5+r.nextInt(HEIGHTS[i]-4),z*16+r.nextInt(16)));

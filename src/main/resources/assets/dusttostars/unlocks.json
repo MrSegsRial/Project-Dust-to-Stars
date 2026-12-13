@@ -42,5 +42,11 @@
   "industrial_psu": "advanced_power",
   "heavy_psu": "advanced_power",
   "tower_cooler": "advanced_power",
-  "dual_cooler": "advanced_power"
+  "dual_cooler": "advanced_power",
+  "industrial_item_pipe": "industry",
+  "industrial_extraction_pipe": "industry",
+  "industrial_insertion_pipe": "industry",
+  "industrial_filter_pipe": "industry",
+  "large_storage_crate": "industry",
+  "oil_detector": "petroleum"
 }

@@ -1,0 +1,47 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bronze": "dusttostars:blocks/industrial_item_pipe",
+    "rim": "blocks/coal_block",
+    "plate": "blocks/hardened_clay_stained_cyan",
+    "dark": "blocks/coal_block",
+    "light": "blocks/diamond_block",
+    "blue": "blocks/diamond_block",
+    "silver": "dusttostars:blocks/industrial_item_pipe",
+    "particle": "#bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze"
+        },
+        "down": {
+          "texture": "#bronze"
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "north": {
+          "texture": "#bronze"
+        },
+        "south": {
+          "texture": "#bronze"
+        }
+      }
+    }
+  ]
+}

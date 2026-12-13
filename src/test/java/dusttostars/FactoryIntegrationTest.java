@@ -68,7 +68,7 @@ public class FactoryIntegrationTest {
                     TileEntity t = s.getBlock().createTileEntity(this, s);
                     t.setWorld(this);
                     t.setPos(p);
-                    tiles.put(p, t);
+                    tiles.put(p,t);if(t instanceof FactoryBlock.Drive)t.onLoad();
                 }
             }
             notifyBlockUpdate(p, old, s, flags);
@@ -81,7 +81,7 @@ public class FactoryIntegrationTest {
 
         void step(int ticks) {
             for (int i = 0; i < ticks; i++) {
-                now++;
+                now++;FactoryWorld.pulse(this);
                 for (TileEntity t : tiles.values())
                     if (t instanceof ITickable) ((ITickable) t).update();
             }

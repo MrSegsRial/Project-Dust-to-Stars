@@ -675,5 +675,68 @@
       "precision_bearing": 1
     },
     "clicks": 4
+  },
+  {
+    "output": "industrial_item_pipe",
+    "count": 8,
+    "inputs": {
+      "item_pipe": 8,
+      "steel_plate": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_extraction_pipe",
+    "count": 1,
+    "inputs": {
+      "extraction_pipe": 1,
+      "industrial_item_pipe": 1,
+      "steel_gear": 1,
+      "copper_coil": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_insertion_pipe",
+    "count": 1,
+    "inputs": {
+      "insertion_pipe": 1,
+      "industrial_item_pipe": 1,
+      "steel_gear": 1,
+      "copper_coil": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_filter_pipe",
+    "count": 1,
+    "inputs": {
+      "item_filter": 1,
+      "industrial_item_pipe": 1,
+      "steel_gear": 1,
+      "copper_coil": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "large_storage_crate",
+    "count": 1,
+    "inputs": {
+      "storage_crate": 2,
+      "steel_plate": 4
+    },
+    "clicks": 4
+  },
+  {
+    "output": "oil_detector",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 1,
+      "copper_coil": 2,
+      "steel_plate": 2,
+      "minecraft:compass": 1,
+      "minecraft:redstone": 2
+    },
+    "clicks": 4
   }
 ]

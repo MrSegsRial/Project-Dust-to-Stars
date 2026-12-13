@@ -73,7 +73,7 @@ public final class FactoryWorld implements IWorldEventListener {
                 || event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END)
             return;
         FactoryWorld state = worlds.get(event.world);
-        if (state != null) state.grid.tick(event.world);
+        if(state!=null){pulse(event.world);state.grid.tick(event.world);}
     }
 
     // Avoid broadcasting a separate completion hiss for every machine in a bank.
@@ -89,7 +89,22 @@ public final class FactoryWorld implements IWorldEventListener {
         return true;
     }
 
-    private long structures;
+    // Stagger only active endpoints. No ITickable on routing blocks or receivers.
+ private final Map<Integer,Set<BlockPos>> drives=new HashMap<>();
+ static void schedule(World w,BlockPos pos,boolean add){
+ if(w==null||w.isRemote)return;
+ FactoryWorld f=add?get(w):worlds.get(w);if(f==null)return;
+ Set<BlockPos> bucket=f.drives.computeIfAbsent(Math.floorMod(-pos.hashCode(),10),k->new LinkedHashSet<>());
+ if(add)bucket.add(pos);else bucket.remove(pos);
+ }
+ static void pulse(World w){
+ Set<BlockPos> due=get(w).drives.get((int)Math.floorMod(w.getTotalWorldTime(),10L));if(due==null||due.isEmpty())return;
+ for(BlockPos p:due.toArray(new BlockPos[0])){
+ if(!w.isBlockLoaded(p))continue;
+ net.minecraft.tileentity.TileEntity t=w.getTileEntity(p);
+ if(t instanceof FactoryBlock.Drive&&!t.isInvalid())((FactoryBlock.Drive)t).update();
+ }}
+ private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
     private static FactoryWorld get(World w) {
@@ -132,7 +147,7 @@ public final class FactoryWorld implements IWorldEventListener {
                     IBlockState s = w.getBlockState(p);
                     Block b = s.getBlock();
                     if (item) {
-                        if (b == Factory.ITEM_PIPE) return Kind.PIPE;
+                        if (Factory.pipe(b)) return Kind.PIPE;
                         return b.hasTileEntity(s) ? Kind.INVENTORY : Kind.NONE;
                     }
                     if (b instanceof Plant.Machine
@@ -172,8 +187,8 @@ public final class FactoryWorld implements IWorldEventListener {
                 || b instanceof Plant.Machine
                 || a instanceof Plant.Machine
                 || b instanceof SteamMachine) fluid.changed(p);
-        if (a == Factory.ITEM_PIPE
-                || b == Factory.ITEM_PIPE
+        if (Factory.pipe(a)
+                || Factory.pipe(b)
                 || a.hasTileEntity(before)
                 || b.hasTileEntity(after)) items.changed(p);
         dirty((p.getX() - 3) >> 4, (p.getZ() - 3) >> 4, (p.getX() + 3) >> 4, (p.getZ() + 3) >> 4);

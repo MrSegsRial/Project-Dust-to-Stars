@@ -330,7 +330,7 @@ final class FieldScreen extends GuiContainer {
     }
 
     private void filter() {
-        label("PRIMITIVE FILTER", 12, 11, GOLD);
+        boolean fast=m.drive.getBlockType()==Factory.filter;label(fast?"INDUSTRIAL FILTER":"PRIMITIVE FILTER",12,11,GOLD);if(fast)button("Clear",141,6,52,47);
         int flags = Math.max(0, m.state[18]);
         button((flags & 2) == 0 ? "Allow list" : "Block list", 14, 28, 85, 45);
         button(
