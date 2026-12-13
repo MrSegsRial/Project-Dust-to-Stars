@@ -75,7 +75,6 @@ public class ResearchTest {
         upgrade();
         long[] earned = new long[3];
         for (Job j : analyses) {
- if(j.previous==0)continue;
             int slot = 0;
             for (String key : j.samples.keySet()) {
                 ItemStack s = rig.item(key);
@@ -84,7 +83,7 @@ public class ResearchTest {
             }
             assertTrue(station.start(j));
             assertFalse(station.start(j));
-            station.work=j.total()-1;
+            station.work = j.total() - 1;
             assertArrayEquals(earned, station.sd);
             assertTrue(j.matches(station.samples));
             w.advance(1);
@@ -131,7 +130,8 @@ public class ResearchTest {
         assertEquals(State.GRID, station.status);
         assertEquals(34, battery.power().energy);
         battery.power().energy = 100000;
-        station.work=station.job.total()-1;w.advance(1);
+        station.work = station.job.total() - 1;
+        w.advance(1);
         assertNull(station.job);
         assertEquals(48, station.sd[0]);
     }
@@ -156,8 +156,11 @@ public class ResearchTest {
         w.put(p.up().east(3), Electrical.dataCable);
         long prior = b.work + station.work;
         w.advance(10);
-        assertEquals(prior + 10 * station.job.speed(bus.totals(w,p),station.work), b.work + station.work);
-        station.work=b.work=station.job.total()-1;w.advance(4);
+        assertEquals(
+                prior + 10 * station.job.speed(bus.totals(w, p), station.work),
+                b.work + station.work);
+        station.work = b.work = station.job.total() - 1;
+        w.advance(4);
         assertEquals(48, b.sd[0]);
         assertEquals(48, station.sd[0]);
     }
@@ -172,7 +175,8 @@ public class ResearchTest {
         for (Job j : projects) {
             assertTrue(j.id, station.start(j));
             assertTrue(j.seconds > 0);
-            station.work=j.total()-1;w.advance(1);
+            station.work = j.total() - 1;
+            w.advance(1);
             for (int i = 0; i < 3; i++) remaining[i] -= j.sd[i];
             assertArrayEquals(remaining, station.sd);
             assertTrue((ledger.flags & j.bit) != 0);
@@ -181,7 +185,7 @@ public class ResearchTest {
         }
         Discoveries saved = new Discoveries(Discoveries.KEY);
         saved.readFromNBT(ledger.writeToNBT(new NBTTagCompound()));
-        assertEquals((1L<<projects.size())-1,saved.flags);
+        assertEquals((1L << projects.size()) - 1, saved.flags);
     }
 
     @Test
@@ -207,7 +211,8 @@ public class ResearchTest {
         assertEquals(Journal.item("transistor"), station.samples.getStackInSlot(3).getItem());
         assertEquals(32, station.sd[0]);
         station.paused = false;
-        station.work=station.job.total()-1;w.advance(2);
+        station.work = station.job.total() - 1;
+        w.advance(2);
         assertEquals(0, station.sd[0]);
         assertEquals(1, FactoryWorld.discoveries(w).flags);
     }
@@ -260,7 +265,7 @@ public class ResearchTest {
         right.detectAndSendChanges();
         assertArrayEquals(left.values, right.values);
         assertSame(index.get("iron"), ResearchMenu.decode((int) left.values[4]));
-        assertEquals(station.work*1000/station.job.total(), left.values[5]);
+        assertEquals(station.work * 1000 / station.job.total(), left.values[5]);
         w.put(p.up().east(5), Blocks.AIR);
         assertFalse(bus.linked(b, station));
         assertTrue(bus.linked(a, station));
@@ -300,8 +305,9 @@ public class ResearchTest {
         Job metals = index.get("metals");
         assertTrue(station.start(metals));
         assertTrue(other.start(metals));
-        other.work=metals.total()-1;
-        station.work=station.job.total()-1;w.advance(2);
+        other.work = metals.total() - 1;
+        station.work = station.job.total() - 1;
+        w.advance(2);
         assertEquals(metals.bit, FactoryWorld.discoveries(w).flags);
         assertEquals(32, other.sd[0] + station.sd[0]);
         assertNull(station.job);
@@ -352,5 +358,43 @@ public class ResearchTest {
         assertEquals(0, station.work);
         assertEquals(2, station.samples.getStackInSlot(0).getCount());
         assertEquals(0, station.sd[0]);
+    }
+
+    @Test
+    public void oldAnalysisPreservesFraction() {
+        iron(station);
+        NBTTagCompound n = station.writeToNBT(new NBTTagCompound());
+        n.removeTag("ResearchTotal");
+        n.setLong("ResearchWork", 6 * 20 * 100 / 2);
+        station.readFromNBT(n);
+        assertSame(index.get("iron"), station.job);
+        assertEquals(station.job.total() / 2, station.work);
+        station.readFromNBT(station.writeToNBT(new NBTTagCompound()));
+        assertEquals(station.job.total() / 2, station.work);
+    }
+
+    @Test
+    public void timedResearchWithAndWithoutSecondServer() {
+        Job j = index.get("iron");
+        DataBus.Pool first = bus.totals(w, p);
+        int eta = j.eta(first);
+        assertEquals(300, eta);
+        ComputerTile second = rig.install(p.east(4), 6);
+        second.disks.insertItem(0, rig.item("fh_03"), false);
+        w.advance(2);
+        DataBus.Pool farm = bus.totals(w, p);
+        assertEquals(2, farm.online);
+        assertEquals(first.cpu + second.stats().cpu, farm.cpu);
+        assertTrue(j.eta(farm) < eta);
+        iron(station);
+        int predicted = j.eta(farm);
+        int elapsed = 0;
+        while (station.job != null && elapsed < 6001) {
+            w.advance(1);
+            elapsed++;
+        }
+        assertEquals(predicted, (elapsed + 19) / 20);
+        assertNull(station.job);
+        assertEquals(48, station.sd[0]);
     }
 }

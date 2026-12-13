@@ -7,10 +7,13 @@ import net.minecraftforge.items.SlotItemHandler;
 
 class BenchMenu extends Container {
     final Electronics.Bench bench;
+    final EntityPlayer viewer;
+    boolean locked;
     int selected = -1, progress = -1;
 
     BenchMenu(InventoryPlayer player, Electronics.Bench b) {
         bench = b;
+        viewer = player.player;
         for (int i = 0; i < 8; i++)
             addSlotToContainer(
                     new SlotItemHandler(b.inv, i, 12 + (i % 4) * 24, 42 + i / 4 * 26) {
@@ -60,7 +63,7 @@ class BenchMenu extends Container {
             }
             return true;
         }
-        return bench.action(id,p.isCreative());
+        return bench.action(id, p.isCreative());
     }
 
     // Dry run and server commit share validation. Recipe indices are the only client input.
@@ -108,10 +111,17 @@ class BenchMenu extends Container {
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
         if (bench.getWorld().isRemote) return;
+        boolean block =
+                !Technology.allows(
+                        bench.getWorld(),
+                        bench.recipe().output,
+                        viewer != null && viewer.isCreative());
         for (IContainerListener l : listeners) {
+            if (block != locked) l.sendWindowProperty(this, 2, block ? 1 : 0);
             if (selected != bench.selected) l.sendWindowProperty(this, 0, bench.selected);
             if (progress != bench.progress) l.sendWindowProperty(this, 1, bench.progress);
         }
+        locked = block;
         selected = bench.selected;
         progress = bench.progress;
     }
@@ -119,6 +129,7 @@ class BenchMenu extends Container {
     @Override
     public void updateProgressBar(int id, int value) {
         if (id == 0) bench.selected = value;
+        else if (id == 2) locked = value != 0;
         else bench.progress = value;
     }
 

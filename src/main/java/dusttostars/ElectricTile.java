@@ -39,24 +39,28 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     public Port power() {
         if (port == null) {
             Role role = ((Electrical) getBlockType()).role;
-            if(getBlockType() instanceof Plant.Machine){
- long rate=((Plant.Machine)getBlockType()).watts;port=new Port(TIER,role,rate*5,rate);
- }else if(getBlockType() instanceof Electrical.Battery&&getBlockType().getRegistryName().getPath().startsWith("industrial_")) port=new Port(TIER,role,600000,4800);
- else switch (role) {
-                case SOURCE:
-                    port = new Port(TIER, role, turbineJ, generation);
-                    break;
-                case LOAD:
-                    port =
-                            new Port(
-                                    TIER,
-                                    role,
-                                    crusher() ? crushJ : furnaceJ,
-                                    crusher() ? crushW : consumption);
-                    break;
-                default:
-                    port = new Port(TIER, role, storageJ, storageRate);
-            }
+            if (getBlockType() instanceof Plant.Machine) {
+                long rate = ((Plant.Machine) getBlockType()).watts;
+                port = new Port(TIER, role, rate * 5, rate);
+            } else if (getBlockType() instanceof Electrical.Battery
+                    && getBlockType().getRegistryName().getPath().startsWith("industrial_"))
+                port = new Port(TIER, role, 600000, 4800);
+            else
+                switch (role) {
+                    case SOURCE:
+                        port = new Port(TIER, role, turbineJ, generation);
+                        break;
+                    case LOAD:
+                        port =
+                                new Port(
+                                        TIER,
+                                        role,
+                                        crusher() ? crushJ : furnaceJ,
+                                        crusher() ? crushW : consumption);
+                        break;
+                    default:
+                        port = new Port(TIER, role, storageJ, storageRate);
+                }
             port.energy = Math.max(0, Math.min(saved, port.capacity));
         }
         return port;

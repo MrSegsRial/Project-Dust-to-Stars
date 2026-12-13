@@ -64,7 +64,8 @@ final class HardDisk extends Item {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack s, World w, List<String> lines, ITooltipFlag flag) {
-        lines.add("§bHDD  /  " + (capacity - free(s)) + " of " + capacity + " B");
+        lines.add(
+                "§bHDD  /  " + Units.memory(capacity - free(s)) + " of " + Units.memory(capacity));
         lines.add("Read " + read + " B/s  /  Write " + write + " B/s");
         for (int i = 0; i < 3; i++) lines.add("§7" + Research.FIELDS[i] + " SD  " + data(s, i));
     }

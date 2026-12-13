@@ -74,7 +74,16 @@ class ComputerScreen extends GuiContainer {
         box(2, 2, 270, 221, 0xff976446);
         box(3, 3, 268, 219, 0xff1b2a39);
         box(6, 6, 262, 12, 0xff0e1d29);
-        text(menu.tile.server() ? "SERVER  /  04" : "COMPUTER  /  04", 10, 8, GOLD);
+        text(
+                (menu.tile.server() ? "SERVER" : "COMPUTER")
+                        + (menu.tile.parts.getStackInSlot(0).getItem() instanceof Hardware
+                                ? "  /  0"
+                                        + ((Hardware) menu.tile.parts.getStackInSlot(0).getItem())
+                                                .bits
+                                : ""),
+                10,
+                8,
+                GOLD);
         String status = ComputerTile.Status.values()[(int) v[0]].label;
         text(status, 263 - fontRenderer.getStringWidth(status), 8, v[0] == 0 ? MINT : 0xffff9766);
         box(6, 21, 94, 104, 0xff263b4d);
@@ -93,9 +102,9 @@ class ComputerScreen extends GuiContainer {
             if (!enabled) text("-", s.xPos + 5, s.yPos + 4, SOFT);
         }
         if (local || v[8] == 0 || v[0] != 0 || menu.tile.server()) {
-            metric("CPU", Units.rate(v[1],false)+"", 26);
-            metric("GPU", Units.rate(v[2],true)+"", 39);
-            metric("RAM", Units.memory(v[3])+"", 52);
+            metric("CPU", Units.rate(v[1], false), 26);
+            metric("GPU", Units.rate(v[2], true), 39);
+            metric("RAM", Units.memory(v[3]), 52);
             metric("Delay", rate(v[4]) + " ns", 65);
             metric("Load", v[5] + " / " + v[6] + " W", 78);
             text(
@@ -108,9 +117,9 @@ class ComputerScreen extends GuiContainer {
                     94,
                     v[7] == 1 ? GOLD : MINT);
         } else {
-            metric("CPU", Units.rate(v[11],false)+"", 26);
-            metric("GPU", Units.rate(v[12],true)+"", 39);
-            metric("RAM", Units.memory(v[13])+"", 52);
+            metric("CPU", Units.rate(v[11], false), 26);
+            metric("GPU", Units.rate(v[12], true), 39);
+            metric("RAM", Units.memory(v[13]), 52);
             metric("Draw", v[14] + " W", 65);
             metric("Online", v[10] + " / " + v[9] + " servers", 78);
             text("Server pool   > Local", 111, 94, MINT);
@@ -144,7 +153,13 @@ class ComputerScreen extends GuiContainer {
         renderHoveredToolTip(x, y);
         if (x - guiLeft >= 220 && x - guiLeft < 269 && y - guiTop >= 170 && y - guiTop < 190)
             drawHoveringText(
-                    "Server pool   " + Units.memory(v[16])+" free   R " + v[17] + " / W " + v[18] + " B/s",
+                    "Server pool   "
+                            + Units.memory(v[16])
+                            + " free   R "
+                            + Units.memory(v[17])
+                            + "/s / W "
+                            + Units.memory(v[18])
+                            + "/s",
                     x,
                     y);
     }

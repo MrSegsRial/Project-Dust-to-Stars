@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.35",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.4",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";

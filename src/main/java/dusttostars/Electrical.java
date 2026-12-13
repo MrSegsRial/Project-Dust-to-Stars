@@ -54,7 +54,11 @@ class Electrical extends BlockHorizontal implements PowerGrid.Connector {
 
     static final class Battery extends Electrical {
         Battery() {
-            this(names[2]);} Battery(String name){super(name,PowerGrid.Role.STORAGE);
+            this(names[2]);
+        }
+
+        Battery(String name) {
+            super(name, PowerGrid.Role.STORAGE);
         }
 
         @Override

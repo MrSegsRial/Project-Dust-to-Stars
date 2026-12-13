@@ -237,7 +237,10 @@ final class PowerGrid {
             if (!w.isBlockLoaded(route.target)) continue;
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;
-            if (!pull && (tile instanceof ComputerTile || tile instanceof ResearchTile))
+            if (!pull
+                    && (tile instanceof ComputerTile
+                            || tile instanceof ResearchTile
+                            || tile instanceof Plant && ((Plant) tile).tank()))
                 continue; // no idle precharging
             Port peer = ((Endpoint) tile).power();
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;
@@ -309,15 +312,19 @@ final class PowerGrid {
     void forget(BlockPos p) {
         indicators.remove(p);
         generators.remove(p);
- if(waiting.containsKey(0))waiting.get(0).remove(p);
- jobs.remove(p);
+        if (waiting.containsKey(bucket(p))) waiting.get(bucket(p)).remove(p);
+        jobs.remove(p);
         Set<BlockPos> set = parked.get(bucket(p));
         if (set != null) set.remove(p);
     }
 
-    private final Map<Integer,Set<BlockPos>> waiting=new HashMap<>();
- void retry(BlockPos p){waiting.computeIfAbsent((int)0,k->new HashSet<>()).add(p);}
- void park(BlockPos p) {
+    private final Map<Integer, Set<BlockPos>> waiting = new HashMap<>();
+
+    void retry(BlockPos p) {
+        waiting.computeIfAbsent(bucket(p), k -> new HashSet<>()).add(p);
+    }
+
+    void park(BlockPos p) {
         generators.remove(p);
         parked.computeIfAbsent(bucket(p), k -> new HashSet<>()).add(p);
     }
@@ -335,8 +342,12 @@ final class PowerGrid {
     }
 
     void tick(World w) {
-        if(w.getTotalWorldTime()%20==0&&waiting.containsKey(0)){jobs.addAll(waiting.get(0));waiting.get(0).clear();}
- Set<BlockPos> due = parked.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
+        Set<BlockPos> retry = waiting.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
+        if (retry != null && !retry.isEmpty()) {
+            jobs.addAll(retry);
+            retry.clear();
+        }
+        Set<BlockPos> due = parked.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
         if (due != null && !due.isEmpty()) {
             generators.addAll(due);
             due.clear();
@@ -363,7 +374,7 @@ final class PowerGrid {
             for (ElectricTile t : sources) {
                 Port p = t.power();
                 if (p.energy == 0) {
-                    if (t.steam == 0) {
+                    if (t.steam == 0 && p.remaining(w.getTotalWorldTime()) == p.limit) {
                         t.active(false);
                         park(t.getPos());
                     }

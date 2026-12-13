@@ -19,12 +19,23 @@ import java.util.*;
 public final class FactoryWorld implements IWorldEventListener {
     private static final Map<World, FactoryWorld> worlds = new WeakHashMap<>();
     private final PipeGraph fluid = new PipeGraph(), items = new PipeGraph();
-    private final PipeGraph petroleum=new PipeGraph();
- static List<PipeGraph.Port> oil(World w,BlockPos start){
- return get(w).petroleum.ports(start,PipeGraph.Use.ITEMS,p->{if(!w.isBlockLoaded(p))return Kind.NONE;
- Block b=w.getBlockState(p).getBlock();return b==Plant.pipe?Kind.PIPE:Plant.liquid(b)?Kind.INVENTORY:Kind.NONE;});
- }
- private final DataBus bus = new DataBus();
+    private final PipeGraph petroleum = new PipeGraph();
+
+    static List<PipeGraph.Port> oil(World w, BlockPos start) {
+        return get(w).petroleum
+                .ports(
+                        start,
+                        PipeGraph.Use.ITEMS,
+                        p -> {
+                            if (!w.isBlockLoaded(p)) return Kind.NONE;
+                            Block b = w.getBlockState(p).getBlock();
+                            return b == Plant.pipe
+                                    ? Kind.PIPE
+                                    : Plant.liquid(b) ? Kind.INVENTORY : Kind.NONE;
+                        });
+    }
+
+    private final DataBus bus = new DataBus();
 
     static DataBus bus(World w) {
         return get(w).bus;
@@ -124,8 +135,10 @@ public final class FactoryWorld implements IWorldEventListener {
                         if (b == Factory.ITEM_PIPE) return Kind.PIPE;
                         return b.hasTileEntity(s) ? Kind.INVENTORY : Kind.NONE;
                     }
-                    if(b instanceof Plant.Machine&&((Plant.Machine)b).id.equals("electric_ore_washer"))return Kind.WASHER;
- if (b == DustToStars.PIPE
+                    if (b instanceof Plant.Machine
+                            && ((Plant.Machine) b).id.equals("electric_ore_washer"))
+                        return Kind.WASHER;
+                    if (b == DustToStars.PIPE
                             || (b == Factory.VALVE && s.getValue(FactoryBlock.OPEN)))
                         return Kind.PIPE;
                     if (b == DustToStars.BOILER) return Kind.BOILER;
@@ -141,8 +154,8 @@ public final class FactoryWorld implements IWorldEventListener {
             World w, BlockPos p, IBlockState before, IBlockState after, int flags) {
         if (before.getBlock() == after.getBlock() && before.getBlock() != Factory.VALVE) return;
         Block a = before.getBlock(), b = after.getBlock();
-        if(Plant.liquid(a)||Plant.liquid(b))petroleum.changed(p);
- if (DataBus.link(a) || DataBus.link(b)) bus.changed(p);
+        if (Plant.liquid(a) || Plant.liquid(b)) petroleum.changed(p);
+        if (DataBus.link(a) || DataBus.link(b)) bus.changed(p);
         if (a instanceof PowerGrid.Cable
                 || b instanceof PowerGrid.Cable
                 || a instanceof PowerGrid.Connector
@@ -156,7 +169,9 @@ public final class FactoryWorld implements IWorldEventListener {
                 || a == DustToStars.BOILER
                 || b == DustToStars.BOILER
                 || a instanceof SteamMachine
-                ||b instanceof Plant.Machine||a instanceof Plant.Machine|| b instanceof SteamMachine) fluid.changed(p);
+                || b instanceof Plant.Machine
+                || a instanceof Plant.Machine
+                || b instanceof SteamMachine) fluid.changed(p);
         if (a == Factory.ITEM_PIPE
                 || b == Factory.ITEM_PIPE
                 || a.hasTileEntity(before)
@@ -182,7 +197,8 @@ public final class FactoryWorld implements IWorldEventListener {
         long key = ChunkPos.asLong(pos.x, pos.z);
         f.bus.chunk(key);
         f.grid.chunk(key);
-        f.petroleum.chunk(key);f.fluid.chunk(key);
+        f.petroleum.chunk(key);
+        f.fluid.chunk(key);
         f.items.chunk(key);
         f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);
         if (event instanceof ChunkEvent.Unload) {

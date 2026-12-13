@@ -225,12 +225,20 @@ final class BenchScreen extends GuiContainer {
         text("OUTPUT", 141, 40, 0xacc7da);
         drawRect(9, 97, 102, 104, 0xff08121a);
         drawRect(9, 97, 9 + 93 * b.progress / b.recipe().clicks, 104, 0xff5be7c6);
-        drawRect(110, 88, 169, 106, !b.ready() ? 0xff39475a : hover == 2 ? 0xff319688 : 0xff206c68);
+        drawRect(
+                110,
+                88,
+                169,
+                106,
+                menu.locked || !b.ready() ? 0xff39475a : hover == 2 ? 0xff319688 : 0xff206c68);
         text("Assemble", 140, 93, 0xffe9ce);
         text(
-                !b.inv.getStackInSlot(8).isEmpty()
-                        ? "Collect output"
-                        : b.ready() ? "Click to assemble" : "Match ghost items",
+                menu.locked && Technology.required(b.recipe().output) != null
+                        ? fontRenderer.trimStringToWidth(
+                                "Lock: " + Technology.required(b.recipe().output).title, 165)
+                        : !b.inv.getStackInSlot(8).isEmpty()
+                                ? "Collect output"
+                                : b.ready() ? "Click to assemble" : "Match ghost items",
                 88,
                 109,
                 0xafc8d9);

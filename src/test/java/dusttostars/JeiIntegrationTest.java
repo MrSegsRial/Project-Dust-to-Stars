@@ -67,7 +67,9 @@ public class JeiIntegrationTest {
                                 assertFalse(list.isEmpty());
                                 for (Object o : list) {
                                     DustJei.Row row = (DustJei.Row) o;
-                                    if(a[1].toString().endsWith("chemical_processor"))assertEquals("200 mB feedstock",row.time);else assertFalse(row.in.isEmpty());
+                                    if (a[1].toString().endsWith("chemical_processor"))
+                                        assertEquals("200 mB feedstock", row.time);
+                                    else assertFalse(row.in.isEmpty());
                                     assertFalse(row.out.isEmpty());
                                     for (ItemStack s : row.in)
                                         assertFalse(a[1].toString(), s.isEmpty());
@@ -80,7 +82,7 @@ public class JeiIntegrationTest {
                             }
                             return null;
                         }));
-        assertEquals(16+Plant.machines.size(), keys.size());
+        assertEquals(16 + Plant.machines.size(), keys.size());
         assertEquals(keys, registered);
         assertEquals(1, transfers.size());
         assertTrue(transfers.get(0) instanceof DustJei.Transfer);

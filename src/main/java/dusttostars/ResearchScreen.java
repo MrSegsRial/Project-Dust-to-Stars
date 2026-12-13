@@ -33,7 +33,8 @@ final class ResearchScreen extends GuiContainer {
     private String hint;
     private Job last;
     private static final int[][] MAP = {
-        {24,70},{24,148},{75,113},{75,159},{136,142},{189,162},{74,61},{119,83},{167,64},{214,63},{170,106},{265,68},{245,126},{310,119}
+        {24, 70}, {24, 148}, {75, 113}, {75, 159}, {136, 142}, {189, 162}, {74, 61}, {119, 83},
+        {167, 64}, {214, 63}, {170, 106}, {265, 68}, {245, 126}, {310, 119}
     };
 
     ResearchScreen(ResearchMenu m) {
@@ -139,36 +140,99 @@ final class ResearchScreen extends GuiContainer {
     }
 
     net.minecraft.client.gui.GuiTextField search;
- int cat;
- int match(int row){for(int i=0;i<analyses.size();i++)if(analyses.get(i).find(cat,search.getText())&&row--==0)return i;return -1;}
- String timing(Job j){int eta=j.eta(menu.snapshot());return j.seconds+"s / "+(eta<0?"offline":eta+"s");}
- void browser(){
- GlStateManager.pushMatrix();GlStateManager.translate(guiLeft,guiTop,0);GlStateManager.disableLighting();GlStateManager.disableDepth();
- rect(0,0,316,232,INK);label("SAMPLE DIRECTORY    /    Search",10,9,CYAN);label("X",294,9,GOLD);
- for(int i=0;i<3;i++){button(FIELDS[i],8+i*99,45,97,true);if(cat==i)rect(8+i*99,59,97,2,GOLD);}
- int focus=match(0);
- for(int i=0;i<8;i++){int k=match(i);if(k<0)break;boolean hot=over(8,64+i*20,142,19);if(hot)focus=k;
- rect(8,64+i*20,142,19,hot?EDGE:PANEL);fit(analyses.get(k).title,12,69+i*20,135,hot?CYAN:WHITE);}
- if(focus<0)label("No matches",12,73,DIM);
- else{
- Job j=analyses.get(focus);rect(153,64,155,160,PANEL);int y=69;
- for(String id:j.samples.keySet()){fit(j.samples.get(id)+" x "+new ItemStack(Journal.item(id)).getDisplayName(),158,y,145,WHITE);y+=10;}
- fit("40 W   /   "+j.space()+" B disk",158,112,145,CYAN);
- fit(j.cpu+" kHz   "+j.gpu+" KFLOPS",158,126,145,DIM);
- fit(j.ram+" B RAM   "+(j.latency>0?j.latency+" ns max":"Any delay"),158,140,145,DIM);
- fit("SD  M "+j.sd[0]+"  E "+j.sd[1]+"  C "+j.sd[2],158,154,145,GOLD);
- label("Base / estimated",158,169,DIM);label(timing(j),158,181,WHITE);
- State state=check(j);fit(state==State.RUN?"Ready":state.text,158,199,145,state==State.RUN?GREEN:RED);
- }
- GlStateManager.popMatrix();search.drawTextBox();GlStateManager.enableDepth();
- }
- void lab() {
+    int cat;
+
+    int match(int row) {
+        for (int i = 0; i < analyses.size(); i++)
+            if (analyses.get(i).find(cat, search.getText()) && row-- == 0) return i;
+        return -1;
+    }
+
+    String timing(Job j) {
+        int eta = j.eta(menu.snapshot());
+        return j.seconds + "s / " + (eta < 0 ? "offline" : eta + "s");
+    }
+
+    void browser() {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(guiLeft, guiTop, 0);
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        rect(0, 0, 316, 232, INK);
+        label("SAMPLE DIRECTORY    /    Search", 10, 9, CYAN);
+        label("X", 294, 9, GOLD);
+        for (int i = 0; i < 3; i++) {
+            button(FIELDS[i], 8 + i * 99, 45, 97, true);
+            if (cat == i) rect(8 + i * 99, 59, 97, 2, GOLD);
+        }
+        int focus = match(0);
+        for (int i = 0; i < 8; i++) {
+            int k = match(i);
+            if (k < 0) break;
+            boolean hot = over(8, 64 + i * 20, 142, 19);
+            if (hot) focus = k;
+            rect(8, 64 + i * 20, 142, 19, hot ? EDGE : PANEL);
+            fit(analyses.get(k).title, 12, 69 + i * 20, 135, hot ? CYAN : WHITE);
+        }
+        if (focus < 0) label("No matches", 12, 73, DIM);
+        else {
+            Job j = analyses.get(focus);
+            rect(153, 64, 155, 160, PANEL);
+            int y = 69;
+            for (String id : j.samples.keySet()) {
+                fit(
+                        j.samples.get(id)
+                                + " x "
+                                + new ItemStack(Journal.item(id)).getDisplayName(),
+                        158,
+                        y,
+                        145,
+                        WHITE);
+                y += 10;
+            }
+            fit("40 W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
+            fit(j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
+            fit(
+                    j.ram + " B RAM   " + (j.latency > 0 ? j.latency + " ns max" : "Any delay"),
+                    158,
+                    140,
+                    145,
+                    DIM);
+            fit("SD  M " + j.sd[0] + "  E " + j.sd[1] + "  C " + j.sd[2], 158, 154, 145, GOLD);
+            label("Base / estimated", 158, 169, DIM);
+            label(timing(j), 158, 181, WHITE);
+            State state = check(j);
+            java.util.StringJoiner missing = new java.util.StringJoiner(", ");
+            if (!j.matches(menu.tile.samples)) missing.add("samples");
+            if (v[10] == 0) missing.add("server");
+            else {
+                if (v[11] < j.cpu * 100L) missing.add("CPU");
+                if (v[12] < j.gpu * 100L) missing.add("GPU");
+                if (v[13] < j.ram) missing.add("RAM");
+                if (j.latency > 0 && v[14] > j.latency * 100L) missing.add("latency");
+                if (v[17] < j.space()) missing.add("disk");
+            }
+            fit(
+                    state == State.RUN
+                            ? "Ready"
+                            : missing.length() == 0 ? state.text : "Need " + missing,
+                    158,
+                    199,
+                    145,
+                    state == State.RUN ? GREEN : RED);
+        }
+        GlStateManager.popMatrix();
+        search.drawTextBox();
+        GlStateManager.enableDepth();
+    }
+
+    void lab() {
         rect(5, 24, 168, 117, PANEL);
         rect(177, 24, 134, 203, PANEL);
-        button("Find", 8,27,34,true);
-        
+        button("Find", 8, 27, 34, true);
+
         Job j = sampleJob();
-        fit(j.title, 46,31,119,WHITE);
+        fit(j.title, 46, 31, 119, WHITE);
         for (Slot s : menu.inventorySlots) {
             rect(s.xPos - 1, s.yPos - 1, 18, 18, EDGE);
             rect(s.xPos, s.yPos, 16, 16, 0xff35475a);
@@ -210,11 +274,16 @@ final class ResearchScreen extends GuiContainer {
         rect(183, 76, 122, 1, EDGE);
         label(v[16] == 0 ? "NO LINK" : "SERVERS", 184, 81, v[16] == 0 ? GOLD : CYAN);
         right(v[10] + "/" + v[9], 305, 81, WHITE);
-        fit(Units.rate(v[11],false)+"   " + Units.rate(v[12],true)+"", 184, 94, 122, WHITE);
-        fit(Units.memory(v[13])+"   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
-        fit(v[15] + " W   HDD " + v[17] + " B free", 184, 118, 122, DIM);
+        fit(Units.rate(v[11], false) + "   " + Units.rate(v[12], true), 184, 94, 122, WHITE);
+        fit(Units.memory(v[13]) + "   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
+        fit(v[15] + " W   HDD " + Units.memory(v[17]) + " free", 184, 118, 122, DIM);
         if (over(179, 116, 130, 13))
-            hint = "Server HDDs   Read " + v[18] + " / Write " + v[19] + " B/s";
+            hint =
+                    "Server HDDs   Read "
+                            + Units.memory(v[18])
+                            + "/s / Write "
+                            + Units.memory(v[19])
+                            + "/s";
         rect(183, 131, 122, 1, EDGE);
         jobInfo(184, 137, 121);
         button(v[8] != 0 ? "Resume" : "Pause", 183, 184, 58, running() != null);
@@ -336,8 +405,16 @@ final class ResearchScreen extends GuiContainer {
                     61,
                     134,
                     color(j));
-            requirement("CPU", Units.rate(v[11],false) + " / " + j.cpu + " kHz", 74, v[11] >= 100L * j.cpu);
-            requirement("GPU", Units.rate(v[12],true) + " / " + j.gpu + " KFLOPS", 85, v[12] >= 100L * j.gpu);
+            requirement(
+                    "CPU",
+                    Units.rate(v[11], false) + " / " + j.cpu + " kHz",
+                    74,
+                    v[11] >= 100L * j.cpu);
+            requirement(
+                    "GPU",
+                    Units.rate(v[12], true) + " / " + j.gpu + " KFLOPS",
+                    85,
+                    v[12] >= 100L * j.gpu);
             requirement("RAM", Units.memory(v[13]) + " / " + j.ram + " B", 96, v[13] >= j.ram);
             requirement(
                     "Delay",
@@ -349,16 +426,16 @@ final class ResearchScreen extends GuiContainer {
             if (j.requires.length == 0) label("No prerequisites", 171, 149, DIM);
             for (int i = 0; i < j.requires.length; i++) {
                 Job pre = index.get(j.requires[i]);
-                fit(pre.title, 171, 148 + i * 10, 134, (v[3] & pre.bit) != 0 ? GREEN : RED);
+                fit(pre.title, 171, 148 + i * 9, 134, (v[3] & pre.bit) != 0 ? GREEN : RED);
             }
             button(
                     running() != null ? "In use" : "Research",
                     170,
-                    169,
+                    174,
                     77,
                     s == State.RUN && running() == null);
-            fit(timing(j),249,173,56,DIM);
-            if (over(248, 169, 58, 15)) hint = "Base / estimated time on this network";
+            fit(timing(j), 249, 177, 56, DIM);
+            if (over(248, 174, 58, 15)) hint = "Base / estimated time: " + timing(j);
             if (over(169, 84, 136, 11)) hint = "GPU performance in KFLOPS";
         } else {
             label("Future discoveries", 181, 91, PURPLE);
@@ -368,7 +445,7 @@ final class ResearchScreen extends GuiContainer {
         if (tier == 2) {
             Job focus = projects.get(selected);
             fit(
-                    "HDD " + v[17] + " / " + focus.space() + " B free",
+                    "HDD " + Units.memory(v[17]) + " / " + Units.memory(focus.space()) + " free",
                     10,
                     192,
                     146,
@@ -409,7 +486,11 @@ final class ResearchScreen extends GuiContainer {
             }
         }
         drawDefaultBackground();
-        if(search!=null){browser();return;} if (tree) drawGuiContainerBackgroundLayer(time, x, y);
+        if (search != null) {
+            browser();
+            return;
+        }
+        if (tree) drawGuiContainerBackgroundLayer(time, x, y);
         else {
             super.drawScreen(x, y, time);
             renderHoveredToolTip(x, y);
@@ -429,14 +510,23 @@ final class ResearchScreen extends GuiContainer {
     protected void mouseClicked(int x, int y, int b) throws IOException {
         mx = x - guiLeft;
         my = y - guiTop;
-        if(search!=null){
- if(my<22){search=null;return;}
- if(my<44)search.mouseClicked(x,y,b);
- else if(my<62&&mx>=8&&mx<305)cat=(mx-8)/99;
- else if(my>=64&&my<216&&mx>=8&&mx<150){int i=match((my-64)/20);if(i>=0){recipe=i;search=null;}}
- return;
- }
- if (over(197, 5, 35, 15) && b == 0 && mc.player.inventory.getItemStack().isEmpty()) {
+        if (search != null) {
+            if (my < 22) {
+                search = null;
+                return;
+            }
+            if (my < 44) search.mouseClicked(x, y, b);
+            else if (my < 62 && mx >= 8 && mx < 305) cat = (mx - 8) / 99;
+            else if (my >= 64 && my < 224 && mx >= 8 && mx < 150) {
+                int i = match((my - 64) / 20);
+                if (i >= 0) {
+                    recipe = i;
+                    search = null;
+                }
+            }
+            return;
+        }
+        if (over(197, 5, 35, 15) && b == 0 && mc.player.inventory.getItemStack().isEmpty()) {
             action(124);
             return;
         }
@@ -454,7 +544,7 @@ final class ResearchScreen extends GuiContainer {
                 return;
             }
             if (tier != 2) return;
-            if (over(170, 169, 77, 15)) start(projects.get(selected));
+            if (over(170, 174, 77, 15)) start(projects.get(selected));
             if (over(5, 44, 156, 142)) {
                 int i = hit();
                 if (i >= 0) selected = i;
@@ -465,8 +555,13 @@ final class ResearchScreen extends GuiContainer {
             return;
         }
         if (b == 0) {
-            if(over(8,27,160,15)&&mc.player.inventory.getItemStack().isEmpty()){
-                search=new net.minecraft.client.gui.GuiTextField(0,fontRenderer,guiLeft+10,guiTop+25,292,16);search.setFocused(true);search.setCanLoseFocus(false);cat=sampleJob().category();
+            if (over(8, 27, 160, 15) && mc.player.inventory.getItemStack().isEmpty()) {
+                search =
+                        new net.minecraft.client.gui.GuiTextField(
+                                0, fontRenderer, guiLeft + 10, guiTop + 25, 292, 16);
+                search.setFocused(true);
+                search.setCanLoseFocus(false);
+                cat = sampleJob().category();
                 return;
             }
             if (over(108, 49, 60, 15)) {
@@ -490,7 +585,12 @@ final class ResearchScreen extends GuiContainer {
 
     @Override
     protected void keyTyped(char c, int key) throws IOException {
-        if(search!=null){if(key==1)search=null;else search.textboxKeyTyped(c,key);return;}if (!tree) super.keyTyped(c, key);
+        if (search != null) {
+            if (key == 1) search = null;
+            else search.textboxKeyTyped(c, key);
+            return;
+        }
+        if (!tree) super.keyTyped(c, key);
         else if (key == 1 || mc.gameSettings.keyBindInventory.isActiveAndMatches(key)) tree = false;
     }
 

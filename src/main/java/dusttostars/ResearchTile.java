@@ -157,7 +157,8 @@ public class ResearchTile extends DiskHost {
         tag.setTag("Samples", samples.serializeNBT());
         for (int i = 0; i < 3; i++) tag.setLong(FIELDS[i], sd[i]);
         tag.setString("Research", job == null ? "" : job.id);
-        tag.setLong("ResearchWork", work);tag.setLong("ResearchTotal",job==null?0:job.total());
+        tag.setLong("ResearchWork", work);
+        tag.setLong("ResearchTotal", job == null ? 0 : job.total());
         tag.setBoolean("Paused", paused);
         return super.writeToNBT(tag);
     }
@@ -174,8 +175,14 @@ public class ResearchTile extends DiskHost {
                 job == null
                         ? 0
                         : Math.max(0, Math.min(job.total() - 1, tag.getLong("ResearchWork")));
-        if(job!=null){long old=tag.hasKey("ResearchTotal")?tag.getLong("ResearchTotal"):job.previous*2000L;
- if(old>0&&old!=job.total())work=Math.min(job.total()-1,Math.min(old,work)*job.total()/old);}
- paused = job != null && tag.getBoolean("Paused");
+        if (job != null) {
+            long old =
+                    tag.hasKey("ResearchTotal")
+                            ? tag.getLong("ResearchTotal")
+                            : job.previous * 2000L;
+            if (old > 0 && old != job.total())
+                work = Math.min(job.total() - 1, Math.min(old, work) * job.total() / old);
+        }
+        paused = job != null && tag.getBoolean("Paused");
     }
 }

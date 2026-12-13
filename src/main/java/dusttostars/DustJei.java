@@ -44,7 +44,8 @@ public final class DustJei implements IModPlugin {
                                 "electric_furnace",
                                 "electric_crusher",
                                 BENCH));
-        for (MachineKind m : MachineKind.values()) keys.add(m.id);keys.addAll(Plant.machines.keySet());
+        for (MachineKind m : MachineKind.values()) keys.add(m.id);
+        keys.addAll(Plant.machines.keySet());
         return keys;
     }
 
@@ -56,8 +57,11 @@ public final class DustJei implements IModPlugin {
             this.in = Arrays.asList(inputs);
             this.out = out;
             this.time = time;
-            Research.Job gate=out.isEmpty()?null:Technology.required(out.get(0).getItem().getRegistryName().getPath());
- this.info=gate==null?info:"Requires "+gate.title;
+            Research.Job gate =
+                    out.isEmpty()
+                            ? null
+                            : Technology.required(out.get(0).getItem().getRegistryName().getPath());
+            this.info = gate == null ? info : "Requires " + gate.title;
         }
 
         @Override
@@ -71,7 +75,11 @@ public final class DustJei implements IModPlugin {
             mc.fontRenderer.drawString("->", 86, 16, 0x525252);
             mc.fontRenderer.drawString(time, 2, 43, 0x333333);
             net.minecraft.client.renderer.GlStateManager.pushMatrix();
- float scale=Math.min(1f,142f/Math.max(1,mc.fontRenderer.getStringWidth(info)));net.minecraft.client.renderer.GlStateManager.translate(2,55,0);net.minecraft.client.renderer.GlStateManager.scale(scale,scale,1);mc.fontRenderer.drawString(info,0,0,0x333333);net.minecraft.client.renderer.GlStateManager.popMatrix();
+            float scale = Math.min(1f, 142f / Math.max(1, mc.fontRenderer.getStringWidth(info)));
+            net.minecraft.client.renderer.GlStateManager.translate(2, 55, 0);
+            net.minecraft.client.renderer.GlStateManager.scale(scale, scale, 1);
+            mc.fontRenderer.drawString(info, 0, 0, 0x333333);
+            net.minecraft.client.renderer.GlStateManager.popMatrix();
         }
     }
 
@@ -172,15 +180,27 @@ public final class DustJei implements IModPlugin {
                                     Collections.singletonList(r.product()),
                                     inputs));
         }
-        Plant.machines.forEach((machine,recipes)->{
- for(Electronics.Recipe recipe:recipes){
- ItemStack[] inputs=new ItemStack[recipe.inputs.size()];
- for(int i=0;i<inputs.length;i++)inputs[i]=recipe.part(i).copy();
- String detail=machine.equals("chemical_processor")?"200 mB feedstock":machine.equals("electric_ore_washer")?"250 mB water":"320 W";
- table.get(machine).add(new Row(detail,Technology.required(machine).title,Collections.singletonList(recipe.product()),inputs));
- }
- });
- return table;
+        Plant.machines.forEach(
+                (machine, recipes) -> {
+                    for (Electronics.Recipe recipe : recipes) {
+                        ItemStack[] inputs = new ItemStack[recipe.inputs.size()];
+                        for (int i = 0; i < inputs.length; i++) inputs[i] = recipe.part(i).copy();
+                        String detail =
+                                machine.equals("chemical_processor")
+                                        ? "200 mB feedstock"
+                                        : machine.equals("electric_ore_washer")
+                                                ? "250 mB water"
+                                                : "320 W";
+                        table.get(machine)
+                                .add(
+                                        new Row(
+                                                detail,
+                                                Technology.required(machine).title,
+                                                Collections.singletonList(recipe.product()),
+                                                inputs));
+                    }
+                });
+        return table;
     }
 
     static Row steam(MachineKind k, ItemStack[] in, ItemStack out) {

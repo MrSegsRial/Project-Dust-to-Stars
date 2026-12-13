@@ -67,8 +67,15 @@ public class Electronics extends Block {
         LinkedHashMap<String, Integer> inputs;
         transient ItemStack[] parts;
 
+        transient net.minecraft.item.Item cached;
+
+        net.minecraft.item.Item item() {
+            if (cached == null) cached = Journal.item(output);
+            return cached;
+        }
+
         ItemStack product() {
-            return new ItemStack(Journal.item(output), count);
+            return new ItemStack(item(), count);
         }
 
         ItemStack part(int i) {
@@ -159,8 +166,11 @@ public class Electronics extends Block {
             return true;
         }
 
-        boolean action(int id){return action(id,false);}
- boolean action(int id,boolean creative) {
+        boolean action(int id) {
+            return action(id, false);
+        }
+
+        boolean action(int id, boolean creative) {
             if (world == null || world.isRemote || isInvalid()) return false;
             if (id == 0 || id == 1) {
                 selected = Math.floorMod(selected + (id == 0 ? -1 : 1), recipes.length);
@@ -168,7 +178,8 @@ public class Electronics extends Block {
                 markDirty();
                 return true;
             }
-            if (id != 2 || !ready() || !Technology.allows(world,recipe().output,creative)) return false;
+            if (id != 2 || !ready() || !Technology.allows(world, recipe().output, creative))
+                return false;
             Recipe r = recipe();
             if (++progress >= r.clicks) {
                 ItemStack product = r.product();

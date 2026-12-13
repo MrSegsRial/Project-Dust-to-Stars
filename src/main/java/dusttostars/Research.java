@@ -106,15 +106,36 @@ final class Research {
         int previous, seconds, cpu, gpu, ram, latency;
         long bit, parents;
 
-        int category(){return sd[2]>sd[0]&&sd[2]>sd[1]?2:sd[1]>sd[0]?1:0;}
- boolean find(int cat,String query){return category()==cat&&(title+" "+samples.keySet()).toLowerCase(Locale.ROOT).replace('_',' ').contains(query.toLowerCase(Locale.ROOT));}
- int eta(DataBus.Pool p){
- if(p.online==0||p.cpu<cpu*100L||p.gpu<gpu*100L||p.bytes<ram||p.free<space()||latency>0&&p.latency>latency*100L)return -1;
- long ticks=0,work=0;
- for(int i=1;i<=4;i++){long rate=speed(p,work);long n=(total()*i/4-work+rate-1)/rate;work+=n*rate;ticks+=n;}
- return (int)((ticks+19)/20);
- }
- boolean analysis() {
+        int category() {
+            return sd[2] > sd[0] && sd[2] > sd[1] ? 2 : sd[1] > sd[0] ? 1 : 0;
+        }
+
+        boolean find(int cat, String query) {
+            return category() == cat
+                    && (title + " " + samples.keySet())
+                            .toLowerCase(Locale.ROOT)
+                            .replace('_', ' ')
+                            .contains(query.toLowerCase(Locale.ROOT));
+        }
+
+        int eta(DataBus.Pool p) {
+            if (p.online == 0
+                    || p.cpu < cpu * 100L
+                    || p.gpu < gpu * 100L
+                    || p.bytes < ram
+                    || p.free < space()
+                    || latency > 0 && p.latency > latency * 100L) return -1;
+            long ticks = 0, work = 0;
+            for (int i = 1; i <= 4; i++) {
+                long rate = speed(p, work);
+                long n = (total() * i / 4 - work + rate - 1) / rate;
+                work += n * rate;
+                ticks += n;
+            }
+            return (int) ((ticks + 19) / 20);
+        }
+
+        boolean analysis() {
             return samples != null;
         }
 
@@ -167,8 +188,9 @@ final class Research {
         // Simulation writes intermediate results. Validation reads them back.
         // Ratios use hundredths of base speed and never amplify CPU/GPU performance.
         long speed(DataBus.Pool p, long progress) {
-            
-            long c = Math.max(100, Math.min(300, p.cpu / (analysis()?Math.max(120,cpu):cpu))), g = Math.min(300, p.gpu / (gpu == 0 ? 60 : gpu));
+
+            long c = Math.max(100, Math.min(300, p.cpu / (analysis() ? Math.max(120, cpu) : cpu))),
+                    g = Math.min(300, p.gpu / (gpu == 0 ? 60 : gpu));
             switch (stage(progress)) {
                 case 0:
                 case 2:

@@ -87,10 +87,9 @@ final class DriveScreen extends GuiContainer {
             text(
                     stack.getDisplayName()
                             + "   "
-                            + (d.capacity - d.free(stack))
+                            + Units.memory(d.capacity - d.free(stack))
                             + "/"
-                            + d.capacity
-                            + " B",
+                            + Units.memory(d.capacity),
                     8,
                     53,
                     MINT);

@@ -90,11 +90,20 @@ public class ComputerTile extends DiskHost {
                     if (s.isEmpty() || !enabled(i)) return false;
                     if (i == 7)
                         return named(s, "primitive_power_supply")
-                                || named(s, "improved_primitive_power_supply")||named(s,"industrial_psu")||named(s,"heavy_psu");
-                    if (i == 8) return named(s, "heatsink") || named(s, "cooling_fan")||named(s,"tower_cooler")||named(s,"dual_cooler");
+                                || named(s, "improved_primitive_power_supply")
+                                || named(s, "industrial_psu")
+                                || named(s, "heavy_psu");
+                    if (i == 8)
+                        return named(s, "heatsink")
+                                || named(s, "cooling_fan")
+                                || named(s, "tower_cooler")
+                                || named(s, "dual_cooler");
                     return (i != 0 || boardFree())
                             && s.getItem() instanceof Hardware
-                            && ((Hardware) s.getItem()).kind == TYPES[i]&&(i==0||((Hardware)s.getItem()).bits==((Hardware)getStackInSlot(0).getItem()).bits);
+                            && ((Hardware) s.getItem()).kind == TYPES[i]
+                            && (i == 0
+                                    || ((Hardware) s.getItem()).bits
+                                            == ((Hardware) getStackInSlot(0).getItem()).bits);
                 }
 
                 @Override
@@ -144,8 +153,18 @@ public class ComputerTile extends DiskHost {
         s.capacity =
                 named(psu, "primitive_power_supply")
                         ? 60
-                        : named(psu, "improved_primitive_power_supply") ? 120 :named(psu,"industrial_psu")?240:named(psu,"heavy_psu")?480:0;
-        s.watts = (server() ? 8 : 5) + (named(cool, "cooling_fan") ? 2 :named(cool,"tower_cooler")?6:named(cool,"dual_cooler")?12:0);
+                        : named(psu, "improved_primitive_power_supply")
+                                ? 120
+                                : named(psu, "industrial_psu")
+                                        ? 240
+                                        : named(psu, "heavy_psu") ? 480 : 0;
+        s.watts =
+                (server() ? 8 : 5)
+                        + (named(cool, "cooling_fan")
+                                ? 2
+                                : named(cool, "tower_cooler")
+                                        ? 6
+                                        : named(cool, "dual_cooler") ? 12 : 0);
         if (parts.getStackInSlot(0).isEmpty()) {
             s.status = Status.BOARD;
             return s;
@@ -185,7 +204,15 @@ public class ComputerTile extends DiskHost {
         else if (s.bytes == 0) s.status = Status.RAM;
         else if (s.capacity == 0) s.status = Status.PSU;
         else if (s.watts > s.capacity) s.status = Status.RATING;
-        s.throttled = s.watts > (cool.isEmpty() ? 30 : named(cool, "heatsink") ? 48 :named(cool,"tower_cooler")?240:named(cool,"dual_cooler")?480:120);
+        s.throttled =
+                s.watts
+                        > (cool.isEmpty()
+                                ? 30
+                                : named(cool, "heatsink")
+                                        ? 48
+                                        : named(cool, "tower_cooler")
+                                                ? 240
+                                                : named(cool, "dual_cooler") ? 480 : 120);
         if (s.throttled) {
             s.cpu = s.cpu * 4 / 5;
             s.gpu = s.gpu * 4 / 5;
