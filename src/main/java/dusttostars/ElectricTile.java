@@ -27,7 +27,7 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
     }
 
     ItemStack process(ItemStack s) {
-        if (s.isEmpty()) return ItemStack.EMPTY;
+        if (s.isEmpty()||MachineParts.refractory(s)) return ItemStack.EMPTY;
         if (crusher()) return MachineParts.result(MachineKind.CRUSHER, s);
         Item i = s.getItem();
         if (i == Journal.item("dense_steel_plate"))

@@ -5,7 +5,6 @@
   "steel_fluid_pipe": "petroleum",
   "industrial_fluid_tank": "petroleum",
   "oil_extractor": "oil",
-  "primitive_oil_processor": "oil",
   "crude_oil_generator": "oil",
   "chemical_processor": "synthetic",
   "plastic": "synthetic",
@@ -54,5 +53,13 @@
   "industrial_assembly_machine": "precision",
   "industrial_hdd": "precision",
   "advanced_hdd": "automation",
-  "oil_reserve_sensor": "survey"
+  "oil_reserve_sensor": "survey",
+  "primitive_chemical_processor": "oil",
+  "pebf_01": "tungsten",
+  "tungsten_ingot": "tungsten",
+  "tungsten_plate": "tungsten",
+  "tungsten_sheet": "tungsten",
+  "tungsten_rod": "tungsten",
+  "tungsten_wire": "tungsten",
+  "tungsten_gear": "tungsten"
 }

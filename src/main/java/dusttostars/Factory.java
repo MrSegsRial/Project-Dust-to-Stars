@@ -69,7 +69,10 @@ final class Factory {
         Electrical.register(blocks);
         Plant.register(blocks);
         blocks.add(Electronics.BENCH);
-        for (Block b : blocks) registry.register(b);
+        for (Block b : blocks) {
+            registry.register(b);
+            if(b instanceof Heavy)for(Heavy.Cell cell:((Heavy)b).cells)registry.register(cell);
+        }
     }
 
     static void prepare(List<Item> pending) {
@@ -91,7 +94,7 @@ final class Factory {
                                             return net.minecraft.util.EnumActionResult.FAIL;
                                         }
                                     }
-                                    : new ItemBlock(b))
+                                    : b instanceof Heavy ? new Heavy.Placement((Heavy)b) : new ItemBlock(b))
                             .setRegistryName(b.getRegistryName()));
         for (String id : Products.items)
             items.add(DustToStars.preparePart(pending, Hardware.part(id), id).setCreativeTab(id.endsWith("_ssd") ? null : DustToStars.TAB));

@@ -42,6 +42,7 @@ CRUSHER.recipes.put("minecraft:quartz",new Product("silica_dust",1));
         CRUSHER.recipes.put("minecraft:stone", new Product("crushed_stone", 1));
         CRUSHER.recipes.put("minecraft:coal", new Product("coal_dust", 1));
         for (String metal : METALS) {
+            if(metal.equals("tungsten"))continue;
             String ingot = base(metal) + "_ingot";
             String part = "dusttostars:" + metal;
             PRESS.recipes.put(ingot, new Product(metal + "_plate", 1));

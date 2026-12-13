@@ -44,7 +44,7 @@ public class ManualAnvil {
   }
  }
  static Data data(World w){Data d=(Data)w.getPerWorldStorage().getOrLoadData(Data.class,"dusttostars_anvils");if(d==null){d=new Data();w.getPerWorldStorage().setData("dusttostars_anvils",d);}return d;}
- static int plate(ItemStack s){if(s.isEmpty())return -1;for(int id:OreDictionary.getOreIDs(s)){String name=OreDictionary.getOreName(id);for(int i=0;i<DustToStars.PLATE_METALS.length;i++)if(name.equals("ingot"+DustToStars.cap(DustToStars.PLATE_METALS[i])))return i;}return -1;}
+ static int plate(ItemStack s){if(s.isEmpty())return -1;for(int id:OreDictionary.getOreIDs(s)){String name=OreDictionary.getOreName(id);for(int i=0;i<DustToStars.PLATE_METALS.length;i++)if(!DustToStars.PLATE_METALS[i].equals("tungsten")&&name.equals("ingot"+DustToStars.cap(DustToStars.PLATE_METALS[i])))return i;}return -1;}
  static void drop(World w,BlockPos p,ItemStack s){w.spawnEntity(new EntityItem(w,p.getX()+0.5,p.getY()+1.05,p.getZ()+0.5,s));}
  @SubscribeEvent public static void insert(PlayerInteractEvent.RightClickBlock e){
   World w=e.getWorld();BlockPos p=e.getPos();if(!e.getEntityPlayer().isSneaking()||w.getBlockState(p).getBlock()!=Blocks.ANVIL)return;
@@ -60,7 +60,7 @@ public class ManualAnvil {
   Data d=data(w);Work a=d.work.get(p.toLong());if(a==null)return;
   e.setCanceled(true);ItemStack s=e.getItemStack();int tier=-1;
   for(int i=0;i<3;i++)if(s.getItem()==DustToStars.HAMMERS[i])tier=i;
-  if(tier<0){d.work.remove(p.toLong());drop(w,p,a.input);d.markDirty();return;}
+  if(tier<0||DustToStars.PLATE_METALS[a.plate].equals("tungsten")){d.work.remove(p.toLong());drop(w,p,a.input);d.markDirty();return;}
   long now=w.getTotalWorldTime();int[] cooldown={14,10,6};int[] points={3,4,8};
   if(now-a.last<cooldown[tier])return;
   a.last=now;a.progress+=points[tier];s.damageItem(1,e.getEntityPlayer());

@@ -33,7 +33,7 @@ final class MachineParts {
             String[] parts = name.split("_");
             String metal = parts[0], form = parts[1];
             OreDictionary.registerOre(form + DustToStars.cap(metal), item);
-            if (form.equals("dust")) {
+            if (!metal.equals("tungsten") && form.equals("dust")) {
                 Item ingot = Item.REGISTRY.getObject(new ResourceLocation(MachineKind.base(metal) + "_ingot"));
                 GameRegistry.addSmelting(item, new ItemStack(ingot), 0.5F);
             }
@@ -45,8 +45,14 @@ final class MachineParts {
         return kind.recipes.get(input.getItem().getRegistryName().toString());
     }
 
+    static boolean refractory(ItemStack in) {
+        if(in.isEmpty())return false;
+        ResourceLocation id=in.getItem().getRegistryName();
+        return id!=null && DustToStars.ID.equals(id.getNamespace()) && id.getPath().startsWith("tungsten_");
+    }
+
     static ItemStack result(MachineKind kind, ItemStack in) {
-        if (in.isEmpty()) return ItemStack.EMPTY;
+        if (in.isEmpty()||refractory(in)) return ItemStack.EMPTY;
         if (kind == MachineKind.FURNACE)
             return net.minecraft.item.crafting.FurnaceRecipes.instance().getSmeltingResult(in).copy();
         MachineKind.Product product = recipe(kind,in);

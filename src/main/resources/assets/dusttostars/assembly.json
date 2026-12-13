@@ -404,7 +404,7 @@
     "clicks": 5
   },
   {
-    "output": "primitive_oil_processor",
+    "output": "primitive_chemical_processor",
     "count": 1,
     "inputs": {
       "reinforced_casing": 1,
@@ -808,5 +808,19 @@
       "steel_plate": 2
     },
     "clicks": 4
+  },
+  {
+    "output": "pebf_01",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "precision_bearing": 4,
+      "insulated_coil": 4,
+      "logic_board": 4,
+      "industrial_cable": 4,
+      "dense_steel_plate": 8,
+      "electric_furnace": 2
+    },
+    "clicks": 12
   }
 ]

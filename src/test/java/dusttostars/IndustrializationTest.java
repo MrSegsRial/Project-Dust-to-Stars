@@ -103,7 +103,7 @@ public class IndustrializationTest {
     public void machines() {
         int x = 0;
         for (String id : Plant.machines.keySet()) {
-            if (id.equals("chemical_processor")) continue;
+            if (id.endsWith("chemical_processor")||id.equals("pebf_01")) continue; // HeavyTest exercises formed controllers
             Plant t = machine(p.east(x++), id);
             assertTrue(id, t.recipes().length > 0);
             for (int n = 0; n < t.recipes().length; n++) {
@@ -144,7 +144,7 @@ public class IndustrializationTest {
         FactoryWorld.discoveries(w).flags = 0;
         for (String id : Products.items) if(!id.endsWith("_ssd"))assertNotNull(id, Technology.required(id));
         for (String id : Products.blocks)
-            if (!id.equals("oil_deposit") && !id.equals("oil_seep"))
+            if (!id.equals("oil_deposit") && !id.equals("primitive_oil_processor") && !id.equals("oil_seep"))
                 assertNotNull(id, Technology.required(id));
         w.put(p, Electronics.BENCH);
         for (int n = 0; n < Electronics.recipes.length; n++) {

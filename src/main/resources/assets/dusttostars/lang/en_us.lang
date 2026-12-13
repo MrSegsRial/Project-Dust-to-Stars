@@ -256,3 +256,9 @@ item.dusttostars.industrial_ssd.name=Industrial SSD
 item.dusttostars.advanced_ssd.name=Advanced SSD
 
 item.dusttostars.oil_reserve_sensor.name=Oil Reserve Sensor
+tile.dusttostars.primitive_chemical_processor.name=Primitive Chemical Processor
+tile.dusttostars.pebf_01.name=P.E.B.F-01
+dusttostars.info.pebf_01=Tungsten Metallurgy. Build a solid 3 wide x 4 high x 3 deep structure. Put this controller at the bottom center of the front face and fill all 35 other spaces with Reinforced Casings. Connect power and items at the controller. One tungsten ore yields one ingot in 30 seconds at 3200 W.
+dusttostars.info.primitive_chemical_processor=Oil Extraction and Processing. Leave two blocks across and two high clear. Connect steel fluid pipes and power at the controller. Refine 500 mB crude into 300 mB fuel and 200 mB feedstock. After Synthetic Materials, switch modes for plastic or synthetic rubber.
+dusttostars.info.oil_extractor=Oil Extraction and Processing. Place on the surface over a buried deposit with one clear space above. Connect power and a steel fluid pipe at the base. Extracts 500 mB every two seconds.
+dusttostars.info.oil_reserve_sensor=Underground Oil Surveying. Right-click on the surface for coordinates of a drillable underground deposit within 64 blocks in loaded terrain. Surface oil alone gives no signal.

@@ -473,5 +473,23 @@
     "ram": 96,
     "seconds": 360,
     "latency": 0
+  },
+  {
+    "id": "tungsten",
+    "title": "Tungsten Metallurgy",
+    "icon": "pebf_01",
+    "requires": [
+      "manufacturing8"
+    ],
+    "sd": [
+      180,
+      200,
+      300
+    ],
+    "cpu": 1000,
+    "gpu": 700,
+    "ram": 512,
+    "seconds": 600,
+    "latency": 850
   }
 ]

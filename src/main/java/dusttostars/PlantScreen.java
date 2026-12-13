@@ -20,6 +20,7 @@ final class PlantScreen extends Workshop {
             if (i == 0) s.append("200 mB feedstock");
             row(s.toString());
         }
+        if(menu.t.combined())row("Refine 500 mB oil > 300 fuel + 200 feed");
     }
 
     void choose(int i) {
@@ -49,7 +50,7 @@ final class PlantScreen extends Workshop {
         drawRect(2, 2, 206, 203, INK);
         text(
                 new ItemStack(t.getBlockType()).getDisplayName()
-                        + (t.recipe() == null ? "" : "  [+]"),
+                        + (t.recipes().length==0 ? "" : "  [+]"),
                 7,
                 0x7feee9);
         if (!t.tank())
@@ -126,7 +127,13 @@ final class PlantScreen extends Workshop {
                     MINT);
             text("Energy capacity   " + t.power().capacity / 20 + " J", 88, 0xffb5cddd);
         } else if (r == null) {
-            if(t.id().equals("oil_extractor")){
+            if(t.combined()){
+                drawRect(7,32,201,47,0xff28445a);
+                text("<   Refine crude oil   >",35,GOLD);
+                text("500 oil > 300 fuel + 200 feed",53,MINT);
+                text("Fuel   "+t.fluids[1]+" mB",66,MINT);
+                text("Feed   "+t.fluids[2]+" mB",79,MINT);
+            } else if(t.id().equals("oil_extractor")){
                 text("Deposit depth   "+menu.values[10]+" blocks",35,MINT);
                 text("Remaining   "+menu.values[9]+" mB",49,MINT);
                 text("Rate   250 mB/s rated",63,GOLD);
@@ -162,7 +169,7 @@ final class PlantScreen extends Workshop {
                             "Drain buffers",
                             "Add fuel",
                             "Buffer full",
-                            "Storage"
+                            "Storage","Incomplete structure"
                         }
                         [(int) menu.values[8]];
         text(gate == null ? why : "Lock: " + gate.title, 108, 0xffcc77);
@@ -178,7 +185,7 @@ final class PlantScreen extends Workshop {
         renderHoveredToolTip(x, y);
         if (x >= guiLeft && x < guiLeft + xSize && y >= guiTop && y < guiTop + 31)
             drawHoveringText(
-                    (menu.t.recipe() != null ? "Click title to search / " : "") + menu.t.extra(),
+                    (menu.t.recipes().length>0 ? "Click title to search / " : "") + menu.t.extra(),
                     x,
                     y);
         Electronics.Recipe r = menu.t.recipe();
@@ -197,7 +204,7 @@ final class PlantScreen extends Workshop {
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
         if (recipeClick(x, y, b)) return;
-        int n = menu.t.recipes().length;
+        int n = menu.t.recipes().length+(menu.t.combined()?1:0);
         if (n > 0 && y - guiTop >= 32 && y - guiTop < 47 && x >= guiLeft && x < guiLeft + xSize) {
             mc.playerController.sendEnchantPacket(
                     menu.windowId, Math.floorMod(menu.t.selected + (x - guiLeft < 70 ? -1 : 1), n));

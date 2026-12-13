@@ -17,7 +17,7 @@ final class Products {
         "steel_fluid_pipe",
         "industrial_fluid_tank",
         "oil_extractor",
-        "primitive_oil_processor",
+        "primitive_oil_processor", "primitive_chemical_processor","pebf_01",
         "crude_oil_generator",
         "chemical_processor",
         "industrial_steam_turbine",

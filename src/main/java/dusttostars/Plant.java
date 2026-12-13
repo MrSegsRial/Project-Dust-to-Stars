@@ -41,6 +41,10 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
+                case "oil_extractor":blocks.add(new Heavy(id,1,2,1));break;
+                case "primitive_chemical_processor":blocks.add(new Heavy(id,2,2,1));break;
+                case "primitive_oil_processor":blocks.add(new Machine(id).setCreativeTab(null));break;
+                case "pebf_01":blocks.add(new Heavy(id,3,4,3));break;
                 case "electrical_network_monitor":
                     blocks.add(Meter.electric = new Meter.Grid(id));
                     break;
@@ -99,7 +103,7 @@ public class Plant extends ElectricTile {
 
         boolean fluid() {
             return id.contains("oil")
-                    || id.equals("chemical_processor")
+                    || id.endsWith("chemical_processor")
                     || id.equals("industrial_fluid_tank");
         }
 
@@ -111,7 +115,7 @@ public class Plant extends ElectricTile {
                             : Role.LOAD);
             id = name;
             watts =
-                    name.equals("coal_generator")
+                    name.equals("pebf_01")?3200:name.equals("coal_generator")
                             ? 600
                             : name.equals("crude_oil_generator")
                                     ? 1200
@@ -156,6 +160,19 @@ public class Plant extends ElectricTile {
         return ((Machine) getBlockType()).id;
     }
 
+    boolean expanded,complete;
+    long stamp=Long.MIN_VALUE;
+
+    boolean structure(){return !(getBlockType() instanceof Heavy)||((Heavy)getBlockType()).check(this);}
+    @Override public void onLoad(){stamp=Long.MIN_VALUE;super.onLoad();}
+    @Override void active(boolean on){
+        boolean change=running()!=on;
+        super.active(on);
+        if(change&&complete&&getBlockType() instanceof Heavy)((Heavy)getBlockType()).lights(world,pos,world.getBlockState(pos),on);
+    }
+    boolean combined(){return id().equals("primitive_chemical_processor");}
+    boolean refining(){return id().equals("primitive_oil_processor")||combined()&&selected==2;}
+    boolean chemistry(){return id().equals("chemical_processor")||combined()&&!refining();}
     int selected;
     final ItemStackHandler slots =
             new ItemStackHandler(9) {
@@ -365,6 +382,10 @@ public class Plant extends ElectricTile {
 
     static {
         machines.put("chemical_processor", CHEM);
+        machines.put("primitive_chemical_processor", CHEM);
+        Electronics.Recipe melt=output("tungsten_ingot",1);
+        melt.inputs.put("tungsten_ore",1);
+        machines.put("pebf_01",new Electronics.Recipe[]{melt});
         try (java.io.Reader in =
                 new java.io.InputStreamReader(
                         Plant.class.getResourceAsStream("/assets/dusttostars/mechanical.json"),
@@ -412,8 +433,17 @@ public class Plant extends ElectricTile {
                         if (kind == MachineKind.MIXER) r.inputs.put("tin_dust", 1);
                         all.add(r);
                     });
+            if(kind==MachineKind.PRESS)tungsten(all,"ingot","plate",1);
+            if(kind==MachineKind.ROLLER){tungsten(all,"ingot","rod",2);tungsten(all,"plate","sheet",1);}
+            if(kind==MachineKind.CUTTER)tungsten(all,"rod","wire",2);
             machines.put("electric_" + kind.id.replace("steam_", ""), all.toArray(NONE));
         }
+    }
+
+    static void tungsten(List<Electronics.Recipe> list,String from,String to,int qty){
+        Electronics.Recipe r=output("tungsten_"+to,qty);
+        r.inputs.put("tungsten_"+from,1);
+        list.add(r);
     }
 
     Electronics.Recipe[] recipes() {
@@ -422,12 +452,13 @@ public class Plant extends ElectricTile {
 
     Electronics.Recipe recipe() {
         Electronics.Recipe[] r = recipes();
-        return r.length == 0 ? null : r[Math.floorMod(selected, r.length)];
+        return r.length == 0 || refining() ? null : r[Math.floorMod(selected, r.length)];
     }
 
     @Override
     int duration() {
         switch (id()) {
+            case "pebf_01": return 600;
             case "industrial_assembly_machine":
                 return 60;
             case "component_fabricator":
@@ -458,9 +489,9 @@ public class Plant extends ElectricTile {
             indicate();
             return false;
         }
-        if (!allowed(id())) return waitForInput();
+        if (!structure()||!allowed(id())) return waitForInput();
         if (!((Machine) getBlockType()).fluid()) return processItems(grid);
-        boolean extract = id().equals("oil_extractor"), chem = id().equals("chemical_processor");
+        boolean extract = id().equals("oil_extractor"), chem = chemistry();
         if (progress == 0 || world.getTotalWorldTime() % 20 == 0) {
             store(0);
             store(1);
@@ -476,7 +507,10 @@ public class Plant extends ElectricTile {
         if (!extract) {
             int cost = chem ? 200 : 500;
             if (pending < cost) {
-                if (!consume(chem ? 2 : 0, cost)) return waitForInput();
+                int channel=chem?2:0;
+                int take=Math.min(fluids[channel],cost-pending);
+                if(take>0){fluids[channel]-=take;pending+=take;markDirty();}
+                if (!consume(channel, cost)) return waitForInput();
                 pending = cost;
                 markDirty();
             }
@@ -564,6 +598,7 @@ public class Plant extends ElectricTile {
 
     @Override
     int reason() {
+        if(!structure())return 11;
         if (tank()) return 10;
         if (power().role == Role.SOURCE)
             return power().energy + power().limit > power().capacity
@@ -582,15 +617,16 @@ public class Plant extends ElectricTile {
                 return 5;
             if (fluids[0] > 7500) return 7;
         }
-        if (id().equals("primitive_oil_processor") && (fluids[1] > 7700 || fluids[2] > 7800))
+        if (refining() && (fluids[1] > 7700 || fluids[2] > 7800))
             return 7;
-        if (id().equals("chemical_processor") && pending < 200
-                || id().equals("primitive_oil_processor") && pending < 500) return 6;
+        if (chemistry() && pending < 200
+                || refining() && pending < 500) return 6;
         return running() ? 0 : power().energy < power().limit ? 3 : 0;
     }
 
     String extra() {
-        if (id().equals("chemical_processor")) return "200 mB feedstock per batch";
+        if(combined()&&refining())return "500 oil > 300 fuel + 200 feed (mB)";
+        if (chemistry()) return "200 mB feedstock per batch";
         if (recipe() != null && Technology.required(recipe().output) != null)
             return Technology.required(recipe().output).title;
         if (washer()) return "250 mB water per batch";
@@ -605,7 +641,7 @@ public class Plant extends ElectricTile {
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound n) {
         n.setIntArray("OilChannels", fluids);
-        n.setInteger("Held", pending);
+        n.setBoolean("Expanded",expanded);n.setInteger("Held", pending);
         n.setTag("PlantSlots", slots.serializeNBT());
         n.setInteger("Selected", selected);
         return super.writeToNBT(n);
@@ -616,7 +652,7 @@ public class Plant extends ElectricTile {
         super.readFromNBT(n);
         int[] data = n.getIntArray("OilChannels");
         System.arraycopy(data, 0, fluids, 0, Math.min(data.length, 3));
-        pending = n.getInteger("Held");
+        expanded=n.getBoolean("Expanded");stamp=Long.MIN_VALUE;pending = n.getInteger("Held");
         selected = n.getInteger("Selected");
         NBTTagCompound inv = n.getCompoundTag("PlantSlots");
         inv.setInteger("Size", 9);

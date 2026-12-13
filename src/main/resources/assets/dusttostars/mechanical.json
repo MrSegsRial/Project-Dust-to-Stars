@@ -198,5 +198,13 @@
       "plastic": 1
     },
     "clicks": 3
+  },
+  {
+    "output": "tungsten_gear",
+    "count": 1,
+    "inputs": {
+      "tungsten_ingot": 4,
+      "tungsten_plate": 1
+    }
   }
 ]
