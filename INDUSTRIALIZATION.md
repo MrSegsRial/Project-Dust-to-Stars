@@ -1,0 +1,153 @@
+# Research and manufacturing handbook · v0.2.4
+
+## First shift
+
+1. Power a Server and the Central Research Station and join them with Primitive Data Cable. Install a rated 4-bit board, CPU, RAM and adequate power supply in the Server. Fit an FH-01 with 64 free bytes or better. The station draws 5 W on standby and 40 W while working.
+2. Open **Find → Material → Iron structure**, add two iron ingots and select **Analyze**. The station awards 48 Material SD. Open the Discovery Atlas and spend 32 on Advanced Metallurgy. Analyze a bronze gear for Engineering SD, then unlock Electrical Engineering.
+3. Drag the Atlas left to reveal the later branches. The mouse wheel zooms. Build a Coal Generator and Industrial Cable, then develop oil processing alongside circuitry. Complete the automation, advanced power and 8-bit branches to manufacture upgraded boards.
+4. In JEI, search `@dusttostars` and hover over a product for its required research. Locked recipes remain visible. Unlocks apply across the world. In Creative, open the machine menu to run a locked production test. Closing it restores normal checks.
+
+## How to size a server farm
+
+An online Server contributes effective CPU, GPU and memory after board losses and cooling. The slowest memory sets the network latency. Server drives need **twice the job RAM** in free space. Non-full drives pool read and write bandwidth. Use other bays to archive SD if the server pool is short. One SD occupies one byte. Open **HDD**, choose a bay and category, and use **Read** to move data to the station or **Write** to archive it. Computers can control the lab remotely.
+
+The four equal stages use CPU, then a 25/75 CPU/GPU mix, CPU again, then a 50/50 mix. Each processor ratio caps at 3×. For analyses, CPU acceleration starts above the larger of 120 kHz and the listed minimum. An optional GPU uses 60 KFLOPS as its reference. Simulation needs half the job RAM in bytes per second of write bandwidth at 1×. Validation needs the full amount in read bandwidth. Slow disks can extend a job beyond its base time.
+
+**Example** · 8-bit Hardware Manufacturing takes 10 minutes with 400 effective kHz, 320 KFLOPS, 256 B RAM within 950 ns, 512 B free and enough bandwidth. At 1.2 MHz and 960 KFLOPS with at least 768 B/s read and 384 B/s write, it takes 3 minutes 20 seconds. Extra servers can run separate networks for parallel jobs. Each connected network advances one job at a time.
+
+The browser estimates a complete run at current performance. Supply interruptions pause progress. Samples and SD are spent on completion. Cancel discards progress. Archive SD before breaking a station.
+
+### Analysis directory
+
+SD columns use Material / Engineering / Computational order. Hardware columns list kHz / KFLOPS / RAM bytes. All current analyses require 40 W.
+
+| Analysis | Samples | Hardware | Max ns | Free B | Base s | SD earned |
+|---|---|---|---|---|---|---|
+| Iron structure | 2 × Iron Ingot | 60 / 0 / 32 | Any | 64 | 300 | 48 / 0 / 0 |
+| Steel microstructure | 2 × Steel Ingot | 90 / 0 / 32 | Any | 64 | 360 | 120 / 24 / 0 |
+| Bronze gearing | 1 × Bronze Gear | 60 / 0 / 32 | Any | 64 | 300 | 12 / 60 / 0 |
+| Coil inductance | 1 × Copper Coil, 1 × Iron Rod | 90 / 0 / 64 | Any | 128 | 360 | 0 / 108 / 0 |
+| Wafer geometry | 2 × Silicon Wafer | 60 / 0 / 32 | Any | 64 | 330 | 0 / 0 / 48 |
+| Transistor response | 2 × Transistor, 1 × Diode | 120 / 60 / 64 | Any | 128 | 420 | 0 / 24 / 120 |
+| Circuit diagnostics | 1 × Primitive Circuit Board, 2 × Capacitor, 2 × Resistor, 4 × Copper Contact | 180 / 100 / 128 | 1100 | 256 | 480 | 0 / 72 / 240 |
+| Alloy fatigue | 2 × Industrial Alloy | 150 / 60 / 64 | Any | 128 | 420 | 180 / 72 / 0 |
+| Polymer stress | 3 × Plastic | 200 / 90 / 96 | Any | 192 | 450 | 120 / 180 / 0 |
+| Bearing endurance | 1 × Precision Bearing | 240 / 120 / 128 | Any | 256 | 480 | 40 / 220 / 0 |
+| Logic validation | 1 × Logic Board | 300 / 210 / 192 | Any | 384 | 540 | 0 / 80 / 260 |
+| Die inspection | 2 × Etched Die | 380 / 300 / 256 | Any | 512 | 600 | 60 / 40 / 400 |
+
+### Discovery Atlas
+
+| Technology | Prerequisites | Hardware | Max ns | Free B | Base s | SD cost |
+|---|---|---|---|---|---|---|
+| Advanced Metallurgy | None | 60 / 0 / 32 | Any | 64 | 300 | 32 / 0 / 0 |
+| Electrical Engineering | None | 80 / 0 / 32 | Any | 64 | 330 | 8 / 30 / 0 |
+| Semiconductor Engineering | Advanced Metallurgy, Electrical Engineering | 120 / 60 / 64 | Any | 128 | 420 | 30 / 16 / 16 |
+| Computational Theory | Electrical Engineering | 140 / 80 / 96 | 1250 | 192 | 420 | 0 / 20 / 32 |
+| Advanced Circuit Design | Semiconductor Engineering, Computational Theory | 220 / 160 / 128 | 1050 | 256 | 480 | 20 / 40 / 56 |
+| Foundations of 8-bit Computing | Advanced Circuit Design | 350 / 300 / 256 | 900 | 512 | 540 | 32 / 60 / 96 |
+| Petroleum Science | Advanced Metallurgy | 100 / 0 / 64 | Any | 128 | 360 | 40 / 20 / 0 |
+| Industrial Manufacturing | Advanced Metallurgy, Electrical Engineering | 120 / 60 / 64 | Any | 128 | 390 | 60 / 60 / 8 |
+| Oil Extraction and Processing | Petroleum Science, Industrial Manufacturing | 160 / 80 / 96 | Any | 192 | 420 | 40 / 80 / 20 |
+| Synthetic Materials | Oil Extraction and Processing | 200 / 100 / 128 | Any | 256 | 450 | 80 / 60 / 30 |
+| Precision Engineering | Industrial Manufacturing, Semiconductor Engineering | 220 / 120 / 128 | Any | 256 | 450 | 60 / 100 / 40 |
+| Advanced Power Systems | Precision Engineering, Synthetic Materials | 300 / 150 / 192 | 950 | 384 | 480 | 100 / 120 / 50 |
+| Automated Electronics | Precision Engineering, Synthetic Materials, Advanced Circuit Design | 330 / 240 / 256 | 950 | 512 | 540 | 80 / 140 / 160 |
+| 8-bit Hardware Manufacturing | Foundations of 8-bit Computing, Automated Electronics, Advanced Power Systems | 400 / 320 / 256 | 950 | 512 | 600 | 100 / 160 / 300 |
+
+## Power and petroleum
+
+Industrial Cable carries 4,800 W per segment. Industrial Energy Storage holds 600,000 J and transfers up to 4,800 W. A Primitive Cable segment still limits the route to its configured rating. At 20 TPS, a 600 W source delivers 30 J per tick.
+
+| Generator | Output | Fuel at full load |
+|---|---|---|
+| Coal Generator | 600 W | 1 coal per 15 s or coke per 30 s |
+| Crude Oil Generator | 1,200 W | 100 mB Industrial Fuel per 5 s |
+| Industrial Steam Turbine | 2,400 W | 600 mB/s steam via Bronze Pipe, equivalent to six default boilers at full output |
+
+Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generation enabled. Each chunk has a one-in-five chance of a placement attempt. Leave the deposit intact and put an Oil Extractor directly above it. The deposit is renewable.
+
+Connect the following machines to a shared Steel Fluid Pipe. The three channels stay separate. Each Industrial Fluid Tank buffers 32,000 mB per channel. Provide outlets for both processor products to prevent backpressure. The machines below use 320 W each and take two seconds per batch.
+
+| Machine | Consumes | Produces |
+|---|---|---|
+| Oil Extractor | Power over a deposit | 500 mB crude |
+| Primitive Oil Processor | 500 mB crude | 300 mB industrial fuel and 200 mB feedstock |
+| Chemical Processor | 200 mB feedstock | 4 Plastic or 4 Synthetic Rubber, selected in its menu |
+
+## Automated factory
+
+Select the recipe by clicking the left or right end of the product row. Match the preview counts. Connect Primitive Insertion Pipes to inputs and Primitive Extraction Pipes to outputs. Clear incompatible inputs before switching. Each electrical production machine below draws 320 W during operation.
+
+| Machine | Seconds | Use |
+|---|---|---|
+| Electric Press | 0.8 | Ingot to plate |
+| Electric Roller | 0.8 | Rods, sheets and silicon wafers |
+| Electric Wire Cutter | 0.4 | Wire and silicon dies |
+| Electric Mixer | 1.6 | 3 copper dust and 1 tin dust to 4 bronze dust |
+| Electric Compressor | 2 | 4 steel or iron plates to a dense plate |
+| Electric Ore Washer | 1.6 | Ore or raw silicon plus 250 mB water from a Bronze Pump through Bronze Pipe |
+| Component Fabricator | 1.5 | Workbench component recipes, including contacts, passives, semiconductors, boards, gates and substrates. Also cuts a wafer into a die |
+| Electronics Assembler | 5 | Rated 4-bit and 8-bit CPUs, GPUs, RAM and motherboards |
+
+The Electric Furnace can also convert one dense steel plate into one Industrial Alloy after Advanced Metallurgy. Steel Fluid Pipes can be made at a crafting table with the same inputs as the workbench. Existing steam recipes remain available.
+
+## Upgrading a Computer or Server
+
+Remove CPU, GPU and memory before replacing the board. Keep the casing and FH drives. Match the CPU, GPU and memory generation to the board. Both new boards accept one CPU and one GPU. The standard board has two memory slots and the expanded board has four.
+
+P8 and G8 models have nominal ratings of 1, 2 and 3.3 MHz or MFLOPS. Manufacturing rolls permanent quality, speed and power stats. M8 modules hold 512 B, 2 KB or 4 KB. The Industrial PSU and Tower Cooler support 240 W. Heavy PSU and Dual Cooler support 480 W. Include the cooler's 6 or 12 W draw when budgeting. Exceeding cooling reduces performance by 20%. Exceeding PSU capacity stops operation.
+
+## New recipes
+
+### Electronics Workbench
+
+| Output | Research | Ingredients |
+|---|---|---|
+| 1 × Coal Generator | Electrical Engineering | 1 × Furnace, 4 × Steel Plate, 2 × Copper Coil, 1 × Steel Rotor, 2 × Primitive Cable |
+| 6 × Industrial Cable | Electrical Engineering | 6 × Copper Wire, 3 × Rubber, 1 × Gold Wire |
+| 1 × Industrial Energy Storage | Electrical Engineering | 3 × Basic Energy Storage, 4 × Lead Plate, 2 × Copper Coil, 2 × Industrial Cable |
+| 8 × Steel Fluid Pipe | Petroleum Science | 4 × Steel Plate, 2 × Steel Rod |
+| 1 × Industrial Fluid Tank | Petroleum Science | 6 × Steel Plate, 1 × Reinforced Casing, 2 × Steel Fluid Pipe |
+| 1 × Oil Extractor | Oil Extraction and Processing | 1 × Reinforced Casing, 1 × Bronze Pump, 2 × Steel Gear, 2 × Steel Fluid Pipe, 1 × Industrial Cable |
+| 1 × Primitive Oil Processor | Oil Extraction and Processing | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Copper Coil, 1 × Industrial Cable |
+| 1 × Crude Oil Generator | Oil Extraction and Processing | 1 × Coal Generator, 3 × Steel Fluid Pipe, 2 × Steel Gear, 2 × Copper Coil |
+| 1 × Chemical Processor | Synthetic Materials | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Glass, 2 × Copper Coil |
+| 4 × Industrial Alloy | Advanced Metallurgy | 3 × Steel Dust, 1 × Bronze Dust |
+| 2 × Hardened Shaft | Advanced Metallurgy | 1 × Industrial Alloy, 2 × Steel Rod |
+| 2 × Precision Bearing | Precision Engineering | 1 × Mechanical Bearing, 1 × Hardened Shaft, 2 × Steel Sheet |
+| 1 × Industrial Casing | Industrial Manufacturing | 1 × Reinforced Casing, 4 × Industrial Alloy, 2 × Steel Sheet |
+| 2 × Insulated Coil | Synthetic Materials | 2 × Synthetic Rubber, 2 × Copper Coil, 1 × Plastic |
+| 2 × Etched Die | Semiconductor Engineering | 2 × Primitive Silicon Die, 1 × Gold Wire, 2 × Copper Contact |
+| 2 × Logic Gate | Computational Theory | 4 × Transistor, 2 × Diode, 1 × Etched Die |
+| 1 × Logic Board | Advanced Circuit Design | 1 × Primitive Circuit Board, 4 × Logic Gate, 2 × Gold Wire |
+| 1 × Industrial Steam Turbine | Advanced Power Systems | 1 × Industrial Casing, 2 × Steel Rotor, 2 × Precision Bearing, 3 × Insulated Coil, 6 × Bronze Pipe, 1 × Industrial Cable |
+| 1 × Electric Press | Industrial Manufacturing | 1 × Steam Press, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Electric Roller | Industrial Manufacturing | 1 × Steam Roller, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Electric Wire Cutter | Industrial Manufacturing | 1 × Steam Wire Cutter, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Electric Mixer | Industrial Manufacturing | 1 × Steam Mixer, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Electric Compressor | Industrial Manufacturing | 1 × Steam Compressor, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Electric Ore Washer | Industrial Manufacturing | 1 × Ore Washer, 1 × Industrial Casing, 2 × Industrial Cable, 2 × Copper Coil, 1 × Hardened Shaft |
+| 1 × Component Fabricator | Automated Electronics | 1 × Industrial Casing, 2 × Precision Bearing, 2 × Logic Board, 2 × Insulated Coil, 4 × Plastic |
+| 1 × Electronics Assembler | Automated Electronics | 1 × Industrial Casing, 4 × Precision Bearing, 4 × Logic Board, 4 × Insulated Coil, 6 × Synthetic Rubber |
+| 1 × 8-bit Substrate | Foundations of 8-bit Computing | 2 × Circuit Substrate, 1 × Logic Board, 2 × Etched Die, 2 × Plastic |
+| 1 × Industrial PSU | Advanced Power Systems | 2 × Insulated Coil, 2 × Industrial Alloy, 8 × Capacitor |
+| 1 × Heavy PSU | Advanced Power Systems | 2 × Insulated Coil, 2 × Industrial Alloy, 16 × Capacitor, 1 × Logic Board |
+| 1 × Tower Cooler | Advanced Power Systems | 2 × Insulated Coil, 2 × Industrial Alloy, 2 × Heatsink |
+| 1 × Dual Cooler | Advanced Power Systems | 2 × Insulated Coil, 2 × Industrial Alloy, 2 × Cooling Fan, 1 × Precision Bearing |
+
+### Electronics Assembler
+
+| Output | Research | Ingredients |
+|---|---|---|
+| 1 × P8-1000 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 2 × Etched Die, 8 × Transistor, 4 × Capacitor, 2 × Logic Gate, 8 × Copper Contact, 1 × Chip Casing, 1 × Gold Wire |
+| 1 × P8-2000 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 4 × Etched Die, 16 × Transistor, 8 × Capacitor, 4 × Logic Gate, 16 × Copper Contact, 1 × Chip Casing, 2 × Gold Wire |
+| 1 × P8-3300 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 8 × Etched Die, 32 × Transistor, 16 × Capacitor, 8 × Logic Gate, 32 × Copper Contact, 1 × Chip Casing, 4 × Gold Wire |
+| 1 × G8-1000 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 2 × Etched Die, 8 × Transistor, 4 × Capacitor, 2 × Logic Gate, 8 × Copper Contact, 1 × Chip Casing, 1 × Gold Wire |
+| 1 × G8-2000 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 4 × Etched Die, 16 × Transistor, 8 × Capacitor, 4 × Logic Gate, 16 × Copper Contact, 1 × Chip Casing, 2 × Gold Wire |
+| 1 × G8-3300 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 8 × Etched Die, 32 × Transistor, 16 × Capacitor, 8 × Logic Gate, 32 × Copper Contact, 1 × Chip Casing, 4 × Gold Wire |
+| 1 × M8-512 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 2 × Etched Die, 8 × Transistor, 4 × Capacitor, 2 × Logic Gate, 8 × Copper Contact, 1 × Chip Casing |
+| 1 × M8-2048 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 4 × Etched Die, 16 × Transistor, 8 × Capacitor, 4 × Logic Gate, 16 × Copper Contact, 1 × Chip Casing |
+| 1 × M8-4096 | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 8 × Etched Die, 32 × Transistor, 16 × Capacitor, 8 × Logic Gate, 32 × Copper Contact, 1 × Chip Casing |
+| 1 × 8-bit Motherboard | 8-bit Hardware Manufacturing | 1 × 8-bit Substrate, 2 × Logic Board, 6 × Capacitor, 1 × Insulated Coil, 16 × Copper Contact, 1 × Plastic |
+| 1 × Expanded 8-bit Motherboard | 8-bit Hardware Manufacturing | 2 × 8-bit Substrate, 4 × Logic Board, 12 × Capacitor, 2 × Insulated Coil, 32 × Copper Contact, 2 × Plastic |
