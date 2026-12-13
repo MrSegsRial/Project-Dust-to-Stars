@@ -130,6 +130,17 @@ public class Plant extends ElectricTile {
  static final Map<String,Electronics.Recipe[]> machines=new LinkedHashMap<>();
  static{
  machines.put("chemical_processor",CHEM);
+ List<Electronics.Recipe> parts=new ArrayList<>(),chips=new ArrayList<>();
+ for(Electronics.Recipe r:Electronics.recipes){
+ if(r.output.matches("[pgm]4_.*|.*motherboard"))chips.add(r);
+ else if(r.output.matches("resistor|capacitor|diode|transistor|copper_contact|circuit_substrate|chip_casing|primitive_circuit_board|logic_gate|logic_board|octal_substrate|etched_die"))parts.add(r);
+ }
+ parts.add(output("primitive_silicon_die",1));parts.get(parts.size()-1).inputs.put("silicon_wafer",1);
+ try(java.io.Reader in=new java.io.InputStreamReader(Plant.class.getResourceAsStream("/assets/dusttostars/automated.json"),"UTF-8")){
+ Collections.addAll(chips,new com.google.gson.Gson().fromJson(in,Electronics.Recipe[].class));
+ }catch(java.io.IOException ex){throw new IllegalStateException(ex);}
+ machines.put("component_fabricator",parts.toArray(NONE));
+ machines.put("electronics_assembler",chips.toArray(NONE));
  for(MachineKind kind:new MachineKind[]{MachineKind.PRESS,MachineKind.ROLLER,MachineKind.CUTTER,MachineKind.MIXER,MachineKind.COMPRESSOR,MachineKind.WASHER}){
  List<Electronics.Recipe> all=new ArrayList<>();
  kind.recipes.forEach((input,p)->{
@@ -144,6 +155,7 @@ public class Plant extends ElectricTile {
  Electronics.Recipe recipe(){Electronics.Recipe[] r=recipes();return r.length==0?null:r[Math.floorMod(selected,r.length)];}
  @Override int duration(){
  switch(id()){
+ case "component_fabricator":return 30;case "electronics_assembler":return 100;
  case "electric_press":case "electric_roller":return 16;
  case "electric_wire_cutter":return 8;
  case "electric_mixer":case "electric_ore_washer":return 32;
@@ -201,6 +213,7 @@ public class Plant extends ElectricTile {
  s.grow(slots.getStackInSlot(8).getCount());slots.setStackInSlot(8,s);
  }
  String extra(){
+ if(recipe()!=null&&Technology.required(recipe().output)!=null)return Technology.required(recipe().output).title;
  if(washer())return "250 mB water per batch";
  if(id().endsWith("turbine"))return "600 mB steam per second";
  if(recipe()!=null&&!id().equals("chemical_processor"))return duration()+" ticks per batch";

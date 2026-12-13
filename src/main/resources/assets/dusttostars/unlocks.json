@@ -24,5 +24,7 @@
   "electric_wire_cutter": "industry",
   "electric_mixer": "industry",
   "electric_compressor": "industry",
-  "electric_ore_washer": "industry"
+  "electric_ore_washer": "industry",
+  "component_fabricator": "automation",
+  "electronics_assembler": "automation"
 }

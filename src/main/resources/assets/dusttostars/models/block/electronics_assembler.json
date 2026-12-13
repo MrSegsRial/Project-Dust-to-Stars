@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "dusttostars:blocks/electronics_assembler",
+    "side": "dusttostars:blocks/lab_wall",
+    "top": "dusttostars:blocks/lab_wall"
+  }
+}

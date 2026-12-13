@@ -44,7 +44,7 @@ public final class DustJei implements IModPlugin {
                                 "electric_furnace",
                                 "electric_crusher",
                                 BENCH));
-        for (MachineKind m : MachineKind.values()) keys.add(m.id);
+        for (MachineKind m : MachineKind.values()) keys.add(m.id);keys.addAll(Plant.machines.keySet());
         return keys;
     }
 
@@ -172,7 +172,15 @@ public final class DustJei implements IModPlugin {
                                     Collections.singletonList(r.product()),
                                     inputs));
         }
-        return table;
+        Plant.machines.forEach((machine,recipes)->{
+ for(Electronics.Recipe recipe:recipes){
+ ItemStack[] inputs=new ItemStack[recipe.inputs.size()];
+ for(int i=0;i<inputs.length;i++)inputs[i]=recipe.part(i).copy();
+ String detail=machine.equals("chemical_processor")?"200 mB feedstock":machine.equals("electric_ore_washer")?"250 mB water":"320 W";
+ table.get(machine).add(new Row(detail,Technology.required(machine).title,Collections.singletonList(recipe.product()),inputs));
+ }
+ });
+ return table;
     }
 
     static Row steam(MachineKind k, ItemStack[] in, ItemStack out) {

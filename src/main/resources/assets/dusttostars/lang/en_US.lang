@@ -221,4 +221,6 @@ tile.dusttostars.electric_wire_cutter.name=Electric Wire Cutter
 tile.dusttostars.electric_mixer.name=Electric Mixer
 tile.dusttostars.electric_compressor.name=Electric Compressor
 tile.dusttostars.electric_ore_washer.name=Electric Ore Washer
+tile.dusttostars.component_fabricator.name=Component Fabricator
+tile.dusttostars.electronics_assembler.name=Electronics Assembler
 tile.dusttostars.oil_deposit.name=Crude Oil Deposit

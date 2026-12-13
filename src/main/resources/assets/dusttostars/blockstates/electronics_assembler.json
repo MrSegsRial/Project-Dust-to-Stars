@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "dusttostars:electronics_assembler",
+      "y": 0
+    },
+    "active=false,facing=east": {
+      "model": "dusttostars:electronics_assembler",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "dusttostars:electronics_assembler",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "dusttostars:electronics_assembler",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "dusttostars:electronics_assembler_on",
+      "y": 0
+    },
+    "active=true,facing=east": {
+      "model": "dusttostars:electronics_assembler_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "dusttostars:electronics_assembler_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "dusttostars:electronics_assembler_on",
+      "y": 270
+    }
+  }
+}
