@@ -176,9 +176,9 @@ public class UnattendedTest {
         Plant tank = (Plant) place(p.east().south(3), "industrial_fluid_tank", true);
         w.put(p.east().south(2), Plant.pipe);
         w.advance(40);
-        tank.fluids[1] = 100;
+        tank.accept(1,100,true);
         w.advance(120);
-        assertEquals(0, tank.fluids[1]);
+        assertEquals(0, tank.amount(1));
         assertEquals(168000, cell.power().energy);
         ElectricTile furnace = place(p.east().north(), "electric_furnace", true);
         w.advance(40);

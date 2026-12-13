@@ -38,6 +38,14 @@ final class FrontierScreen extends GuiContainer {
         drawDefaultBackground();
         super.drawScreen(x, y, partial);
         renderHoveredToolTip(x, y);
+        if(m.plant!=null&&m.plant.tank()){
+            int u=x-guiLeft-9,w=y-guiTop-36;
+            if(u>=0&&u<220&&w>=0&&w<85){
+                net.minecraftforge.fluids.FluidStack a=m.plant.bank().slots[u/110+2*(w/17)];
+                if(a!=null)drawHoveringText(a.getLocalizedName()+"  "+a.amount+" mB",x,y);
+            }
+            if(u>=153&&w>=-16&&w<0)drawHoveringText("Send to receiving tanks via steel pipes",x,y);
+        }
     }
 
     @Override
@@ -91,42 +99,18 @@ final class FrontierScreen extends GuiContainer {
             return;
         }
         if (m.plant.tank()) {
-            boolean large = m.id.equals(Fabrication.TANK);
-            long total = 0;
-            for (int i = 5; i < 15; i++) total += v[i];
-            text(
-                    v[4] == 7
-                            ? "Check structure"
-                            : v[4] == 2
-                                    ? "Research locked"
-                                    : large
-                                            ? total + " / 1,024,000 mB shared"
-                                            : "32,000 mB per channel",
-                    9,
-                    23,
-                    GOLD);
-            String[] names = {
-                "Water",
-                "Crude",
-                "Gasoline",
-                "Feed",
-                "Heated",
-                "Diesel",
-                "Gas +",
-                "Diesel +",
-                "Hydrogen",
-                "Oxygen"
-            };
-            for (int i = 0; i < 10; i++) {
-                int u = 9 + i % 2 * 110, w = 36 + i / 2 * 17;
-                text(names[i] + " " + v[5 + i], u, w, LIGHT);
-                bar(
-                        u,
-                        w + 10,
-                        102,
-                        v[5 + i],
-                        large ? 1024000 : 32000,
-                        i == 0 ? CYAN : 0xff000000 | Petroleum.colors[i - 1]);
+            FluidBank bank=m.plant.bank();
+            text(v[4]==7?"Check structure":v[4]==2?"Research locked":bank.large()?bank.used+" / 1024000 mB":"32000 mB each",9,23,GOLD);
+            text(bank.export?"[Send ON]":"[Send OFF]",164,23,CYAN);
+            for(int i=0;i<10;i++){
+                int u=9+i%2*110,w=36+i/2*17;
+                net.minecraftforge.fluids.FluidStack a=bank.slots[i];
+                if(a==null){text("Empty",u,w,DIM);continue;}
+                FluidBadge.draw(a,u,w);
+                String count=" "+a.amount;
+                String name=fontRenderer.trimStringToWidth(a.getLocalizedName(),86-fontRenderer.getStringWidth(count));
+                text(name+count,u+15,w,LIGHT);
+                bar(u+15,w+10,86,a.amount,bank.large()?FluidBank.SHARED:FluidBank.SMALL,CYAN);
             }
             return;
         }
@@ -142,7 +126,7 @@ final class FrontierScreen extends GuiContainer {
                 text(names[i] + "    " + value + " mB", 10, w, LIGHT);
                 bar(10, w + 10, 212, value, i == 0 ? Industry.WATER : 8000, CYAN);
             }
-            text("1,000 mB  >  500 + 500 mB  /  5 s", 9, 110, DIM);
+            text("1,000 > 2,000 + 1,000 mB / 30 s", 9, 110, DIM);
             return;
         }
         text(">>>", 92, 51, CYAN);
@@ -168,6 +152,9 @@ final class FrontierScreen extends GuiContainer {
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
         int dx = x - guiLeft - 9, dy = y - guiTop - 84;
+        if(m.plant!=null&&m.plant.tank()&&b==0&&dx>=153&&dx<216&&dy>=-64&&dy<-49){
+            mc.playerController.sendEnchantPacket(m.windowId,5);return;
+        }
         if (m.id.equals(Fabrication.PHOTO) && b == 0 && dx >= 0 && dx < 216 && dy >= 0 && dy < 15) {
             mc.playerController.sendEnchantPacket(m.windowId, dx / 54);
             return;

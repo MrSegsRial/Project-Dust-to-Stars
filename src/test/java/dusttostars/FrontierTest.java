@@ -169,16 +169,18 @@ public class FrontierTest {
         assertEquals(
                 1000,
                 new Petroleum.Tank(gas).fill(new FluidStack(FluidRegistry.WATER, 1000), true));
-        w.advance(125);
-        assertEquals(500, tank.fluids[7]);
-        assertEquals(500, tank.fluids[8]);
+        w.advance(599);
+        assertEquals(599,gas.progress);
+        w.advance(2);
+        assertEquals(2000, tank.amount(7));
+        assertEquals(1000, tank.amount(8));
         assertEquals(0, gas.water);
         Petroleum.Tank io = new Petroleum.Tank(tank);
-        assertEquals(1023000, io.fill(new FluidStack(Petroleum.fluids[1], 2000000), true));
+        assertEquals(1021000, io.fill(new FluidStack(Petroleum.fluids[1], 2000000), true));
         assertEquals(0, io.fill(new FluidStack(Petroleum.fluids[2], 1), true));
         tank.readFromNBT(tank.writeToNBT(new NBTTagCompound()));
-        assertEquals(500, io.drain(new FluidStack(Petroleum.fluids[8], 600), true).amount);
-        assertEquals(500, tank.remaining(0));
+        assertEquals(600, io.drain(new FluidStack(Petroleum.fluids[8], 600), true).amount);
+        assertEquals(600, tank.remaining(0));
     }
 
     @Test

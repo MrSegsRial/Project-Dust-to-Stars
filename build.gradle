@@ -3,7 +3,7 @@ buildscript {
  dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
-version = '0.2.8'
+version = '0.2.9'
 group = 'dusttostars'
 archivesBaseName = 'dusttostars'
 sourceCompatibility = targetCompatibility = '1.8'
@@ -34,6 +34,7 @@ task renaissanceStress(type: Test) {
     classpath = sourceSets.test.runtimeClasspath
     include '**/RenaissanceLoad.class'
     systemProperty 'renaissance.load', 'true'
+    systemProperty 'apex', project.hasProperty('apex')
     maxHeapSize = '1536m'
     maxParallelForks = 1
     testLogging.showStandardStreams = true

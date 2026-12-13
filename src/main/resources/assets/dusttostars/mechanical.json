@@ -206,5 +206,20 @@
       "tungsten_ingot": 4,
       "tungsten_plate": 1
     }
+  },
+  {
+    "output": "industrial_apex_assembly",
+    "count": 1,
+    "inputs": {
+      "tungsten_gear": 4,
+      "advanced_industrial_cable": 6,
+      "industrial_casing": 4,
+      "diamond_drill": 2,
+      "logic_board": 4,
+      "synthetic_rubber": 4,
+      "precision_bearing": 2,
+      "steel_rotor": 1
+    },
+    "clicks": 8
   }
 ]

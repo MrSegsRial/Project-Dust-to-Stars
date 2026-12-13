@@ -38,15 +38,14 @@ public class SteamTank extends Block {
         int size = controller.validateShell();
         player.sendStatusMessage(size == 0
             ? new TextComponentTranslation("dusttostars.tank.incomplete", controller.tank.getFluidAmount())
-            : new TextComponentTranslation("dusttostars.tank.status", size, controller.tank.getFluidAmount(),
-                                          controller.tank.getCapacity()), true);
+            : new net.minecraft.util.text.TextComponentString(size+"x"+size+"x"+size+"  "+(controller.tank.getFluid()==null?"Empty":controller.tank.getFluid().getLocalizedName())+"  "+controller.tank.getFluidAmount()+" / "+controller.tank.getCapacity()+" mB"), true);
         return true;
     }
 
     public static class TankTile extends TileEntity {
         final FluidTank tank = new FluidTank(0) {
             @Override public boolean canFillFluidType(FluidStack fluid) {
-                return fluid != null && fluid.getFluid() == FluidRegistry.getFluid("steam")
+                return fluid != null && FluidRegistry.isFluidRegistered(fluid.getFluid())
                         && validateShell() != 0 && getFluidAmount() < getCapacity();
             }
 

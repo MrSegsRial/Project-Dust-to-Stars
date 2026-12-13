@@ -37,7 +37,7 @@ final class Fabrication {
     }
 
     static int ticks(Plant t) {
-        if (GAS.equals(t.id())) return 100;
+        if (GAS.equals(t.id())) return 600;
         return 99 + density(t);
     }
 
@@ -128,13 +128,12 @@ final class Fabrication {
     static boolean electrolyze(Plant t, PowerGrid grid) {
         if (t.progress == 0 || t.getWorld().getTotalWorldTime() % 20 == 0)
             for (int c = Petroleum.HYDROGEN; c <= Petroleum.OXYGEN; c++) t.store(c);
-        if (t.fluids[7] > 7500 || t.fluids[8] > 7500) return stop(t, 4);
+        if (t.fluids[Petroleum.HYDROGEN] > 6000 || t.fluids[Petroleum.OXYGEN] > 7000) return stop(t, 4);
         if (t.water < 1000) {
             for (PipeGraph.Port port : t.connections()) {
                 Plant src = t.at(port);
-                if (src == null || !src.tank() || src.water <= 0) continue;
-                int n = Math.min(1000 - t.water, src.water);
-                src.water -= n;
+                if (src == null || !src.tank() || src.amount(-1)<=0) continue;
+                int n=src.take(-1,1000-t.water);
                 t.water += n;
                 src.indicate();
                 src.markDirty();
@@ -146,10 +145,10 @@ final class Fabrication {
         t.stop = 5;
         if (!t.powerJob(grid)) return false;
         t.stop = 0;
-        if (t.progress >= 100) {
+        if (t.progress >= ticks(t)) {
             t.water -= 1000;
-            t.fluids[7] += 500;
-            t.fluids[8] += 500;
+            t.fluids[Petroleum.HYDROGEN] += 2000;
+            t.fluids[Petroleum.OXYGEN] += 1000;
             finish(t);
         }
         return true;

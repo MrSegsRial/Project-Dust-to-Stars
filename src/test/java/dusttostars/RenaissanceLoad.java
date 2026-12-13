@@ -19,7 +19,14 @@ import java.util.*;
  * and sinks provide fuel/inputs and collect outputs at known intervals.
  */
 public class RenaissanceLoad {
-    static final int N = 72000, IDLE = 12000;
+    static final boolean APEX = Boolean.getBoolean("apex");
+    static final int N = APEX ? 288000 : 72000,
+            IDLE = APEX ? 48000 : 12000,
+            ROWS = APEX ? 50 : 25,
+            STEP = APEX ? 3 : 1;
+    final List<Quarry.Tile> rigs = new ArrayList<>();
+    long mined;
+    boolean mixed;
 
     static class World extends ElectricalTest.Circuit {
         int missing = -1;
@@ -66,8 +73,8 @@ public class RenaissanceLoad {
         data = profile.equals("data") || profile.equals("combined");
         logistics = profile.equals("pipes") || profile.equals("combined");
         FactoryWorld.discoveries(w).flags = -1;
-        for (int i = 0; i < 25; i++) {
-            BlockPos p = new BlockPos(1, 64, 16 * i + 3);
+        for (int i = 0; i < ROWS; i++) {
+            BlockPos p = new BlockPos(1, 64, 16 * STEP * i + 3);
             if (power || data) {
                 for (int n = 0; n < 200; n++)
                     w.put(
@@ -96,6 +103,18 @@ public class RenaissanceLoad {
                     if (n == 10) labs.add((ResearchTile) w.machine(p.east(n).up(), 8));
                     else hosts.add((ComputerTile) w.machine(p.east(n).up(), n < 8 ? 6 : 5));
                 }
+            }
+            if (APEX && i < 30 && profile.equals("combined")) {
+                for (int x = 11; x <= 64; x++) w.put(p.east(x).up(2), Electrical.dataCable);
+                BlockPos q = p.east(64).up();
+                w.put(q, block("star_quarry_o1"));
+                Quarry.Tile t = (Quarry.Tile) w.getTileEntity(q);
+                t.onLoad();
+                // The first layer is reserved for the utility corridor.
+                t.cursor = 1024;
+                rigs.add(t);
+                for (int j = 1024; j < 1024 + 3200; j++)
+                    w.put(Quarry.Spec.O1.target(q, EnumFacing.SOUTH, j), Blocks.STONE);
             }
             if (logistics) {
                 BlockPos a = p.south(6);
@@ -131,6 +150,7 @@ public class RenaissanceLoad {
             t.parts.insertItem(1, rig.item("p4_100"), false);
             t.parts.insertItem(3, rig.item("m4_32"), false);
             t.parts.insertItem(7, rig.item("primitive_power_supply"), false);
+            if (APEX && !t.server()) QuarryTest.word(rig, t);
             t.disks.insertItem(0, rig.item("industrial_hdd"), false);
         }
     }
@@ -147,9 +167,11 @@ public class RenaissanceLoad {
                 t.wake();
             }
         }
+        for (Quarry.Tile q : rigs)
+            for (int k = 0; k < 20; k++) mined += q.extraction.extractItem(k, 64, false).getCount();
         for (Plant t : jobs) {
             plates += t.ports.extractItem(8, 64, false).getCount();
-            if (!last) {
+            if (!last && (!mixed || t.getPos().getX() % 2 == 0)) {
                 ItemStack s = t.recipe().part(0).copy();
                 s.setCount(64);
                 fed += 64 - t.ports.insertItem(0, s, false).getCount();
@@ -179,8 +201,8 @@ public class RenaissanceLoad {
     }
 
     void links(boolean off) {
-        for (int i = 0; i < 25; i++) {
-            BlockPos p = new BlockPos(1, 64, 16 * i + 3);
+        for (int i = 0; i < ROWS; i++) {
+            BlockPos p = new BlockPos(1, 64, 16 * STEP * i + 3);
             if (power || data) w.put(p.east(4), off ? Blocks.AIR : block("industrial_cable"));
             if (data) w.put(p.up(2).east(4), off ? Blocks.AIR : Electrical.dataCable);
             if (logistics) w.put(p.south(6).east(15), off ? Blocks.AIR : Factory.line);
@@ -190,8 +212,8 @@ public class RenaissanceLoad {
 
     void chunk(boolean off) {
         w.missing = off ? 3 : -1;
-        for (int i = 0; i < 25; i++)
-            FactoryWorld.boundary(FactoryWorld.get(w), new ChunkPos(3, i), off);
+        for (int i = 0; i < ROWS; i++)
+            FactoryWorld.boundary(FactoryWorld.get(w), new ChunkPos(3, STEP * i), off);
     }
 
     void reload() {
@@ -205,9 +227,9 @@ public class RenaissanceLoad {
         w.tiles.clear();
         Reservoir r = Reservoir.at(w);
         r.readFromNBT(r.writeToNBT(new NBTTagCompound()));
-        for (int i = 0; i < 25; i++)
+        for (int i = 0; i < ROWS; i++)
             for (int x = 0; x < 13; x++)
-                FactoryWorld.boundary(FactoryWorld.get(w), new ChunkPos(x, i), true);
+                FactoryWorld.boundary(FactoryWorld.get(w), new ChunkPos(x, STEP * i), true);
         for (Map.Entry<BlockPos, NBTTagCompound> e : saves.entrySet()) {
             BlockPos pos = e.getKey();
             net.minecraft.block.state.IBlockState state = w.getBlockState(pos);
@@ -217,6 +239,14 @@ public class RenaissanceLoad {
             w.tiles.put(pos, t);
             t.onLoad();
         }
+        rigs.replaceAll(
+                old -> {
+                    Quarry.Tile t = (Quarry.Tile) w.getTileEntity(old.getPos());
+                    assertEquals(old.cursor, t.cursor);
+                    assertEquals(old.progress, t.progress);
+                    assertEquals(old.output.serializeNBT(), t.output.serializeNBT());
+                    return t;
+                });
         endpoints.replaceAll(t -> (ElectricTile) w.getTileEntity(t.getPos()));
         sources.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
         jobs.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
@@ -267,6 +297,8 @@ public class RenaissanceLoad {
             w.now++;
             long start = System.nanoTime();
             if (i == IDLE) computers();
+            mixed = APEX && i >= 168000;
+            if (APEX && i % 24000 == 0) System.out.println("tick " + i + " mined " + mined);
             if (i >= IDLE && i % 40 == 0) service(false);
             if (i > 0 && i % 6000 == 100) links(true);
             if (i % 6000 == 140) links(false);
@@ -360,7 +392,17 @@ public class RenaissanceLoad {
                 checks,
                 reloads);
         report(name + " idle", Arrays.copyOfRange(timing, 0, IDLE));
-        report(name + " active", Arrays.copyOfRange(timing, IDLE, N));
+        report(name + " active", Arrays.copyOfRange(timing, IDLE, APEX ? 168000 : N));
+        if (APEX) {
+            report(name + " mixed", Arrays.copyOfRange(timing, 168000, N));
+            long advanced = 0;
+            for (Quarry.Tile q : rigs) {
+                assertTrue(q.cursor > 1024);
+                advanced += q.cursor - 1024;
+            }
+            System.out.println("QUARRY mined " + mined + " advanced " + advanced);
+            assertEquals(advanced, mined);
+        }
         report(name + " total", timing);
         assertEquals(generated, stored + consumed);
         assertEquals(generated, steam * 80);
@@ -402,16 +444,16 @@ public class RenaissanceLoad {
 
     @Test
     public void b() {
-        measure("power");
+        if (!APEX) measure("power");
     }
 
     @Test
     public void c() {
-        measure("pipes");
+        if (!APEX) measure("pipes");
     }
 
     @Test
     public void d() {
-        measure("data");
+        if (!APEX) measure("data");
     }
 }

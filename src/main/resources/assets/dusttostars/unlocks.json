@@ -140,5 +140,7 @@
   "frontier_psu": "word",
   "liquid_cooler": "word",
   "fh_06": "word",
-  "fh_07": "word"
+  "fh_07": "word",
+  "sulfur": "industry",
+  "industrial_apex_assembly": "apex"
 }

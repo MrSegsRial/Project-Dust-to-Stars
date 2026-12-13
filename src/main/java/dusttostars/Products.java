@@ -49,6 +49,7 @@ final class Products {
         "oil_deposit"
     };
     static final String[] items = {
+        "sulfur","industrial_apex_assembly",
         "photoresist_chemical",
         "sulfuric_acid",
         "print_p16_100",

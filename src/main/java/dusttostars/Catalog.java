@@ -19,7 +19,7 @@ final class Catalog {
         add("quest_book","item_pipe","extraction_pipe","insertion_pipe", "item_filter", "mechanical_conveyor", "storage_crate", "input_hatch", "output_hatch",
                 "bronze_pump", "bronze_valve", "reinforced_casing");
         add("steam_mixer", "steam_compressor", "steam_furnace", "ore_washer", "improved_steel_smelter");
-        add(Factory.COMPONENTS);add(Electrical.names);
+        add("sulfur_ore");add(Factory.COMPONENTS);add(Electrical.names);
 add(Electronics.NAME);add(Hardware.PARTS);add(Products.blocks);add(Products.items);
         for (String metal : new String[]{"copper", "tin", "bronze", "iron", "gold", "lead", "steel", "tungsten"}) {
             if (metal.equals("tungsten")) add("tungsten_ore");

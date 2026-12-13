@@ -94,7 +94,8 @@ final class Hardware extends Item {
                 case "liquid_cooler":
                     hint = "720 W cooling / 16 W draw";
                     break;
-                case "silica_dust":
+                case "sulfur":hint="Wash sulfur ore in an Electric Ore Washer";break;
+case "silica_dust":
                     hint = "Crush Nether Quartz in either crusher";
                     break;
                 case "raw_silicon":
@@ -145,7 +146,7 @@ final class Hardware extends Item {
                     hint = "Craft with steel plates and reinforced casing";
                     break;
                 case "rubber":
-                    hint = "Craft 1 slimeball into 2 rubber";
+                    hint = "Combine clay and cactus green for 2 rubber";
                     break;
                 default:
                     hint =

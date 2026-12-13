@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.8",acceptedMinecraftVersions="[1.12.2]")
+@Mod(modid=DustToStars.ID,name="Project Dust to Stars",version="0.2.9",acceptedMinecraftVersions="[1.12.2]")
 @Mod.EventBusSubscriber(modid=DustToStars.ID)
 public class DustToStars {
  public static final String ID="dusttostars";
@@ -173,6 +173,9 @@ public class DustToStars {
   public void generate(Random r,int x,int z,World w,IChunkGenerator g,IChunkProvider p){
    if(!generate||w.provider.getDimension()!=0)return;
    Reservoir.generate(w,x,z);
+   Random sulfur=new Random(w.getSeed() ^ x*341873128712L ^ z*132897987541L ^ 0x5a1fL);
+   WorldGenMinable ore=new WorldGenMinable(Factory.sulfurOre.getDefaultState(),6);
+   for(int i=0;i<5;i++)ore.generate(w,sulfur,new BlockPos(x*16+sulfur.nextInt(16),8+sulfur.nextInt(41),z*16+sulfur.nextInt(16)));
    for(int i=0;i<ORES.length;i++){
     WorldGenMinable vein=new WorldGenMinable(ORES[i].getDefaultState(),SIZES[i]);
     for(int j=0;j<VEINS[i];j++) vein.generate(w,r,new BlockPos(x*16+r.nextInt(16),5+r.nextInt(HEIGHTS[i]-4),z*16+r.nextInt(16)));

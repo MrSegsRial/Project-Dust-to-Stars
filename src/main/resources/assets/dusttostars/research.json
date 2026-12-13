@@ -506,7 +506,8 @@
     "ram": 512,
     "seconds": 600,
     "latency": 850,
-    "legacy": true
+    "legacy": true,
+    "bits": 8
   },
   {
     "id": "thermal",
@@ -763,6 +764,27 @@
     "gpu": 3000,
     "ram": 16384,
     "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "apex",
+    "title": "Industrial Apex",
+    "icon": "industrial_apex_assembly",
+    "requires": [
+      "quarry",
+      "reservoirs",
+      "performance"
+    ],
+    "bits": 16,
+    "sd": [
+      120,
+      120,
+      120
+    ],
+    "cpu": 4800,
+    "gpu": 4000,
+    "ram": 16384,
+    "seconds": 600,
     "latency": 0
   }
 ]

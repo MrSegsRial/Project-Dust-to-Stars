@@ -63,17 +63,17 @@ public class RefinementTest {
             pipe(q.west());
             ElectricTile reserve = place(q.east().up(), "industrial_energy_storage");
             int wrong = id.equals(A) ? DIESEL : GAS;
-            tank.fluids[wrong] = 1000;
+            tank.accept(wrong,1000,true);
             w.advance(42);
             assertEquals(0, battery.power().energy);
-            assertEquals(1000, tank.fluids[wrong]);
-            tank.fluids[f.channel] = 3000;
+            assertEquals(1000, tank.amount(wrong));
+            tank.accept(f.channel,3000,true);
             int ticks = (int) (f.units(3000) / gen.power().limit);
             w.advance(ticks + 20);
             assertEquals(f.units(3000), battery.power().energy + reserve.power().energy);
-            assertEquals(0, tank.fluids[f.channel] + gen.fuelVolume());
+            assertEquals(0, tank.amount(f.channel) + gen.fuelVolume());
             assertEquals(0, gen.credit);
-            assertEquals(1000, tank.fluids[wrong]);
+            assertEquals(1000, tank.amount(wrong));
             assertEquals(0, gen.power().energy);
         }
     }
@@ -108,13 +108,13 @@ public class RefinementTest {
         NBTTagCompound old = tank.writeToNBT(new NBTTagCompound());
         old.setIntArray("OilChannels", new int[] {200, 4567, 1234});
         tank.readFromNBT(old);
-        assertEquals(4567, tank.fluids[GAS]);
+        assertEquals(4567, tank.amount(GAS));
         Petroleum.Tank bridge = new Petroleum.Tank(tank);
         assertEquals(4567, bridge.drain(new FluidStack(fluids[GAS], 8000), false).amount);
-        assertEquals(4567, tank.fluids[GAS]);
+        assertEquals(4567, tank.amount(GAS));
         assertEquals(1000, bridge.fill(new FluidStack(fluids[HOT], 1000), true));
         assertNotSame(fluids[CRUDE], fluids[HOT]);
-        assertEquals(200, tank.fluids[CRUDE]);
+        assertEquals(200, tank.amount(CRUDE));
     }
 
     @Test
@@ -177,12 +177,12 @@ public class RefinementTest {
         ElectricTile left = place(p.west(4), "industrial_energy_storage"),
                 right = place(p.east().north(2), "industrial_energy_storage");
         left.power().energy = right.power().energy = PowerGrid.units(200000);
-        tank.fluids[CRUDE] = 3000;
+        tank.accept(CRUDE,3000,true);
         w.advance(500);
-        assertEquals(0, tank.fluids[CRUDE] + tank.fluids[HOT]);
-        assertEquals(1200, tank.fluids[GAS]);
-        assertEquals(1050, tank.fluids[DIESEL]);
-        assertEquals(750, tank.fluids[FEED]);
+        assertEquals(0, tank.amount(CRUDE) + tank.amount(HOT));
+        assertEquals(1200, tank.amount(GAS));
+        assertEquals(1050, tank.amount(DIESEL));
+        assertEquals(750, tank.amount(FEED));
         assertEquals(PowerGrid.units(10500), PowerGrid.units(200000) - left.power().energy);
         pipe(p.south());
         Plant chem = plant(p.south(2), "chemical_processor");
@@ -205,9 +205,9 @@ public class RefinementTest {
         assertFalse(mix.ports.insertItem(0, rig.item("flux_d"), false).isEmpty());
         assertTrue(mix.ports.insertItem(0, product, false).isEmpty());
         w.advance(201);
-        assertEquals(1000, tank.fluids[PLUS]);
-        assertEquals(300, tank.fluids[GAS]);
-        assertEquals(450, tank.fluids[FEED]);
+        assertEquals(1000, tank.amount(PLUS));
+        assertEquals(300, tank.amount(GAS));
+        assertEquals(450, tank.amount(FEED));
         assertTrue(mix.slots.getStackInSlot(0).isEmpty());
         assertEquals(PowerGrid.units(6400), PowerGrid.units(300000) - top.power().energy);
     }
@@ -296,9 +296,9 @@ public class RefinementTest {
         assertEquals(0, Reservoir.at(w).fields.get(Reservoir.key(field)).remaining);
         assertEquals(0, well.fluids[CRUDE] + heater.intake[CRUDE] + refinery.intake[HOT]);
         assertEquals(1, mix.slots.getStackInSlot(0).getCount());
-        assertEquals(300, tank.fluids[GAS] + mix.intake[GAS]);
-        assertEquals(1050, tank.fluids[DIESEL]);
-        assertEquals(450, tank.fluids[FEED]);
+        assertEquals(300, tank.amount(GAS) + mix.intake[GAS]);
+        assertEquals(1050, tank.amount(DIESEL));
+        assertEquals(450, tank.amount(FEED));
         assertEquals(PowerGrid.units(90000), storage.power().energy);
     }
 
@@ -310,7 +310,7 @@ public class RefinementTest {
         Plant tank = plant(p.east(2), "industrial_fluid_tank");
         pump.power().energy = pump.power().capacity;
         w.advance(20);
-        assertEquals(4000, tank.water);
+        assertEquals(4000, tank.amount(-1));
         w.put(p.east(3), DustToStars.PIPE);
         Plant boiler = plant(p.east(4), BOILER);
         Petroleum.Tank port = new Petroleum.Tank(boiler);
@@ -318,7 +318,7 @@ public class RefinementTest {
         w.advance(20);
         assertEquals(1200, boiler.vapor);
         assertEquals(0, boiler.fuelVolume());
-        assertEquals(7880, boiler.water + tank.water);
+        assertEquals(7880, boiler.water + tank.amount(-1));
         for (String id : new String[] {A, B}) {
             Plant g = plant(id.equals(A) ? p.west(3) : p.west(6), id);
             Petroleum.Tank input = new Petroleum.Tank(g);

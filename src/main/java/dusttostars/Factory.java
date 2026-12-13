@@ -10,6 +10,7 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.*;
 
 final class Factory {
+    static Block sulfurOre;
     static Block line, pull, push, filter, large;
 
     static boolean pipe(Block b) {
@@ -66,6 +67,10 @@ final class Factory {
                                 .setRegistryName(DustToStars.ID, "reinforced_casing")
                                 .setTranslationKey("dusttostars.reinforced_casing"),
                 IMPROVED = new Kiln(true, "improved_steel_smelter"));
+        sulfurOre=new Block(Material.ROCK).setHardness(2.5f).setResistance(5).setCreativeTab(DustToStars.TAB)
+                .setRegistryName(DustToStars.ID,"sulfur_ore").setTranslationKey("dusttostars.sulfur_ore");
+        sulfurOre.setHarvestLevel("pickaxe",1);
+        blocks.add(sulfurOre);
         Electrical.register(blocks);
         Plant.register(blocks);
         blocks.add(Electronics.BENCH);

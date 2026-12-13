@@ -1031,9 +1031,9 @@
     "output": "sulfuric_acid",
     "count": 4,
     "inputs": {
-      "minecraft:slime_ball": 1,
       "silica_dust": 1,
-      "minecraft:glowstone_dust": 1
+      "minecraft:glowstone_dust": 1,
+      "sulfur": 1
     },
     "clicks": 8
   },

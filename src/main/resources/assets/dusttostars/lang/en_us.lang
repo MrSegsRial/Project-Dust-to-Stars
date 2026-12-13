@@ -355,3 +355,6 @@ item.dusttostars.fh_06.name=FH-06 HDD
 item.dusttostars.fh_07.name=FH-07 HDD
 fluid.dusttostars_hydrogen=Hydrogen
 fluid.dusttostars_oxygen=Oxygen
+tile.dusttostars.sulfur_ore.name=Sulfur Ore
+item.dusttostars.sulfur.name=Sulfur
+item.dusttostars.industrial_apex_assembly.name=Industrial Apex Assembly

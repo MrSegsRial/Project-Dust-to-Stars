@@ -264,11 +264,11 @@ public final class DustJei implements IModPlugin {
         }
         Row gas =
                 new Row(
-                        "5 s / 1600 W",
+                        "30 s / 2400 W",
                         Technology.required(Fabrication.GAS).title,
                         Collections.emptyList());
         gas.feed.add(new FluidStack(FluidRegistry.WATER, 1000));
-        table.get(Fabrication.GAS).add(gas.fluids(new int[0], HYDROGEN, 500, OXYGEN, 500));
+        table.get(Fabrication.GAS).add(gas.fluids(new int[0], HYDROGEN, 2000, OXYGEN, 1000));
         Row steamRow =
                 new Row(
                         "1 s / solid or liquid fuel",

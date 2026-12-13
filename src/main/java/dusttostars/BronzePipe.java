@@ -94,6 +94,7 @@ public class BronzePipe extends Block {
         if (tile instanceof SteamTank.TankTile) source = ((SteamTank.TankTile) tile).tank;
         else if (tile instanceof PrimitiveSteamBoiler.BoilerTile) source = ((PrimitiveSteamBoiler.BoilerTile) tile).steam;
         else return 0;
+        if(source.getFluid()==null || source.getFluid().tag!=null || source.getFluid().getFluid()!=net.minecraftforge.fluids.FluidRegistry.getFluid("steam"))return 0;
         int available = source.getFluidAmount()-reserve;
         if (available <= 0) return 0;
         net.minecraftforge.fluids.FluidStack taken = source.drain(Math.min(available,amount),true);
