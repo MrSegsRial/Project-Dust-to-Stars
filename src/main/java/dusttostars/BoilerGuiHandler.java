@@ -20,6 +20,8 @@ public class BoilerGuiHandler implements IGuiHandler {
         if (id == 14 && world.getBlockState(pos).getBlock() instanceof Meter)
             return new Meter.Menu(world, pos);
         TileEntity tile = world.getTileEntity(pos);
+        if (id == 16 && tile instanceof SteamTank.TankTile)
+            return new SteamTank.View((SteamTank.TankTile) tile);
         if (id == 15 && tile instanceof Quarry.Tile
                 || id == 12 && tile instanceof Plant && Fabrication.panel(((Plant) tile).id()))
             return new FrontierMenu(player.inventory, (ElectricTile) tile);
@@ -63,6 +65,8 @@ public class BoilerGuiHandler implements IGuiHandler {
     public Object getClientGuiElement(
             int id, EntityPlayer player, World world, int x, int y, int z) {
         Container container = getServerGuiElement(id, player, world, x, y, z);
+        if (container instanceof SteamTank.View)
+            return new ReservoirScreen((SteamTank.View) container);
         if (container instanceof Meter.Menu) return new MeterScreen((Meter.Menu) container);
         if (container instanceof Warehouse) return new WarehouseScreen((Warehouse) container);
         if (container instanceof FrontierMenu) return new FrontierScreen((FrontierMenu) container);

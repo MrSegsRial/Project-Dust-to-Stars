@@ -1,9 +1,9 @@
 package dusttostars;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 
 import net.minecraft.entity.player.*;
 import net.minecraft.inventory.*;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraftforge.items.*;
 
 import java.util.Arrays;

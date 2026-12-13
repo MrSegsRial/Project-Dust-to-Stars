@@ -57,10 +57,11 @@ public class Journal extends Item {
 
                     public void sendSlotContents(Container c, int i, ItemStack stack) {
                         if (i < 9 || stack.isEmpty()) return;
-                        for (int j = 24; j < quests.length; j++) {
-                            Quest q = quests[j];
-                            if (q.matches(stack)) data(p).setBoolean("seen_" + q.target, true);
-                        }
+                        ResourceLocation name = stack.getItem().getRegistryName();
+                        if (name == null || !DustToStars.ID.equals(name.getNamespace())) return;
+                        Quest q = industrialTargets.get(name.getPath());
+                        if (q != null && q.matches(stack))
+                            data(p).setBoolean("seen_" + q.target, true);
                     }
 
                     public void sendWindowProperty(Container c, int i, int v) {}
@@ -79,6 +80,7 @@ public class Journal extends Item {
         final int count;
         final int[] needs;
         final String prefix;
+        private Item cached;
 
         Quest(String t, String name, String b, String r, int n, int... parents) {
             needs = parents;
@@ -96,7 +98,8 @@ public class Journal extends Item {
         boolean matches(ItemStack s) {
             if (s.isEmpty()) return false;
             ResourceLocation loc = s.getItem().getRegistryName();
-            if (s.getItem() != item(target)) {
+            if (cached == null) cached = item(target);
+            if (s.getItem() != cached) {
                 if (loc == null || !DustToStars.ID.equals(loc.getNamespace())) return false;
                 String key = loc.getPath();
                 if (!(target.equals("word_motherboard") && key.equals("expanded_word_motherboard")
@@ -347,7 +350,7 @@ public class Journal extends Item {
                 "p4_100",
                 "Four bits",
                 "Build any working P4 processor. Compare clock speed and power before installing"
-                    + " it.",
+                        + " it.",
                 "minecraft:gold_ingot",
                 1,
                 29),
@@ -355,7 +358,7 @@ public class Journal extends Item {
                 "primitive_computer",
                 "First boot",
                 "Fit a matching board, CPU, RAM, cooling and a PSU. Add storage for Scientific"
-                    + " Data.",
+                        + " Data.",
                 "minecraft:torch",
                 8,
                 30),
@@ -363,7 +366,7 @@ public class Journal extends Item {
                 "primitive_data_cable",
                 "A local network",
                 "Run data cable between computers, servers and a station. Supply electricity"
-                    + " separately.",
+                        + " separately.",
                 "minecraft:redstone",
                 4,
                 31),
@@ -378,7 +381,7 @@ public class Journal extends Item {
                 "central_research_station",
                 "Discovery",
                 "Analyze samples for data, then queue technologies. Check the pool for missing"
-                    + " resources.",
+                        + " resources.",
                 "minecraft:gold_ingot",
                 1,
                 33),
@@ -442,7 +445,7 @@ public class Journal extends Item {
                 "oil_extractor",
                 "Finite reserves",
                 "Connect a powered extractor to storage with steel fluid pipes. Monitor remaining"
-                    + " oil.",
+                        + " oil.",
                 "minecraft:torch",
                 8,
                 42),
@@ -450,7 +453,7 @@ public class Journal extends Item {
                 "industrial_boiler",
                 "Heat exchanger",
                 "Switch to Oil Heating. Supply fuel and crude oil for a heated batch every seven"
-                    + " seconds.",
+                        + " seconds.",
                 "minecraft:redstone",
                 4,
                 43),
@@ -458,7 +461,7 @@ public class Journal extends Item {
                 "oil_refinery",
                 "Three streams",
                 "Feed heated crude. Drain gasoline, diesel and feedstock to keep the refinery"
-                    + " running.",
+                        + " running.",
                 "minecraft:iron_ingot",
                 2,
                 44),
@@ -466,7 +469,7 @@ public class Journal extends Item {
                 "plastic",
                 "Polymer line",
                 "Route chemical feedstock to processing. Keep plastic for electronics"
-                    + " manufacturing.",
+                        + " manufacturing.",
                 "minecraft:gold_ingot",
                 1,
                 45),
@@ -474,7 +477,7 @@ public class Journal extends Item {
                 "diesel_generator",
                 "Compression power",
                 "Pipe diesel to the B engine. Performance diesel extends runtime at the same"
-                    + " output.",
+                        + " output.",
                 "minecraft:torch",
                 8,
                 45),
@@ -497,7 +500,7 @@ public class Journal extends Item {
                 "p8_1000",
                 "Eight bits",
                 "Build any working P8. Upgrade the motherboard and memory to match the"
-                    + " architecture.",
+                        + " architecture.",
                 "minecraft:gold_ingot",
                 1,
                 49),
@@ -505,7 +508,7 @@ public class Journal extends Item {
                 "pebf_01",
                 "Beyond steel",
                 "Follow the construction layers in the furnace guide. Check formation before"
-                    + " powering up.",
+                        + " powering up.",
                 "minecraft:torch",
                 8,
                 50),
@@ -528,7 +531,7 @@ public class Journal extends Item {
                 "primitive_photolithography_machine",
                 "Pattern transfer",
                 "Choose a model print. Reuse it across wafers and set the chip density before"
-                    + " exposure.",
+                        + " exposure.",
                 "minecraft:gold_ingot",
                 1,
                 53),
@@ -578,7 +581,7 @@ public class Journal extends Item {
                 "word_motherboard",
                 "Word architecture",
                 "Fit either 16-bit board with matching hardware. Bring the system online for late"
-                    + " research.",
+                        + " research.",
                 "minecraft:iron_ingot",
                 2,
                 59,
@@ -595,7 +598,7 @@ public class Journal extends Item {
                 "star_quarry_o1",
                 "S.T.A.R. mining",
                 "Build any quarry. Connect a working 16-bit computer, power and extraction. Keep"
-                    + " chunks loaded.",
+                        + " chunks loaded.",
                 "minecraft:torch",
                 8,
                 62),
@@ -617,13 +620,33 @@ public class Journal extends Item {
                 "industrial_apex_assembly",
                 "Industrial Apex",
                 "Research Industrial Apex and build the final assembly. Claim to open the Tier 3"
-                    + " tab.",
+                        + " tab.",
                 "minecraft:diamond",
                 2,
                 63,
                 65,
                 48)
     };
+
+    // Resolve variants once, without touching the item registry during mod initialization.
+    private static final java.util.Map<String, Quest> industrialTargets = new java.util.HashMap<>();
+
+    static {
+        for (int i = 24; i < quests.length; i++) {
+            Quest q = quests[i];
+            industrialTargets.put(q.target, q);
+            if (q.prefix != null) {
+                for (String name : Technology.gates.keySet())
+                    if (name.startsWith(q.prefix)) industrialTargets.put(name, q);
+            }
+        }
+        for (String model : new String[] {"p4_200", "p4_400"})
+            industrialTargets.put(model, industrialTargets.get("p4_100"));
+        for (String model : new String[] {"star_quarry_k1", "star_quarry_s1"})
+            industrialTargets.put(model, industrialTargets.get("star_quarry_o1"));
+        industrialTargets.put(
+                "expanded_word_motherboard", industrialTargets.get("word_motherboard"));
+    }
 
     static class Menu extends Container {
         final FactoryBlock.Drive drive;

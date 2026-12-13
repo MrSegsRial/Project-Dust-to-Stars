@@ -56,6 +56,29 @@ public class ApexTest {
     }
 
     @Test
+    public void sulfurAndApex() {
+        int offset = 0;
+        for (String id : new String[] {"electric_ore_washer", "industrial_assembly_machine"}) {
+            Plant t = f.powered(id, offset);
+            offset += 5;
+            t.selected = t.recipes().length - 1;
+            Electronics.Recipe r = t.recipe();
+            assertEquals(offset == 5 ? "sulfur" : "industrial_apex_assembly", r.output);
+            t.steam = 250;
+            for (int i = 0; i < r.inputs.size(); i++)
+                assertTrue(t.ports.insertItem(i, r.part(i), false).isEmpty());
+            FactoryWorld.discoveries(f.w).flags = ~Technology.required(r.output).bit;
+            f.w.advance(65);
+            assertEquals(0, t.progress);
+            assertTrue(t.slots.getStackInSlot(8).isEmpty());
+            f.all();
+            f.w.advance(85);
+            assertSame(r.item(), t.slots.getStackInSlot(8).getItem());
+            assertEquals(r.count, t.slots.getStackInSlot(8).getCount());
+        }
+    }
+
+    @Test
     public void blockedOutputs() {
         Plant t = f.powered(Fabrication.GAS, 0);
         t.water = 1000;
