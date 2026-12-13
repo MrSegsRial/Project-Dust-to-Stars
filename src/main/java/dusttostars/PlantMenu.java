@@ -82,7 +82,7 @@ final class PlantMenu extends TelemetryMenu {
                 !t.allowed(t.id())
                         ? 1
                         : t.recipe() != null && !t.allowed(t.recipe().output) ? 2 : 0);
-        sync(0, t.selected);
+        sync(8,t.reason());sync(0, t.selected);
         sync(1, t.progress);
         sync(2, t.power().energy / 20);
         sync(3, t.steam);

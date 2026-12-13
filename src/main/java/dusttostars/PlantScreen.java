@@ -7,7 +7,13 @@ import net.minecraft.item.ItemStack;
 
 import java.io.IOException;
 
-final class PlantScreen extends GuiContainer {
+final class PlantScreen extends Workshop {
+ void recipes(){for(Electronics.Recipe r:menu.t.recipes()){
+ StringBuilder s=new StringBuilder(r.product().getDisplayName()+" x"+r.count+"  < ");
+ int i=0;for(String key:r.inputs.keySet()){if(i>0)s.append(", ");ItemStack a=r.part(i++);s.append(a.getCount()+" "+a.getDisplayName());}
+ if(i==0)s.append("200 mB feedstock");row(s.toString());}}
+ void choose(int i){mc.playerController.sendEnchantPacket(menu.windowId,i);}
+ 
     final PlantMenu menu;
 
     PlantScreen(PlantMenu m) {
@@ -27,9 +33,9 @@ final class PlantScreen extends GuiContainer {
         t.selected = (int) menu.values[0];
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        drawRect(0, 0, 208, 205, 0xff638393);
-        drawRect(2, 2, 206, 203, 0xff142434);
-        text(new ItemStack(t.getBlockType()).getDisplayName(), 7, 0x7feee9);
+        drawRect(0, 0, 208, 205, EDGE);
+        drawRect(2, 2, 206, 203, INK);
+        text(new ItemStack(t.getBlockType()).getDisplayName()+(t.recipe()==null?"":"  [+]"), 7, 0x7feee9);
         if (!t.tank())
             text(
                     t.power().limit
@@ -68,16 +74,25 @@ final class PlantScreen extends GuiContainer {
                 menu.values[7] == 1
                         ? Technology.required(t.id())
                         : menu.values[7] == 2 && r != null ? Technology.required(r.output) : null;
-        text(gate == null ? t.extra() : "Lock: " + gate.title, 108, 0xffcc77);
+        if(r!=null){
+ fontRenderer.drawString((menu.values[1]*100/t.duration())+"%",125,56,MINT);
+ fontRenderer.drawString(Units.number(t.duration()/20d)+" s",125,81,GOLD);
+ ItemStack out=menu.getSlot(8).getStack();fontRenderer.drawString(out.getCount()+"/"+r.product().getMaxStackSize(),163,87,MINT);
+ }
+ if(r==null&& !t.id().equals("coal_generator")){for(int i=0;i<3&&((Plant.Machine)t.getBlockType()).fluid();i++){
+ int y0=37+i*22; text(new String[]{"Crude","Fuel","Feed"}[i]+"  "+t.fluids[i]+" mB",y0,MINT);
+ drawRect(9,y0+11,199,y0+15,INK);drawRect(9,y0+11,9+190*t.fluids[i]/(t.tank()?32000:8000),y0+15,i==1?GOLD:MINT);}}
+ String why=new String[]{"Running","Add ingredients","Clear output","Low power","Supply water","Need oil deposit","Waiting for fluid","Drain buffers","Add fuel","Buffer full","Storage"}[(int)menu.values[8]];
+ text(gate==null?why:"Lock: "+gate.title,108,0xffcc77);
         GlStateManager.popMatrix();
         GlStateManager.color(1, 1, 1, 1);
     }
 
     @Override
     public void drawScreen(int x, int y, float f) {
-        drawDefaultBackground();
+        if(browsing(x,y))return;drawDefaultBackground();
         super.drawScreen(x, y, f);
-        renderHoveredToolTip(x, y);
+        renderHoveredToolTip(x,y);if(x>=guiLeft&&x<guiLeft+xSize&&y>=guiTop&&y<guiTop+31)drawHoveringText((menu.t.recipe()!=null?"Click title to search / ":"")+menu.t.extra(),x,y);
         Electronics.Recipe r = menu.t.recipe();
         if (r != null)
             for (int i = 0; i < 8; i++) {
@@ -92,7 +107,7 @@ final class PlantScreen extends GuiContainer {
 
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
-        int n = menu.t.recipes().length;
+        if(recipeClick(x,y,b))return;int n = menu.t.recipes().length;
         if (n > 0 && y - guiTop >= 32 && y - guiTop < 47 && x >= guiLeft && x < guiLeft + xSize) {
             mc.playerController.sendEnchantPacket(
                     menu.windowId, Math.floorMod(menu.t.selected + (x - guiLeft < 70 ? -1 : 1), n));

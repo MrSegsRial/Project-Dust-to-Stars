@@ -8,7 +8,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-class BoilerScreen extends GuiContainer {
+class BoilerScreen extends Workshop {
     private final int[] values;
 
     BoilerScreen(BoilerContainer container) {
@@ -20,7 +20,8 @@ class BoilerScreen extends GuiContainer {
     @Override public void drawScreen(int x, int y, float partial) {
         drawDefaultBackground();
         super.drawScreen(x, y, partial);
-        renderHoveredToolTip(x, y);
+        renderHoveredToolTip(x,y);
+ if(y>=guiTop+3&&y<guiTop+18&&x>=guiLeft&&x<guiLeft+xSize)drawHoveringText((values[0]<10?"Add water":values[1]>7900?"Steam buffer full":inventorySlots.getSlot(3).getStack().getCount()>=64?"Clear ash":values[2]<100?"Heat to 100 C":"Boiling")+" / "+capacity(3),x,y);
         int mx = x - guiLeft, my = y - guiTop;
         if (my >= 20 && my <= 83) {
             if (mx >= 6 && mx <= 32) drawHoveringText(values[0] + " / 4000 mB", x, y);
@@ -47,7 +48,7 @@ class BoilerScreen extends GuiContainer {
     @Override protected void drawGuiContainerBackgroundLayer(float partial, int mx, int my) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        frame(0, 0, xSize, ySize, 0xFF231915, 0xFFE0A867);
+        frame(0, 0, xSize, ySize, 0xff221b1c, 0xffbe8253);
         frame(3, 3, 170, 176, 0xFF70452F, 0xFF353436);
         drawRect(5, 17, 171, 18, 0xFFA67247);
         tank(11, values[0], BoilerCycle.WATER_CAPACITY, 0xFF368DE0);
@@ -64,7 +65,7 @@ class BoilerScreen extends GuiContainer {
     }
 
     private void label(String text, int center, int y, int color) {
-        fontRenderer.drawString(text, center - fontRenderer.getStringWidth(text) / 2, y, color);
+        heading(text,center,y,color);
     }
 
     @Override protected void drawGuiContainerForegroundLayer(int mx, int my) {

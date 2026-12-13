@@ -516,7 +516,23 @@ public class Plant extends ElectricTile {
         slots.setStackInSlot(8, s);
     }
 
-    String extra() {
+    @Override int reason(){
+ if(tank())return 10;
+ if(power().role==Role.SOURCE)return power().energy+power().limit>power().capacity?9:steam==0&&slots.getStackInSlot(0).isEmpty()?8:0;
+ if(recipe()!=null){
+ if(!room())return 2;
+ for(int i=0;i<recipe().inputs.size();i++){ItemStack a=recipe().part(i),b=slots.getStackInSlot(i);if(!ItemStack.areItemsEqual(a,b)||b.getCount()<a.getCount())return 1;}
+ if(washer()&&steam<250)return 4;
+ }
+ if(id().equals("oil_extractor")){
+ if(!world.isBlockLoaded(pos.down())||world.getBlockState(pos.down()).getBlock()!=deposit)return 5;
+ if(fluids[0]>7500)return 7;
+ }
+ if(id().equals("primitive_oil_processor")&&(fluids[1]>7700||fluids[2]>7800))return 7;
+ if(id().equals("chemical_processor")&&pending<200||id().equals("primitive_oil_processor")&&pending<500)return 6;
+ return running()?0:power().energy<power().limit?3:0;
+ }
+ String extra() {
         if (id().equals("chemical_processor")) return "200 mB feedstock per batch";
         if (recipe() != null && Technology.required(recipe().output) != null)
             return Technology.required(recipe().output).title;

@@ -71,8 +71,8 @@ class ComputerScreen extends GuiContainer {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
         box(0, 0, xSize, ySize, 0xff0b1620);
-        box(2, 2, 270, 221, 0xff976446);
-        box(3, 3, 268, 219, 0xff1b2a39);
+        box(2, 2, 270, 221, 0xff486377);
+        box(3, 3, 268, 219, 0xff101d2a);
         box(6, 6, 262, 12, 0xff0e1d29);
         text(
                 (menu.tile.server() ? "SERVER" : "COMPUTER")

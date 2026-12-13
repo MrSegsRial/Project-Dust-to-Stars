@@ -177,7 +177,13 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         world.markChunkDirty(pos, this);
     }
 
-    private boolean ready() {
+    boolean running(){return Boolean.TRUE.equals(active);} int reason(){
+ if(inventory.getStackInSlot(0).isEmpty())return 1;
+ if(!ready())return result.isEmpty()?2:4;
+ if(!unlocked())return 3;
+ return Boolean.TRUE.equals(active)?6:power().energy<power().limit?5:0;
+ }
+ private boolean ready() {
         ItemStack in = inventory.getStackInSlot(0);
         if (!checked) {
             if (!ItemStack.areItemsEqual(in, input)

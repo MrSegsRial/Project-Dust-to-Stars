@@ -8,8 +8,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-class MachineScreen extends GuiContainer {
-    private final int[] values;
+class MachineScreen extends Workshop {
+    void recipes(){index(kind);} private final int[] values;
     private final MachineKind kind;
 
     MachineScreen(MachineContainer container) {
@@ -20,9 +20,10 @@ class MachineScreen extends GuiContainer {
     }
 
     @Override public void drawScreen(int x, int y, float partial) {
-        drawDefaultBackground();
+        if(browsing(x,y))return;drawDefaultBackground();
         super.drawScreen(x, y, partial);
-        renderHoveredToolTip(x, y);
+        renderHoveredToolTip(x,y);
+ if(y>=guiTop+3&&y<guiTop+18&&x>=guiLeft&&x<guiLeft+xSize)drawHoveringText("Click for recipes / "+capacity(1)+" / "+values[1]*100/kind.ticks+"%",x,y);
         int mx = x - guiLeft, my = y - guiTop;
         if (mx >= 8 && mx < 26 && my >= 23 && my < 84)
             drawHoveringText(values[0] + " / " + MachineCycle.BUFFER + " mB", x, y);
@@ -36,7 +37,7 @@ class MachineScreen extends GuiContainer {
     @Override protected void drawGuiContainerBackgroundLayer(float partial, int mx, int my) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        frame(0, 0, xSize, ySize, 0xFF231915, 0xFFE0A867);
+        frame(0, 0, xSize, ySize, 0xff221b1c, 0xffbe8253);
         frame(3, 3, 170, 176, 0xFF70452F, 0xFF353436);
         drawRect(5, 17, 171, 18, 0xFFA67247);
         frame(8, 23, 18, 61, 0xFFAC7745, 0xFF111C22);
@@ -58,11 +59,11 @@ class MachineScreen extends GuiContainer {
     }
 
     private void label(String text, int center, int y, int color) {
-        fontRenderer.drawString(text, center - fontRenderer.getStringWidth(text) / 2, y, color);
+        heading(text,center,y,color);
     }
 
     @Override protected void drawGuiContainerForegroundLayer(int mx, int my) {
-        label(I18n.format("tile.dusttostars." + kind.id + ".name"), 88, 7, 0xFFDA95);
+        label(I18n.format("tile.dusttostars." + kind.id + ".name")+"  [+]", 88, 7, 0xFFDA95);
         label(kind == MachineKind.WASHER ? I18n.format("dusttostars.ore_washer.hint",values[3]) : I18n.format("dusttostars." + kind.id + ".hint"), 100, 23, 0xE8DECA);
         MachineCycle.State state = MachineCycle.State.values()[values[2]];
         String status = I18n.format("dusttostars.machine." + state.name().toLowerCase(java.util.Locale.ROOT));

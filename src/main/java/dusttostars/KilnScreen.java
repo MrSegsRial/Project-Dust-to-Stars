@@ -8,7 +8,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-class KilnScreen extends GuiContainer {
+class KilnScreen extends Workshop {
     private final int[] values;
     private final boolean steel, improved;
     private final int duration;
@@ -25,7 +25,8 @@ class KilnScreen extends GuiContainer {
     @Override public void drawScreen(int x, int y, float partial) {
         drawDefaultBackground();
         super.drawScreen(x, y, partial);
-        renderHoveredToolTip(x, y);
+        renderHoveredToolTip(x,y);
+ if(y>=guiTop+3&&y<guiTop+18&&x>=guiLeft&&x<guiLeft+xSize)drawHoveringText("3 x 3 x 3 hollow shell / "+capacity(steel?2:1)+" / "+values[1]*100/duration+"%",x,y);
     }
 
     private void frame(int x, int y, int w, int h, int edge, int inside) {
@@ -36,7 +37,7 @@ class KilnScreen extends GuiContainer {
     @Override protected void drawGuiContainerBackgroundLayer(float partial, int mx, int my) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(guiLeft, guiTop, 0);
-        frame(0, 0, xSize, ySize, 0xFF231915, 0xFFE0A867);
+        frame(0, 0, xSize, ySize, 0xff221b1c, 0xffbe8253);
         frame(3, 3, 170, 176, 0xFF70452F, 0xFF353436);
         drawRect(5, 17, 171, 18, 0xFFA67247);
         int left = steel ? 84 : 64;
@@ -52,7 +53,7 @@ class KilnScreen extends GuiContainer {
     }
 
     private void label(String text, int center, int y, int color) {
-        fontRenderer.drawString(text, center - fontRenderer.getStringWidth(text) / 2, y, color);
+        heading(text,center,y,color);
     }
 
     @Override protected void drawGuiContainerForegroundLayer(int mx, int my) {

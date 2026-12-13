@@ -230,7 +230,7 @@ final class BenchScreen extends GuiContainer {
                 88,
                 169,
                 106,
-                menu.locked || !b.ready() ? 0xff39475a : hover == 2 ? 0xff319688 : 0xff206c68);
+                menu.locked || !b.ready() ? 0xff39475a : hover == 2 ? 0xff337977 : 0xff206c68);
         text("Assemble", 140, 93, 0xffe9ce);
         text(
                 menu.locked && Technology.required(b.recipe().output) != null
