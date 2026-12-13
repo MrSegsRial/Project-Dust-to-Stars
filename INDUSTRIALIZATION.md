@@ -1,4 +1,4 @@
-# Research and manufacturing handbook · v0.2.4
+# Research and manufacturing handbook · v0.2.5
 
 ## First shift
 
@@ -7,9 +7,15 @@
 3. Drag the Atlas left to reveal the later branches. The mouse wheel zooms. Build a Coal Generator and Industrial Cable, then develop oil processing alongside circuitry. Complete the automation, advanced power and 8-bit branches to manufacture upgraded boards.
 4. In JEI, search `@dusttostars` and hover over a product for its required research. Locked recipes remain visible. Unlocks apply across the world. In Creative, open the machine menu to run a locked production test. Closing it restores normal checks.
 
+## Queue a research program
+
+In the Discovery Atlas select a Tier 2 node, open **Queue**, then choose **+ Add**. Return to the Atlas to add more. The queue holds eight distinct technologies per station. The arrows change priority, **x** removes a planned project and the title selects its details. Hover over a row or the Atlas title for rewards. The queue also shows remaining time, current acceleration, estimated shares of effective CPU/GPU performance and bandwidth limits. These are model estimates.
+
+The lab checks for the first eligible job every half second while idle. A missing prerequisite, SD shortage or insufficient server pool leaves a queued project waiting. A running job keeps its place through resource interruptions. Pause or cancel from the laboratory. SD is spent once at completion. Discoveries made elsewhere are removed from the queue. Analyses still require a manual start and samples.
+
 ## How to size a server farm
 
-An online Server contributes effective CPU, GPU and memory after board losses and cooling. The slowest memory sets the network latency. Server drives need **twice the job RAM** in free space. Non-full drives pool read and write bandwidth. Use other bays to archive SD if the server pool is short. One SD occupies one byte. Open **HDD**, choose a bay and category, and use **Read** to move data to the station or **Write** to archive it. Computers can control the lab remotely.
+An online Server contributes effective CPU, GPU and memory after board losses and cooling. The slowest memory sets the network latency. Server drives need **twice the job RAM** in free space. Non-full drives pool read and write bandwidth. Use other bays to archive SD if the server pool is short. One SD occupies one byte. Open **Disk**, choose a bay and category, and use **Read** to move data to the station or **Write** to archive it. Computers can control the lab remotely.
 
 The four equal stages use CPU, then a 25/75 CPU/GPU mix, CPU again, then a 50/50 mix. Each processor ratio caps at 3×. For analyses, CPU acceleration starts above the larger of 120 kHz and the listed minimum. An optional GPU uses 60 KFLOPS as its reference. Simulation needs half the job RAM in bytes per second of write bandwidth at 1×. Validation needs the full amount in read bandwidth. Slow disks can extend a job beyond its base time.
 
@@ -55,6 +61,23 @@ SD columns use Material / Engineering / Computational order. Hardware columns li
 | Automated Electronics | Precision Engineering, Synthetic Materials, Advanced Circuit Design | 330 / 240 / 256 | 950 | 512 | 540 | 80 / 140 / 160 |
 | 8-bit Hardware Manufacturing | Foundations of 8-bit Computing, Automated Electronics, Advanced Power Systems | 400 / 320 / 256 | 950 | 512 | 600 | 100 / 160 / 300 |
 
+## Storage upgrades
+
+All four drives have fixed specifications. Install them in existing Computer, Server and station bays. Each drive adds the following continuous load to its host. Include drive load when sizing power supplies and cooling. Existing FH disks keep their previous specifications. One KB equals 1,024 bytes.
+
+| Disk | Capacity | Read | Write | Draw |
+|---|---:|---:|---:|---:|
+| Industrial HDD | 16 KB | 2 KB/s | 1 KB/s | 4 W |
+| Advanced HDD | 64 KB | 4 KB/s | 2 KB/s | 6 W |
+| Industrial SSD | 16 KB | 8 KB/s | 4 KB/s | 5 W |
+| Advanced SSD | 32 KB | 16 KB/s | 8 KB/s | 8 W |
+
+## Network diagnostics
+
+Place an **Electrical Network Monitor** against cable. Open it to sample the most recent operating tick every half second. Compare generation, actual consumption, requested load, stored charge and the slowest segment. A negative generation balance can be covered by batteries. A saturated segment indicates a fully used path. Upgrade shared primitive segments before adding generators. The slowest segment on a branch does not cap unrelated paths.
+
+Place a **Data Network Monitor** on Primitive Data Cable. Check online versus connected servers, offline reasons, RAM delay, processing rates, powered drive capacity, spare space, combined disk bandwidth, server power and workspace. A running job leases the connected compute pool. One station can use that pool at a time. The monitor counts a reachable server once, even with loops. Neither monitor needs its own power or a continuously ticking tile.
+
 ## Power and petroleum
 
 Industrial Cable carries 4,800 W per segment. Industrial Energy Storage holds 600,000 J and transfers up to 4,800 W. A Primitive Cable segment still limits the route to its configured rating. At 20 TPS, a 600 W source delivers 30 J per tick.
@@ -65,7 +88,14 @@ Industrial Cable carries 4,800 W per segment. Industrial Energy Storage holds 60
 | Crude Oil Generator | 1,200 W | 100 mB Industrial Fuel per 5 s |
 | Industrial Steam Turbine | 2,400 W | 600 mB/s steam via Bronze Pipe, equivalent to six default boilers at full output |
 
-Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generation enabled. Each chunk has a one-in-five chance of a placement attempt. Leave the deposit intact and put an Oil Extractor directly above it. The deposit is renewable.
+Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generation enabled. Each chunk has a one-in-five chance of a placement attempt. Leave the deposit intact and put an Oil Extractor directly above it. Each field has a finite supply. Its underground blocks and any surface seep draw from the same pool.
+
+### Finding oil
+
+1. Unlock **Petroleum Science**. Build the Oil Detector on the Electronics Workbench. Right-click to scan loaded terrain within 64 horizontal blocks. Repeat after three seconds. The signal reports a compass sector, horizontal distance, approximate Y and remaining buckets. If the signal says Below, try the column under your feet and the adjacent blocks.
+2. In new terrain, look for dark patches with a blue sheen on exposed grass, dirt or sand. Roughly one in four successful underground generation attempts is eligible for a surface pool. The surface must also be suitable. Pools are solid seep blocks, up to 3×3. They do not flow or fill buckets directly.
+3. Put the extractor above a seep or an underground deposit. A standard field supplies 1,000 buckets. Fields generated with a seep supply 2,000. Each completed batch debits 500 mB. Working several wells shortens the field's lifetime. Connect steel pipes to drain the local buffer.
+4. Natural v0.2.4 deposits use the original seed and coordinates and start with the standard allowance when first detected or tapped. There is no terrain regeneration. Old artificial deposits away from a natural field cannot produce oil. Depleted records persist. Deposit and seep items cannot be placed.
 
 Connect the following machines to a shared Steel Fluid Pipe. The three channels stay separate. Each Industrial Fluid Tank buffers 32,000 mB per channel. Provide outlets for both processor products to prevent backpressure. The machines below use 320 W each and take two seconds per batch.
 
@@ -75,9 +105,15 @@ Connect the following machines to a shared Steel Fluid Pipe. The three channels 
 | Primitive Oil Processor | 500 mB crude | 300 mB industrial fuel and 200 mB feedstock |
 | Chemical Processor | 200 mB feedstock | 4 Plastic or 4 Synthetic Rubber, selected in its menu |
 
+## Industrial logistics
+
+Place an Industrial Extraction Pipe against the source inventory. Extend the line with Industrial Item Pipes. Attach an Industrial Insertion Pipe to the destination. Lines accept mixed primitive and industrial segments. Each industrial extractor can send 16 items every ten ticks, up to 32 items/s after priming. Primitive extractors still move at most eight per pulse. The extractor sets the rate. Destination capacity, stack limits and filters may lower it.
+
+The Industrial Filter Pipe acts as an endpoint. Choose insertion or extraction and an allow or block list. Click inventory items to copy rules, click a rule to remove it, or clear all nine. Empty rules pass everything. Drain buffered items before changing direction. The Large Storage Crate exposes all 108 slots to logistics. Use buttons 1 and 2 to show 54 slots at a time. Clear your cursor before changing pages. Shift-click deposits into the visible page.
+
 ## Automated factory
 
-Select the recipe by clicking the left or right end of the product row. Match the preview counts. Connect Primitive Insertion Pipes to inputs and Primitive Extraction Pipes to outputs. Clear incompatible inputs before switching. Each electrical production machine below draws 320 W during operation.
+Click a machine title marked **[+]** to search by product or ingredient. Scroll longer lists and press Escape to close. Steam and electric furnace indexes show reference recipes. Processing follows the input. On the industrial machines, choose a row or change the recipe by clicking the left or right end of the product row. Match the preview counts. Connect Primitive Insertion Pipes to inputs and Primitive Extraction Pipes to outputs. Clear incompatible inputs before switching. Each electrical production machine below draws 320 W during operation.
 
 | Machine | Seconds | Use |
 |---|---|---|
@@ -98,7 +134,57 @@ Remove CPU, GPU and memory before replacing the board. Keep the casing and FH dr
 
 P8 and G8 models have nominal ratings of 1, 2 and 3.3 MHz or MFLOPS. Manufacturing rolls permanent quality, speed and power stats. M8 modules hold 512 B, 2 KB or 4 KB. The Industrial PSU and Tower Cooler support 240 W. Heavy PSU and Dual Cooler support 480 W. Include the cooler's 6 or 12 W draw when budgeting. Exceeding cooling reduces performance by 20%. Exceeding PSU capacity stops operation.
 
-## New recipes
+## Industrial Renaissance recipes
+
+### Electronics Workbench additions
+
+| Output | Research | Inputs |
+|---|---|---|
+| 8 × Industrial Item Pipe | Industrial Manufacturing | 8 × Primitive Item Pipe, 2 × Steel Plate |
+| 1 × Industrial Extraction Pipe | Industrial Manufacturing | 1 × Primitive Extraction Pipe, 1 × Industrial Item Pipe, 1 × Steel Gear, 1 × Copper Coil |
+| 1 × Industrial Insertion Pipe | Industrial Manufacturing | 1 × Primitive Insertion Pipe, 1 × Industrial Item Pipe, 1 × Steel Gear, 1 × Copper Coil |
+| 1 × Industrial Filter Pipe | Industrial Manufacturing | 1 × Primitive Filter, 1 × Industrial Item Pipe, 1 × Steel Gear, 1 × Copper Coil |
+| 1 × Large Storage Crate | Industrial Manufacturing | 2 × Storage Crate, 4 × Steel Plate |
+| 1 × Oil Detector | Petroleum Science | 1 × Primitive Circuit Board, 2 × Copper Coil, 2 × Steel Plate, 1 × Compass, 2 × Redstone |
+| 1 × Electrical Network Monitor | Electrical Engineering | 1 × Primitive Circuit Board, 4 × Copper Wire, 1 × Glass, 2 × Steel Plate |
+| 1 × Data Network Monitor | Advanced Circuit Design | 1 × Logic Board, 2 × Primitive Data Cable, 1 × Glass, 2 × Steel Plate |
+| 1 × Industrial Assembly Machine | Precision Engineering | 1 × Industrial Casing, 2 × Precision Bearing, 2 × Steel Assembly, 2 × Copper Coil, 1 × Primitive Circuit Board, 2 × Industrial Cable |
+| 1 × Industrial HDD | Precision Engineering | 4 × Steel Plate, 1 × Precision Bearing, 2 × Copper Coil, 1 × Primitive Circuit Board, 4 × Copper Contact |
+| 1 × Advanced HDD | Automated Electronics | 4 × Industrial Alloy, 2 × Precision Bearing, 2 × Insulated Coil, 1 × Logic Board, 8 × Copper Contact |
+| 1 × Industrial SSD | Automated Electronics | 2 × Logic Board, 8 × Etched Die, 2 × Chip Casing, 4 × Plastic, 4 × Gold Wire |
+| 1 × Advanced SSD | 8-bit Hardware Manufacturing | 2 × 8-bit Substrate, 16 × Etched Die, 8 × Logic Gate, 4 × Chip Casing, 8 × Plastic, 8 × Gold Wire |
+
+### Industrial Assembly Machine
+
+Unlock **Precision Engineering** and connect electricity. Each batch uses 320 W for three seconds, or 960 J. The factory uses the same quantities as the original recipes. Other recipes may also require earlier or parallel technologies. Legacy manual methods remain available.
+
+| Output | Research | Inputs |
+|---|---|---|
+| 1 × Iron Gear | Precision Engineering | 4 × Iron Ingot, 1 × Iron Plate |
+| 1 × Gold Gear | Precision Engineering | 4 × Gold Ingot, 1 × Gold Plate |
+| 1 × Copper Gear | Precision Engineering | 4 × Copper Ingot, 1 × Copper Plate |
+| 1 × Tin Gear | Precision Engineering | 4 × Tin Ingot, 1 × Tin Plate |
+| 1 × Bronze Gear | Precision Engineering | 4 × Bronze Ingot, 1 × Bronze Plate |
+| 1 × Lead Gear | Precision Engineering | 4 × Lead Ingot, 1 × Lead Plate |
+| 1 × Steel Gear | Precision Engineering | 4 × Steel Ingot, 1 × Steel Plate |
+| 2 × Bronze Bearing | Precision Engineering | 2 × Bronze Plate, 2 × Bronze Ingot |
+| 2 × Iron Bearing | Precision Engineering | 2 × Iron Plate, 2 × Iron Ingot |
+| 1 × Bronze Piston | Precision Engineering | 3 × Bronze Plate, 1 × Bronze Ingot, 1 × Bronze Bearing |
+| 1 × Iron Piston | Precision Engineering | 3 × Iron Plate, 1 × Iron Ingot, 1 × Iron Bearing |
+| 2 × Mechanical Bearing | Precision Engineering | 2 × Steel Plate, 2 × Steel Rod, 1 × Iron Bearing |
+| 1 × Bronze Assembly | Precision Engineering | 1 × Bronze Gear, 2 × Bronze Bearing, 1 × Bronze Piston, 1 × Bronze Plate |
+| 1 × Steel Assembly | Precision Engineering | 1 × Steel Gear, 2 × Mechanical Bearing, 1 × Iron Piston, 1 × Dense Steel Plate |
+| 1 × Bronze Machine Casing | Precision Engineering | 8 × Bronze Plate |
+| 4 × Reinforced Casing | Precision Engineering | 4 × Refractory Bricks, 2 × Steel Rod, 2 × Dense Iron Plate, 1 × Dense Steel Plate |
+| 1 × Steel Rotor | Precision Engineering | 4 × Steel Sheet, 1 × Mechanical Bearing |
+| 2 × Copper Coil | Precision Engineering | 8 × Copper Wire, 1 × Iron Rod |
+| 4 × Industrial Alloy | Precision Engineering + Advanced Metallurgy | 3 × Steel Dust, 1 × Bronze Dust |
+| 2 × Hardened Shaft | Precision Engineering + Advanced Metallurgy | 1 × Industrial Alloy, 2 × Steel Rod |
+| 2 × Precision Bearing | Precision Engineering | 1 × Mechanical Bearing, 1 × Hardened Shaft, 2 × Steel Sheet |
+| 1 × Industrial Casing | Precision Engineering + Industrial Manufacturing | 1 × Reinforced Casing, 4 × Industrial Alloy, 2 × Steel Sheet |
+| 2 × Insulated Coil | Precision Engineering + Synthetic Materials | 2 × Synthetic Rubber, 2 × Copper Coil, 1 × Plastic |
+
+## Earlier Tier 2 recipes
 
 ### Electronics Workbench
 

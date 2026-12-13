@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.4
+# Project Dust to Stars v0.2.5
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,9 +6,15 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
-## The Great Industrialization · v0.2.4
+## Industrial Renaissance · v0.2.5
 
-Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.4.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
+Oil is finite in this build, including natural fields from v0.2.4. Use the Oil Detector or look for surface seeps in new terrain. Click machine titles marked **[+]** to browse recipes. The Atlas queue holds eight technology projects.
+
+- [Manufacturing, oil and research handbook](INDUSTRIALIZATION.md)
+- [Changes, fixes, migration and verification checklist](CHANGELOG-0.2.5.md)
+- [72,000-tick performance report and reproduction steps](PERFORMANCE-0.2.5.md)
+
+Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.5.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
 
 - [Research and manufacturing handbook](INDUSTRIALIZATION.md) covers every technology, analysis, new recipe and factory connection.
 - [Release notes and test results](CHANGELOG-0.2.4.md) include upgrade checks and limitations.
@@ -21,7 +27,7 @@ Back up your world and replace the JAR on both client and server. Old SD balance
 
 ### Removable Scientific Data
 
-One SD point occupies one byte. All three categories share capacity. Open **HDD** on a Computer (2 bays), Server (6) or Central Research Station (4). Insert a drive, click its bay number and choose a category. **Write** moves station SD onto the drive. **Read** moves it back to the station for research. Both ends must be powered. Use a data cable for remote transfers and check the station coordinates before starting.
+One SD point occupies one byte. All three categories share capacity. Open **Disk** on a Computer (2 bays), Server (6) or Central Research Station (4). Insert a drive, click its bay number and choose a category. **Write** moves station SD onto the drive. **Read** moves it back to the station for research. Both ends must be powered. Use a data cable for remote transfers and check the station coordinates before starting.
 
 Leave the window open until the transfer finishes, or press Stop. Closing it, removing the disk or losing the connection stops the transfer. Completed bytes stay at their destination. Breaking the host drops installed disks with their data. Write local SD to disk before dismantling a station.
 
@@ -377,8 +383,8 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.4.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.5.jar` in the Minecraft mods folder.
 
 The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 
-The two large simulations are opt-in with `DUST_STRESS=true gradle test --rerun-tasks`.
+Run `DUST_STRESS=true gradle build renaissanceStress --rerun-tasks` for the legacy and Renaissance load tests.

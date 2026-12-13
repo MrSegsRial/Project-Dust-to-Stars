@@ -208,29 +208,22 @@ public class RenaissanceLoad {
         for (int i = 0; i < 25; i++)
             for (int x = 0; x < 13; x++)
                 FactoryWorld.boundary(FactoryWorld.get(w), new ChunkPos(x, i), true);
-        List<TileEntity> all = new ArrayList<>();
-        all.addAll(endpoints);
-        for (BlockPos a : lines)
-            for (int n : new int[] {0, 1, 102, 103})
-                all.add(
-                        w.getBlockState(a.east(n))
-                                .getBlock()
-                                .createTileEntity(w, w.getBlockState(a.east(n))));
-        int index = 0;
-        for (TileEntity t : all) {
-            BlockPos pos =
-                    index < endpoints.size()
-                            ? t.getPos()
-                            : lines.get((index - endpoints.size()) / 4)
-                                    .east(
-                                            new int[] {0, 1, 102, 103}
-                                                    [(index - endpoints.size()) % 4]);
-            index++;
+        for (Map.Entry<BlockPos, NBTTagCompound> e : saves.entrySet()) {
+            BlockPos pos = e.getKey();
+            net.minecraft.block.state.IBlockState state = w.getBlockState(pos);
+            TileEntity t = state.getBlock().createTileEntity(w, state);
+            t.readFromNBT(e.getValue());
             t.setWorld(w);
-            t.readFromNBT(saves.get(pos));
             w.tiles.put(pos, t);
             t.onLoad();
         }
+        endpoints.replaceAll(t -> (ElectricTile) w.getTileEntity(t.getPos()));
+        sources.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
+        jobs.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
+        wells.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
+        refineries.replaceAll(t -> (Plant) w.getTileEntity(t.getPos()));
+        hosts.replaceAll(t -> (ComputerTile) w.getTileEntity(t.getPos()));
+        labs.replaceAll(t -> (ResearchTile) w.getTileEntity(t.getPos()));
         assertEquals(saves.size(), w.tiles.size());
         reloads++;
     }
@@ -267,6 +260,7 @@ public class RenaissanceLoad {
     void measure(String name) {
         build(name);
         long[] timing = new long[N];
+        int worst = 0, slow = 0;
         long initial = retained(), peak = initial, mid = 0;
         PowerGrid grid = FactoryWorld.grid(w);
         for (int i = 0; i < N; i++) {
@@ -294,6 +288,8 @@ public class RenaissanceLoad {
             FactoryWorld.pulse(w);
             grid.tick(w);
             timing[i] = System.nanoTime() - start;
+            if (timing[i] > timing[worst]) worst = i;
+            if (timing[i] > 50000000L) slow++;
             for (ElectricTile t : endpoints) {
                 PowerGrid.Port p = t.power();
                 if (p.last == w.now) {
@@ -305,6 +301,15 @@ public class RenaissanceLoad {
             if (i == N / 2) mid = retained();
             if (i > IDLE && i % 1000 == 0) checkPool();
         }
+        System.out.println(
+                "PEAK "
+                        + name
+                        + " tick "
+                        + worst
+                        + " over50 "
+                        + slow
+                        + " neighborhoods "
+                        + grid.neighborhoods);
         service(true);
         long end = retained();
         long stored = 0;
@@ -333,7 +338,7 @@ public class RenaissanceLoad {
         System.out.printf(
                 Locale.ROOT,
                 "RESULT %s heapKiB %d %d %d peak %d rebuilds %s energy %d %d %d steam %d plates %d"
-                    + " %d shipped %d %d oil %d %d %d SD %d checks %d saves %d%n",
+                        + " %d shipped %d %d oil %d %d %d SD %d checks %d saves %d%n",
                 name,
                 initial,
                 mid,
@@ -363,7 +368,10 @@ public class RenaissanceLoad {
         assertEquals(sent, shipped);
         assertEquals(oil, fuel + feed);
         assertEquals(fuel * 2, feed * 3);
-        if (data) assertTrue(sd > 0);
+        if (data) {
+            assertTrue(sd > 0);
+            assertEquals(0, sd % 48);
+        }
         if (logistics) assertTrue(shipped > 0);
         if (power) assertTrue(plates > 0 && oil > 0);
     }
