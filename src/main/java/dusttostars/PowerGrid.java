@@ -309,12 +309,15 @@ final class PowerGrid {
     void forget(BlockPos p) {
         indicators.remove(p);
         generators.remove(p);
-        jobs.remove(p);
+ if(waiting.containsKey(0))waiting.get(0).remove(p);
+ jobs.remove(p);
         Set<BlockPos> set = parked.get(bucket(p));
         if (set != null) set.remove(p);
     }
 
-    void park(BlockPos p) {
+    private final Map<Integer,Set<BlockPos>> waiting=new HashMap<>();
+ void retry(BlockPos p){waiting.computeIfAbsent((int)0,k->new HashSet<>()).add(p);}
+ void park(BlockPos p) {
         generators.remove(p);
         parked.computeIfAbsent(bucket(p), k -> new HashSet<>()).add(p);
     }
@@ -332,7 +335,8 @@ final class PowerGrid {
     }
 
     void tick(World w) {
-        Set<BlockPos> due = parked.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
+        if(w.getTotalWorldTime()%20==0&&waiting.containsKey(0)){jobs.addAll(waiting.get(0));waiting.get(0).clear();}
+ Set<BlockPos> due = parked.get((int) Math.floorMod(w.getTotalWorldTime(), (long) HZ));
         if (due != null && !due.isEmpty()) {
             generators.addAll(due);
             due.clear();

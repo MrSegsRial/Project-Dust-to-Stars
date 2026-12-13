@@ -371,5 +371,69 @@
       "industrial_cable": 2
     },
     "clicks": 4
+  },
+  {
+    "output": "steel_fluid_pipe",
+    "count": 8,
+    "inputs": {
+      "steel_plate": 4,
+      "steel_rod": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_fluid_tank",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 6,
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "oil_extractor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "bronze_pump": 1,
+      "steel_gear": 2,
+      "steel_fluid_pipe": 2,
+      "industrial_cable": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_oil_processor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 4,
+      "copper_coil": 2,
+      "industrial_cable": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "crude_oil_generator",
+    "count": 1,
+    "inputs": {
+      "coal_generator": 1,
+      "steel_fluid_pipe": 3,
+      "steel_gear": 2,
+      "copper_coil": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "chemical_processor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 4,
+      "minecraft:glass": 2,
+      "copper_coil": 2
+    },
+    "clicks": 4
   }
 ]

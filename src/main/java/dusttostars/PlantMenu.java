@@ -23,6 +23,6 @@ final class PlantMenu extends TelemetryMenu{
  else{int k=0;while(k<8&&!getSlot(k).isItemValid(in))k++;if(k==8||!mergeItemStack(in,k,k+1,false))return ItemStack.EMPTY;}
  if(in.isEmpty())s.putStack(ItemStack.EMPTY);else s.onSlotChanged();s.onTake(p,in);t.markDirty();t.wake();return old;}
  @Override public void detectAndSendChanges(){super.detectAndSendChanges();if(t.getWorld().isRemote)return;
- sync(0,t.selected);sync(1,t.progress);sync(2,t.power().energy/20);sync(3,t.steam);
+ sync(0,t.selected);sync(1,t.progress);sync(2,t.power().energy/20);sync(3,t.steam);for(int i=0;i<3;i++)sync(4+i,t.fluids[i]);
  }
 }

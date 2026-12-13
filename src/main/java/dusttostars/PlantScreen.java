@@ -24,7 +24,7 @@ final class PlantScreen extends GuiContainer{
  fontRenderer.drawString("x"+need.getCount(),s.xPos,s.yPos+16,0xffce77);
  }}
  drawRect(118,70,164,76,0xff061421);drawRect(118,70,118+(int)(46*menu.values[1]/t.duration()),76,0xff61ecdf);
- text(t.extra(),108,0xffcc77);
+ for(int i=0;i<3;i++)t.fluids[i]=(int)menu.values[4+i];text(t.extra(),108,0xffcc77);
  GlStateManager.popMatrix();GlStateManager.color(1,1,1,1);}
  @Override public void drawScreen(int x,int y,float f){drawDefaultBackground();super.drawScreen(x,y,f);renderHoveredToolTip(x,y);
  Electronics.Recipe r=menu.t.recipe();if(r!=null)for(int i=0;i<8;i++){Slot s=menu.getSlot(i);if(!r.part(i).isEmpty()&&Math.abs(x-guiLeft-s.xPos-8)<9&&Math.abs(y-guiTop-s.yPos-8)<9)drawHoveringText(r.part(i).getDisplayName()+" x"+r.part(i).getCount(),x,y);}

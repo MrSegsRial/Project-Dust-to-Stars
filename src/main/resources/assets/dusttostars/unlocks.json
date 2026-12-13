@@ -1,5 +1,13 @@
 {
   "coal_generator": "power",
   "industrial_cable": "power",
-  "industrial_energy_storage": "power"
+  "industrial_energy_storage": "power",
+  "steel_fluid_pipe": "petroleum",
+  "industrial_fluid_tank": "petroleum",
+  "oil_extractor": "oil",
+  "primitive_oil_processor": "oil",
+  "crude_oil_generator": "oil",
+  "chemical_processor": "synthetic",
+  "plastic": "synthetic",
+  "synthetic_rubber": "synthetic"
 }

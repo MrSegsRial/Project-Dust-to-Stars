@@ -19,7 +19,12 @@ import java.util.*;
 public final class FactoryWorld implements IWorldEventListener {
     private static final Map<World, FactoryWorld> worlds = new WeakHashMap<>();
     private final PipeGraph fluid = new PipeGraph(), items = new PipeGraph();
-    private final DataBus bus = new DataBus();
+    private final PipeGraph petroleum=new PipeGraph();
+ static List<PipeGraph.Port> oil(World w,BlockPos start){
+ return get(w).petroleum.ports(start,PipeGraph.Use.ITEMS,p->{if(!w.isBlockLoaded(p))return Kind.NONE;
+ Block b=w.getBlockState(p).getBlock();return b==Plant.pipe?Kind.PIPE:Plant.liquid(b)?Kind.INVENTORY:Kind.NONE;});
+ }
+ private final DataBus bus = new DataBus();
 
     static DataBus bus(World w) {
         return get(w).bus;
@@ -135,7 +140,8 @@ public final class FactoryWorld implements IWorldEventListener {
             World w, BlockPos p, IBlockState before, IBlockState after, int flags) {
         if (before.getBlock() == after.getBlock() && before.getBlock() != Factory.VALVE) return;
         Block a = before.getBlock(), b = after.getBlock();
-        if (DataBus.link(a) || DataBus.link(b)) bus.changed(p);
+        if(Plant.liquid(a)||Plant.liquid(b))petroleum.changed(p);
+ if (DataBus.link(a) || DataBus.link(b)) bus.changed(p);
         if (a instanceof PowerGrid.Cable
                 || b instanceof PowerGrid.Cable
                 || a instanceof PowerGrid.Connector
@@ -175,7 +181,7 @@ public final class FactoryWorld implements IWorldEventListener {
         long key = ChunkPos.asLong(pos.x, pos.z);
         f.bus.chunk(key);
         f.grid.chunk(key);
-        f.fluid.chunk(key);
+        f.petroleum.chunk(key);f.fluid.chunk(key);
         f.items.chunk(key);
         f.dirty(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1);
         if (event instanceof ChunkEvent.Unload) {
