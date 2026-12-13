@@ -41,15 +41,31 @@ public class Plant extends ElectricTile {
     static void register(List<Block> blocks) {
         for (String id : Products.blocks) {
             switch (id) {
-                case "electrical_network_monitor":blocks.add(Meter.electric=new Meter.Grid(id));break;
- case "data_network_monitor":blocks.add(Meter.data=new Meter(id));break;
- case "industrial_item_pipe":blocks.add(Factory.line=new BronzePipe(id));break;
- case "industrial_filter_pipe":blocks.add(Factory.filter=new FactoryBlock.Nozzle(id));break;
- case "industrial_insertion_pipe":blocks.add(Factory.push=new FactoryBlock.Nozzle(id));break;
- case "industrial_extraction_pipe":blocks.add(Factory.pull=new FactoryBlock.Nozzle(id));break;
- case "large_storage_crate":blocks.add(Factory.large=new FactoryBlock(id));break;
- case "oil_seep":blocks.add(Reservoir.seep=new Reservoir.Seep());break;
- case "steel_fluid_pipe":
+                case "electrical_network_monitor":
+                    blocks.add(Meter.electric = new Meter.Grid(id));
+                    break;
+                case "data_network_monitor":
+                    blocks.add(Meter.data = new Meter(id));
+                    break;
+                case "industrial_item_pipe":
+                    blocks.add(Factory.line = new BronzePipe(id));
+                    break;
+                case "industrial_filter_pipe":
+                    blocks.add(Factory.filter = new FactoryBlock.Nozzle(id));
+                    break;
+                case "industrial_insertion_pipe":
+                    blocks.add(Factory.push = new FactoryBlock.Nozzle(id));
+                    break;
+                case "industrial_extraction_pipe":
+                    blocks.add(Factory.pull = new FactoryBlock.Nozzle(id));
+                    break;
+                case "large_storage_crate":
+                    blocks.add(Factory.large = new FactoryBlock(id));
+                    break;
+                case "oil_seep":
+                    blocks.add(Reservoir.seep = new Reservoir.Seep());
+                    break;
+                case "steel_fluid_pipe":
                     blocks.add(pipe = new BronzePipe(id));
                     break;
                 case "oil_deposit":
@@ -204,7 +220,8 @@ public class Plant extends ElectricTile {
                 return;
             }
             steam -= 30;
-            p.energy += p.limit;p.sample(world,p.limit,p.limit);
+            p.energy += p.limit;
+            p.sample(world, p.limit, p.limit);
             active(true);
             world.markChunkDirty(pos, this);
             return;
@@ -221,7 +238,8 @@ public class Plant extends ElectricTile {
             }
             steam--;
             active(true);
-            p.energy += p.limit;p.sample(world,p.limit,p.limit);
+            p.energy += p.limit;
+            p.sample(world, p.limit, p.limit);
             world.markChunkDirty(pos, this);
             return;
         }
@@ -238,7 +256,8 @@ public class Plant extends ElectricTile {
             return;
         }
         steam--;
-        p.energy += p.limit;p.sample(world,p.limit,p.limit);
+        p.energy += p.limit;
+        p.sample(world, p.limit, p.limit);
         active(true);
         world.markChunkDirty(pos, this);
     }
@@ -323,7 +342,8 @@ public class Plant extends ElectricTile {
             if (p.energy < cost) n += grid.exchange(world, pos, p, Role.STORAGE, cost - p.energy);
             if (n > 0) world.markChunkDirty(pos, this);
         }
-        p.sample(world,cost,p.energy>=cost?cost:0);if (p.energy < cost) return waitForInput();
+        p.sample(world, cost, p.energy >= cost ? cost : 0);
+        if (p.energy < cost) return waitForInput();
         active(true);
         p.energy -= cost;
         progress++;
@@ -345,8 +365,16 @@ public class Plant extends ElectricTile {
 
     static {
         machines.put("chemical_processor", CHEM);
- try(java.io.Reader in=new java.io.InputStreamReader(Plant.class.getResourceAsStream("/assets/dusttostars/mechanical.json"),"UTF-8")){
- machines.put("industrial_assembly_machine",new com.google.gson.Gson().fromJson(in,Electronics.Recipe[].class));}catch(java.io.IOException e){throw new IllegalStateException(e);}
+        try (java.io.Reader in =
+                new java.io.InputStreamReader(
+                        Plant.class.getResourceAsStream("/assets/dusttostars/mechanical.json"),
+                        "UTF-8")) {
+            machines.put(
+                    "industrial_assembly_machine",
+                    new com.google.gson.Gson().fromJson(in, Electronics.Recipe[].class));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
         List<Electronics.Recipe> parts = new ArrayList<>(), chips = new ArrayList<>();
         for (Electronics.Recipe r : Electronics.recipes) {
             if (r.output.matches("[pgm]4_.*|.*motherboard")) chips.add(r);
@@ -400,7 +428,9 @@ public class Plant extends ElectricTile {
     @Override
     int duration() {
         switch (id()) {
-            case "industrial_assembly_machine":return 60;case "component_fabricator":
+            case "industrial_assembly_machine":
+                return 60;
+            case "component_fabricator":
                 return 30;
             case "electronics_assembler":
                 return 100;
@@ -434,7 +464,7 @@ public class Plant extends ElectricTile {
         if (extract) {
             if (fluids[0] > 7500
                     || !world.isBlockLoaded(pos.down())
-                    || !Reservoir.access(world,pos.down(),false)) return waitForInput();
+                    || !Reservoir.access(world, pos.down(), false)) return waitForInput();
         } else if (chem) {
             if (!room() || !allowed(recipe().output)) return waitForInput();
         } else if (fluids[1] > 7700 || fluids[2] > 7800) return waitForInput();
@@ -450,8 +480,9 @@ public class Plant extends ElectricTile {
         if (progress >= duration()) {
             progress = 0;
             pending = 0;
-            if (extract){if(Reservoir.access(world,pos.down(),true))fluids[0]+=500;}
-            else if (chem) produce();
+            if (extract) {
+                if (Reservoir.access(world, pos.down(), true)) fluids[0] += 500;
+            } else if (chem) produce();
             else {
                 fluids[1] += 300;
                 fluids[2] += 200;
@@ -526,23 +557,34 @@ public class Plant extends ElectricTile {
         slots.setStackInSlot(8, s);
     }
 
-    @Override int reason(){
- if(tank())return 10;
- if(power().role==Role.SOURCE)return power().energy+power().limit>power().capacity?9:steam==0&&slots.getStackInSlot(0).isEmpty()?8:0;
- if(recipe()!=null){
- if(!room())return 2;
- for(int i=0;i<recipe().inputs.size();i++){ItemStack a=recipe().part(i),b=slots.getStackInSlot(i);if(!ItemStack.areItemsEqual(a,b)||b.getCount()<a.getCount())return 1;}
- if(washer()&&steam<250)return 4;
- }
- if(id().equals("oil_extractor")){
- if(!world.isBlockLoaded(pos.down())||!Reservoir.access(world,pos.down(),false))return 5;
- if(fluids[0]>7500)return 7;
- }
- if(id().equals("primitive_oil_processor")&&(fluids[1]>7700||fluids[2]>7800))return 7;
- if(id().equals("chemical_processor")&&pending<200||id().equals("primitive_oil_processor")&&pending<500)return 6;
- return running()?0:power().energy<power().limit?3:0;
- }
- String extra() {
+    @Override
+    int reason() {
+        if (tank()) return 10;
+        if (power().role == Role.SOURCE)
+            return power().energy + power().limit > power().capacity
+                    ? 9
+                    : steam == 0 && slots.getStackInSlot(0).isEmpty() ? 8 : 0;
+        if (recipe() != null) {
+            if (!room()) return 2;
+            for (int i = 0; i < recipe().inputs.size(); i++) {
+                ItemStack a = recipe().part(i), b = slots.getStackInSlot(i);
+                if (!ItemStack.areItemsEqual(a, b) || b.getCount() < a.getCount()) return 1;
+            }
+            if (washer() && steam < 250) return 4;
+        }
+        if (id().equals("oil_extractor")) {
+            if (!world.isBlockLoaded(pos.down()) || !Reservoir.access(world, pos.down(), false))
+                return 5;
+            if (fluids[0] > 7500) return 7;
+        }
+        if (id().equals("primitive_oil_processor") && (fluids[1] > 7700 || fluids[2] > 7800))
+            return 7;
+        if (id().equals("chemical_processor") && pending < 200
+                || id().equals("primitive_oil_processor") && pending < 500) return 6;
+        return running() ? 0 : power().energy < power().limit ? 3 : 0;
+    }
+
+    String extra() {
         if (id().equals("chemical_processor")) return "200 mB feedstock per batch";
         if (recipe() != null && Technology.required(recipe().output) != null)
             return Technology.required(recipe().output).title;

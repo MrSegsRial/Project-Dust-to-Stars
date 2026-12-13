@@ -71,169 +71,169 @@ public class Journal extends Item {
                 "stone_hammer",
                 "First strike",
                 "Craft a stone hammer. Use it to mine copper and tin ore for dust. Search"
-                    + " @dusttostars in JEI for crafting grids.",
+                        + " @dusttostars in JEI for crafting grids.",
                 "minecraft:torch",
                 6),
         new Quest(
                 "copper_dust",
                 "Red earth",
                 "Mine copper with your hammer or craft a copper ingot with a hammer. Save three"
-                    + " dusts for each batch of bronze.",
+                        + " dusts for each batch of bronze.",
                 "minecraft:coal",
                 2),
         new Quest(
                 "tin_dust",
                 "Soft silver",
                 "Look for tin underground. Hammer its ore or combine a tin ingot with a hammer."
-                    + " Keep this dust out of the furnace.",
+                        + " Keep this dust out of the furnace.",
                 "minecraft:bread",
                 2),
         new Quest(
                 "bronze_ingot",
                 "An alloy",
                 "Mix three copper dusts and one tin dust anywhere in your grid. Smelt the four"
-                    + " bronze dusts in a furnace.",
+                        + " bronze dusts in a furnace.",
                 "minecraft:iron_ingot",
                 2),
         new Quest(
                 "bronze_plate",
                 "At the anvil",
                 "Sneak and right-click a vanilla anvil with bronze. Left-click with a stone hammer"
-                    + " eight times, a second apart. Collect the plate.",
+                        + " eight times, a second apart. Collect the plate.",
                 "minecraft:coal",
                 3),
         new Quest(
                 "bronze_assembly",
                 "Moving parts",
                 "Put a bronze gear above a bronze piston, bearings on both sides and a bronze plate"
-                    + " below. Save this assembly for a machine.",
+                        + " below. Save this assembly for a machine.",
                 "bronze_plate",
                 1),
         new Quest(
                 "primitive_steam_boiler",
                 "First fire",
                 "Surround a furnace with eight bronze plates. Fill with a water bucket and add"
-                    + " coal. Steam starts at 100 C. Clear the ash slot.",
+                        + " coal. Steam starts at 100 C. Clear the ash slot.",
                 "minecraft:coal",
                 4),
         new Quest(
                 "bronze_pipe",
                 "Steam main",
                 "Fill the top and bottom crafting rows with bronze plates. Sneak to attach pipe to"
-                    + " a boiler. Link it to a machine face.",
+                        + " a boiler. Link it to a machine face.",
                 "bronze_pipe",
                 2),
         new Quest(
                 "steam_press",
                 "Power stroke",
                 "Build a press with a casing and assembly. Feed an ingot into the left slot. Each"
-                    + " plate costs 200 mB of steam.",
+                        + " plate costs 200 mB of steam.",
                 "minecraft:iron_ingot",
                 2),
         new Quest(
                 "steam_crusher",
                 "Break it down",
                 "Crush ore for two dusts. Try stone and coal separately for the two powders you"
-                    + " need to make fireclay.",
+                        + " need to make fireclay.",
                 "minecraft:clay_ball",
                 4),
         new Quest(
                 "bronze_pump",
                 "Waterworks",
                 "Set a pump directly above still water. Connect bronze pipes to boilers and"
-                    + " washers. A bronze valve can close both fluid channels.",
+                        + " washers. A bronze valve can close both fluid channels.",
                 "bronze_pipe",
                 2),
         new Quest(
                 "item_pipe",
                 "Freight line",
                 "Sneak-place an extraction pipe on a source crate and an insertion pipe on a"
-                    + " destination. Join with primitive item pipes.",
+                        + " destination. Join with primitive item pipes.",
                 "item_pipe",
                 3),
         new Quest(
                 "item_filter",
                 "Sort the line",
                 "Replace an end pipe with a filter. Open it and click inventory samples. Choose"
-                    + " Insert at a destination. Block excludes listed items.",
+                        + " Insert at a destination. Block excludes listed items.",
                 "minecraft:redstone",
                 2),
         new Quest(
                 "ore_washer",
                 "Triple yield",
                 "Supply water and steam through a bronze line. Each ore becomes three dusts. Keep"
-                    + " an extraction pipe on the washer output.",
+                        + " an extraction pipe on the washer output.",
                 "minecraft:coal",
                 2),
         new Quest(
                 "steam_furnace",
                 "Hot line",
                 "Route washed dust into a steam furnace. Supply 500 mB of steam per job. Send the"
-                    + " ingots to a roller.",
+                        + " ingots to a roller.",
                 "minecraft:iron_ingot",
                 2),
         new Quest(
                 "copper_wire",
                 "Fine strands",
                 "Roll copper ingots into rods. Feed each rod to a steam wire cutter for two wires."
-                    + " Eight wires around an iron rod make coils.",
+                        + " Eight wires around an iron rod make coils.",
                 "copper_wire",
                 2),
         new Quest(
                 "coke",
                 "Black gold",
                 "Build a hollow 3x3x3 cube of 25 brick blocks and a coke oven at the front center."
-                    + " Add coal. Collect both coke and residue.",
+                        + " Add coal. Collect both coke and residue.",
                 "minecraft:coal",
                 3),
         new Quest(
                 "steel_ingot",
                 "Heart of steel",
                 "Mix clay, crushed stone and coal dust. Fire the fireclay. Build the same hollow"
-                    + " cube using refractory bricks and a steel smelter. Add iron and coke.",
+                        + " cube using refractory bricks and a steel smelter. Add iron and coke.",
                 "coke",
                 1),
         new Quest(
                 "dense_steel_plate",
                 "Under load",
                 "Press steel ingots into plates. Feed four plates to a steam compressor to make one"
-                    + " dense plate.",
+                        + " dense plate.",
                 "steel_plate",
                 1),
         new Quest(
                 "mechanical_bearing",
                 "Free rotation",
                 "Use iron bearings, steel rods and steel plates to craft mechanical bearings. Save"
-                    + " some for the rotor and final assembly.",
+                        + " some for the rotor and final assembly.",
                 "minecraft:iron_ingot",
                 2),
         new Quest(
                 "steel_rotor",
                 "Spin up",
                 "Roll steel plates into sheets. Arrange four sheets in a cross around a mechanical"
-                    + " bearing to make a rotor.",
+                        + " bearing to make a rotor.",
                 "steel_rod",
                 1),
         new Quest(
                 "steel_assembly",
                 "Heavy industry",
                 "Combine steel gears, mechanical bearings, iron pistons and dense steel plates."
-                    + " Make extras for the upgraded smelter.",
+                        + " Make extras for the upgraded smelter.",
                 "steel_plate",
                 1),
         new Quest(
                 "improved_steel_smelter",
                 "Four at once",
                 "Build a hollow 3x3x3 shell with 25 reinforced casings and the upgraded controller."
-                    + " Four iron and four coke yield four steel in 30 seconds.",
+                        + " Four iron and four coke yield four steel in 30 seconds.",
                 "coke",
                 2),
         new Quest(
                 "steam_revolution_assembly",
                 "Steam Revolution",
                 "Top row: coil, valve, coil. Middle: steel assembly, rotor, steel assembly. Bottom:"
-                    + " bearing, reinforced casing, bearing. Your factory is ready for"
-                    + " electricity.",
+                        + " bearing, reinforced casing, bearing. Your factory is ready for"
+                        + " electricity.",
                 "minecraft:diamond",
                 1)
     };
@@ -257,7 +257,8 @@ public class Journal extends Item {
                         || p.getHeldItemOffhand().getItem() instanceof Journal;
             return !drive.isInvalid()
                     && p.world == drive.getWorld()
-                    && p.world.isBlockLoaded(drive.getPos()) && p.world.getTileEntity(drive.getPos()) == drive
+                    && p.world.isBlockLoaded(drive.getPos())
+                    && p.world.getTileEntity(drive.getPos()) == drive
                     && Factory.filter(drive.getBlockType())
                     && p.getDistanceSq(
                                     drive.getPos().getX() + .5,
@@ -323,7 +324,9 @@ public class Journal extends Item {
             } else {
                 if (id == 46 && drive.cargo.getStackInSlot(0).isEmpty())
                     drive.receiver = !drive.receiver;
-                else if(id==47&&drive.getBlockType()==Factory.filter){for(int i=0;i<9;i++)drive.set(i,ItemStack.EMPTY);}else if (id == 45) drive.deny = !drive.deny;
+                else if (id == 47 && drive.getBlockType() == Factory.filter) {
+                    for (int i = 0; i < 9; i++) drive.set(i, ItemStack.EMPTY);
+                } else if (id == 45) drive.deny = !drive.deny;
                 else if (id >= 36 && id < 45) drive.set(id - 36, ItemStack.EMPTY);
                 else if (id < 36) {
                     ItemStack s = p.inventory.getStackInSlot(id);
@@ -336,7 +339,8 @@ public class Journal extends Item {
                     if (first < 0) return false;
                     drive.set(first, new ItemStack(s.getItem(), 1, s.getMetadata()));
                 } else return false;
-                drive.schedule();drive.markDirty();
+                drive.schedule();
+                drive.markDirty();
             }
             refresh();
             return true;

@@ -141,7 +141,7 @@ class ComputerScreen extends GuiContainer {
             text("Research", 222, 150, v[15] != 0 ? MINT : SOFT);
         }
         box(220, 170, 49, 19, 0xff176056);
-        text("HDD " + (menu.tile.server() ? "6" : "2"), 228, 176, MINT);
+        text("Disk " + (menu.tile.server() ? "6" : "2"), 224, 176, MINT);
         GlStateManager.popMatrix();
         GlStateManager.color(1, 1, 1, 1);
     }

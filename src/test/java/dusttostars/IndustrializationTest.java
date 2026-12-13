@@ -55,7 +55,8 @@ public class IndustrializationTest {
                 oil = machine(p.east(4), "crude_oil_generator");
         for (int i = 0; i <= 4; i++) w.put(p.east(i).up(), Plant.pipe);
         assertFalse(extract.run(FactoryWorld.grid(w)));
-        w.put(p.down(), Plant.deposit);Reservoir.at(w).record(p.down(),100000);
+        w.put(p.down(), Plant.deposit);
+        Reservoir.at(w).record(p.down(), 100000);
         batch(extract);
         extract.store(0);
         assertEquals(500, tank.fluids[0]);
@@ -143,7 +144,8 @@ public class IndustrializationTest {
         FactoryWorld.discoveries(w).flags = 0;
         for (String id : Products.items) assertNotNull(id, Technology.required(id));
         for (String id : Products.blocks)
-            if (!id.equals("oil_deposit")&&!id.equals("oil_seep")) assertNotNull(id, Technology.required(id));
+            if (!id.equals("oil_deposit") && !id.equals("oil_seep"))
+                assertNotNull(id, Technology.required(id));
         w.put(p, Electronics.BENCH);
         for (int n = 0; n < Electronics.recipes.length; n++) {
             Electronics.Bench b = new Electronics.Bench();

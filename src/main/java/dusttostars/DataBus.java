@@ -12,7 +12,8 @@ import java.util.*;
 /** One cached network per loaded connected component. No tile or World references retained. */
 final class DataBus {
     static boolean link(Block b) {
-        return b==Meter.data||b == Electrical.station
+        return b == Meter.data
+                || b == Electrical.station
                 || b == Electrical.computer
                 || b == Electrical.server
                 || b == Electrical.dataCable;
@@ -53,6 +54,7 @@ final class DataBus {
     }
 
     long rebuilds;
+
     private Network discover(World w, BlockPos start) {
         rebuilds++;
         Network n = new Network();
@@ -143,21 +145,56 @@ final class DataBus {
         n.total.write += enabled * disk.write;
     }
 
-    void inspect(World w,BlockPos pos,Meter.Menu m){
- Pool p=totals(w,pos);Network n=members.get(pos);
- long[] v={p.online,p.connected,p.cpu,p.gpu,p.bytes,p.latency,p.free,0,p.read,p.write,p.watts,0,0};
- long[] reasons=new long[ComputerTile.Status.values().length];
- for(BlockPos k:n.servers){
- if(!w.isBlockLoaded(k))continue; TileEntity tile=w.getTileEntity(k);
- if(!(tile instanceof ComputerTile)||tile.isInvalid())continue;ComputerTile t=(ComputerTile)tile;
- if(!t.online){reasons[t.status().ordinal()]++;continue;}
- boolean any=false;for(int i=0;i<t.bays();i++){net.minecraft.item.ItemStack s=t.disks.getStackInSlot(i);if(HardDisk.valid(s)){any=true;v[7]+=((HardDisk)s.getItem()).capacity;}}if(!any)v[12]++;
- }
- if(n.owner!=null&&n.lastWork>=w.getTotalWorldTime()-1&&w.isBlockLoaded(n.owner)){
- TileEntity t=w.getTileEntity(n.owner);if(t instanceof ResearchTile&&((ResearchTile)t).job!=null)v[11]=((ResearchTile)t).job.space();}
- for(int i=0;i<v.length;i++)m.sync(i,v[i]);for(int i=0;i<reasons.length;i++)m.sync(i+15,reasons[i]);
- }
- Pool totals(World w, BlockPos start) {
+    void inspect(World w, BlockPos pos, Meter.Menu m) {
+        Pool p = totals(w, pos);
+        Network n = members.get(pos);
+        long[] v = {
+            p.online,
+            p.connected,
+            p.cpu,
+            p.gpu,
+            p.bytes,
+            p.latency,
+            p.free,
+            0,
+            p.read,
+            p.write,
+            p.watts,
+            0,
+            0
+        };
+        long[] reasons = new long[ComputerTile.Status.values().length];
+        for (BlockPos k : n.servers) {
+            if (!w.isBlockLoaded(k)) continue;
+            TileEntity tile = w.getTileEntity(k);
+            if (!(tile instanceof ComputerTile) || tile.isInvalid()) continue;
+            ComputerTile t = (ComputerTile) tile;
+            if (!t.online) {
+                reasons[t.status().ordinal()]++;
+                continue;
+            }
+            boolean any = false;
+            for (int i = 0; i < t.bays(); i++) {
+                net.minecraft.item.ItemStack s = t.disks.getStackInSlot(i);
+                if (HardDisk.valid(s)) {
+                    any = true;
+                    v[7] += ((HardDisk) s.getItem()).capacity;
+                }
+            }
+            if (!any) v[12]++;
+        }
+        if (n.owner != null
+                && n.lastWork >= w.getTotalWorldTime() - 1
+                && w.isBlockLoaded(n.owner)) {
+            TileEntity t = w.getTileEntity(n.owner);
+            if (t instanceof ResearchTile && ((ResearchTile) t).job != null)
+                v[11] = ((ResearchTile) t).job.space();
+        }
+        for (int i = 0; i < v.length; i++) m.sync(i, v[i]);
+        for (int i = 0; i < reasons.length; i++) m.sync(i + 15, reasons[i]);
+    }
+
+    Pool totals(World w, BlockPos start) {
         if (!w.isBlockLoaded(start)) return new Pool();
         Network n = members.get(start);
         if (n == null) n = discover(w, start);

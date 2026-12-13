@@ -43,8 +43,14 @@ final class PowerGrid {
         final Role role;
         final long capacity, limit;
         long energy;
- long last=Long.MIN_VALUE,requested,actual;
- void sample(World w,long demand,long work){last=w.getTotalWorldTime();requested=demand;actual=work;}
+        long last = Long.MIN_VALUE, requested, actual;
+
+        void sample(World w, long demand, long work) {
+            last = w.getTotalWorldTime();
+            requested = demand;
+            actual = work;
+        }
+
         private long epoch = Long.MIN_VALUE, used;
 
         Port(int tier, Role role, long joules, long watts) {
@@ -67,7 +73,7 @@ final class PowerGrid {
     private static class Wire {
         final int tier;
         final long limit;
-        long epoch = Long.MIN_VALUE, used;
+        long epoch = Long.MIN_VALUE, used, seen;
 
         Wire(Cable c) {
             tier = c.tier();
@@ -109,7 +115,19 @@ final class PowerGrid {
     private final Map<BlockPos, Wire> meters = new HashMap<>();
 
     private static final class Wiring {
-        final List<Route> links = new ArrayList<>();final List<Wire> segments=new ArrayList<>();
+        final List<Route> links = new ArrayList<>();
+        final EnumMap<Role, List<Route>> byRole = new EnumMap<>(Role.class);
+
+        void add(Route route, Block b) {
+            links.add(route);
+            if (b instanceof Electrical)
+                byRole.computeIfAbsent(((Electrical) b).role, r -> new ArrayList<>()).add(route);
+            else
+                for (Role role : Role.values())
+                    byRole.computeIfAbsent(role, r -> new ArrayList<>()).add(route);
+        }
+
+        final List<Wire> segments = new ArrayList<>();
         final Set<Long> chunks = new HashSet<>();
     }
 
@@ -120,84 +138,149 @@ final class PowerGrid {
         return ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4);
     }
 
-    private void watch(Wiring wiring, BlockPos p) {
-        long k = key(p);
-        wiring.chunks.add(k);
-        watched.computeIfAbsent(k, x -> new HashSet<>()).add(p);
+    // Cable neighborhoods are shared by every route through a segment. Cache only
+    // positions, block identities and watt meters, never world, chunk or tile handles.
+    private static class Edge {
+        final BlockPos pos;
+        final Wire wire;
+        final Block endpoint;
+
+        Edge(BlockPos p, Wire w, Block b) {
+            pos = p;
+            wire = w;
+            endpoint = b;
+        }
+    }
+
+    private static class Neighbors {
+        final List<Edge> edges = new ArrayList<>(3);
+        final Set<Long> chunks = new HashSet<>();
+    }
+
+    private final Map<BlockPos, Neighbors> local = new HashMap<>();
+    long rebuilds, neighborhoods;
+    private static final EnumFacing[] SIDES = EnumFacing.values();
+
+    private void invalidate(BlockPos p) {
+        local.remove(p);
+        for (EnumFacing f : SIDES) local.remove(p.offset(f));
+        meters.remove(p);
     }
 
     void changed(BlockPos p) {
         long k = key(p);
-        Set<BlockPos> affected = watched.get(k);
-        if (affected == null || !affected.remove(p)) return;
+        Set<BlockPos> positions = watched.get(k);
+        if (positions == null || !positions.contains(p)) return;
+        invalidate(p);
         routes.values().removeIf(r -> r.chunks.contains(k));
-        meters.remove(p);
     }
 
     void chunk(long k) {
         Set<BlockPos> positions = watched.remove(k);
         if (positions == null) return;
         routes.values().removeIf(r -> r.chunks.contains(k));
-        for (BlockPos p : positions) meters.remove(p);
+        for (BlockPos p : positions) invalidate(p);
     }
 
-    long rebuilds;
-    private List<Route> find(World world, BlockPos start, int tier) {
-        Wiring wiring = routes.get(start);
-        if (wiring != null) return wiring.links;
-        rebuilds++;
-        wiring = new Wiring();
-        Set<BlockPos> seen = new HashSet<>();
-        ArrayDeque<Path> queue = new ArrayDeque<>();
-        queue.add(new Path(start, null, null));
-        seen.add(start);
-        watch(wiring, start);
-        while (!queue.isEmpty()) {
-            Path path = queue.remove();
-            for (EnumFacing face : EnumFacing.values()) {
-                BlockPos p = path.pos.offset(face);
-                if (!seen.add(p)) continue;
-                watch(wiring, p);
-                if (!world.isBlockLoaded(p)) continue;
-                Block b = world.getBlockState(p).getBlock();
-                if (b instanceof Cable) {
-                    Cable cable = (Cable) b;
-                    if(cable.tier()==tier){wiring.segments.add(meters.computeIfAbsent(p,k->new Wire(cable)));
-                        queue.add(
-                                new Path(p,path,meters.get(p)));}
-                } else if (path.wire != null && b instanceof Connector)
-                    wiring.links.add(new Route(p, path));
-                else if (path.wire == null)
-                    seen.remove(p); // a neighboring machine can also be wired
-            }
+    private Neighbors around(World w, BlockPos pos) {
+        Neighbors n = local.get(pos);
+        if (n != null) return n;
+        neighborhoods++;
+        n = new Neighbors();
+        for (EnumFacing f : SIDES) {
+            BlockPos p = pos.offset(f);
+            long k = key(p);
+            n.chunks.add(k);
+            watched.computeIfAbsent(k, x -> new HashSet<>()).add(p);
+            if (!w.isBlockLoaded(p)) continue;
+            Block b = w.getBlockState(p).getBlock();
+            if (b instanceof Cable)
+                n.edges.add(new Edge(p, meters.computeIfAbsent(p, x -> new Wire((Cable) b)), null));
+            else if (b instanceof Connector) n.edges.add(new Edge(p, null, b));
         }
-        routes.put(start, wiring);
-        return wiring.links;
+        local.put(pos, n);
+        return n;
+    }
+
+    private List<Route> find(World w, BlockPos start, int tier, Role filter) {
+        Wiring wiring = routes.get(start);
+        if (wiring == null) {
+            rebuilds++;
+            wiring = new Wiring();
+            watched.computeIfAbsent(key(start), x -> new HashSet<>()).add(start);
+            Set<BlockPos> endpoints = new HashSet<>();
+            endpoints.add(start);
+            ArrayDeque<Path> queue = new ArrayDeque<>();
+            queue.add(new Path(start, null, null));
+            while (!queue.isEmpty()) {
+                Path path = queue.remove();
+                Neighbors n = around(w, path.pos);
+                wiring.chunks.addAll(n.chunks);
+                for (Edge e : n.edges) {
+                    if (e.wire != null) {
+                        if (e.wire.tier != tier || e.wire.seen == rebuilds) continue;
+                        e.wire.seen = rebuilds;
+                        wiring.segments.add(e.wire);
+                        queue.add(new Path(e.pos, path, e.wire));
+                    } else if (path.wire != null && endpoints.add(e.pos))
+                        wiring.add(new Route(e.pos, path), e.endpoint);
+                }
+            }
+            routes.put(start, wiring);
+        }
+        return filter == null
+                ? wiring.links
+                : wiring.byRole.getOrDefault(filter, Collections.emptyList());
     }
 
     // Atomic loads reserve cable and endpoint budgets, then commit only a complete tick.
-    void inspect(World w,BlockPos at,Meter.Menu menu){
- long[] v=new long[12];long now=w.getTotalWorldTime();
- for(Route r:find(w,at,Electrical.TIER)){
- if(!w.isBlockLoaded(r.target))continue;TileEntity t=w.getTileEntity(r.target);
- if(!(t instanceof Endpoint)||t.isInvalid()||t instanceof Plant&&((Plant)t).tank())continue;
- Port p=((Endpoint)t).power();boolean recent=p.last>=now-1;
- if(p.role==Role.SOURCE){v[0]++;v[4]+=p.limit;if(recent)v[3]+=p.actual;}
- if(p.role==Role.LOAD){v[1]++;if(recent){v[5]+=p.actual;v[6]+=p.requested;}}
- if(p.role==Role.STORAGE){v[2]++;v[7]+=p.energy;v[8]+=p.capacity;}
- }
- for(Wire wire:routes.get(at).segments){v[11]++;if(v[9]==0||v[9]>wire.limit)v[9]=wire.limit;if(wire.epoch>=now-1&&wire.used>=wire.limit)v[10]++;}
- for(int i=0;i<v.length;i++)menu.sync(i,v[i]);
- }
- private final List<Route> reserved = new ArrayList<>();
+    void inspect(World w, BlockPos at, Meter.Menu menu) {
+        long[] v = new long[12];
+        long now = w.getTotalWorldTime();
+        for (Route r : find(w, at, Electrical.TIER, null)) {
+            if (!w.isBlockLoaded(r.target)) continue;
+            TileEntity t = w.getTileEntity(r.target);
+            if (!(t instanceof Endpoint)
+                    || t.isInvalid()
+                    || t instanceof Plant && ((Plant) t).tank()) continue;
+            Port p = ((Endpoint) t).power();
+            boolean recent = p.last >= now - 1;
+            if (p.role == Role.SOURCE) {
+                v[0]++;
+                v[4] += p.limit;
+                if (recent) v[3] += p.actual;
+            }
+            if (p.role == Role.LOAD) {
+                v[1]++;
+                if (recent) {
+                    v[5] += p.actual;
+                    v[6] += p.requested;
+                }
+            }
+            if (p.role == Role.STORAGE) {
+                v[2]++;
+                v[7] += p.energy;
+                v[8] += p.capacity;
+            }
+        }
+        for (Wire wire : routes.get(at).segments) {
+            v[11]++;
+            if (v[9] == 0 || v[9] > wire.limit) v[9] = wire.limit;
+            if (wire.epoch >= now - 1 && wire.used >= wire.limit) v[10]++;
+        }
+        for (int i = 0; i < v.length; i++) menu.sync(i, v[i]);
+    }
+
+    private final List<Route> reserved = new ArrayList<>();
     private final List<Port> suppliers = new ArrayList<>();
     private long[] amounts = new long[4];
 
     boolean supply(World w, BlockPos start, Port load, long watts) {
-        load.sample(w,watts,0);long time = w.getTotalWorldTime(), left = watts;
+        load.sample(w, watts, 0);
+        long time = w.getTotalWorldTime(), left = watts;
         if (watts <= 0 || load.remaining(time) < watts) return false;
-        List<Route> links = find(w, start, load.tier);
         for (int pass = 0; pass < 2 && left > 0; pass++) {
+            List<Route> links = find(w, start, load.tier, pass == 0 ? Role.SOURCE : Role.STORAGE);
             for (Route r : links) {
                 if (!w.isBlockLoaded(r.target)) continue;
                 TileEntity t = w.getTileEntity(r.target);
@@ -235,7 +318,10 @@ final class PowerGrid {
         }
         reserved.clear();
         suppliers.clear();
-        if(left==0){load.used+=watts;load.actual=watts;}
+        if (left == 0) {
+            load.used += watts;
+            load.actual = watts;
+        }
         return left == 0;
     }
 
@@ -250,7 +336,7 @@ final class PowerGrid {
                         pull ? own.capacity - own.energy : own.energy);
         if (left <= 0) return 0;
         long initial = left;
-        for (Route route : find(w, start, own.tier)) {
+        for (Route route : find(w, start, own.tier, other)) {
             if (!w.isBlockLoaded(route.target)) continue;
             TileEntity tile = w.getTileEntity(route.target);
             if (!(tile instanceof Endpoint) || tile.isInvalid()) continue;

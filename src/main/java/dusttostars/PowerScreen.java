@@ -2,13 +2,22 @@ package dusttostars;
 
 import static dusttostars.PowerGrid.Role.*;
 
-import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.inventory.Slot;
 
 class PowerScreen extends Workshop {
- void recipes(){if(menu.role!=LOAD)return;if(menu.tile.crusher())index(MachineKind.CRUSHER);else{index(MachineKind.FURNACE);row("Industrial Alloy < Dense Steel Plate");row("Raw Silicon < Silica Dust");row("Silicon Ingot < Purified Silicon");}}
+    void recipes() {
+        if (menu.role != LOAD) return;
+        if (menu.tile.crusher()) index(MachineKind.CRUSHER);
+        else {
+            index(MachineKind.FURNACE);
+            row("Industrial Alloy < Dense Steel Plate");
+            row("Raw Silicon < Silica Dust");
+            row("Silicon Ingot < Purified Silicon");
+        }
+    }
+
     final PowerMenu menu;
     final long[] d;
 
@@ -21,10 +30,23 @@ class PowerScreen extends Workshop {
 
     @Override
     public void drawScreen(int x, int y, float t) {
-        if(browsing(x,y))return;drawDefaultBackground();
+        if (browsing(x, y)) return;
+        drawDefaultBackground();
         super.drawScreen(x, y, t);
-        renderHoveredToolTip(x,y);
- if(menu.role==LOAD&&x>=guiLeft&&x<guiLeft+xSize&&y>=guiTop&&y<guiTop+19)drawHoveringText("Click for recipes / "+capacity(1)+" / "+d[3]*100/Math.max(1,d[4])+"%",x,y);
+        renderHoveredToolTip(x, y);
+        if (menu.role == LOAD
+                && x >= guiLeft
+                && x < guiLeft + xSize
+                && y >= guiTop
+                && y < guiTop + 19)
+            drawHoveringText(
+                    "Click for recipes / "
+                            + capacity(1)
+                            + " / "
+                            + d[3] * 100 / Math.max(1, d[4])
+                            + "%",
+                    x,
+                    y);
         if (x >= guiLeft + 9 && x < guiLeft + 167 && y >= guiTop + 20 && y < guiTop + 45)
             drawHoveringText(j(d[0]) + " / " + j(d[1]) + " J", x, y);
     }
@@ -68,7 +90,11 @@ class PowerScreen extends Workshop {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int x, int y) {
-        label(I18n.format(menu.tile.getBlockType().getTranslationKey() + ".name")+(menu.role==LOAD?" [+]":""), 8, 0xffcf81);
+        label(
+                I18n.format(menu.tile.getBlockType().getTranslationKey() + ".name")
+                        + (menu.role == LOAD ? " [+]" : ""),
+                8,
+                0xffcf81);
         label(j(d[0]) + " / " + j(d[1]) + " J", 22, 0xaffff1);
         if (menu.role == SOURCE) label(d[3] + " / " + d[4] + " mB steam", 48, 0xbbdeff);
         if (menu.role == STORAGE) label("Automatic charge / supply", 54, 0xf3e6c4);
@@ -76,7 +102,16 @@ class PowerScreen extends Workshop {
                 (menu.role == SOURCE
                                 ? "Generator"
                                 : menu.role == LOAD
-                                        ? new String[]{"Ready","Add input","Invalid input","Unlock metallurgy","Output full","Low power","Working"}[(int)d[5]]
+                                        ? new String[] {
+                                                    "Ready",
+                                                    "Add input",
+                                                    "Invalid input",
+                                                    "Unlock metallurgy",
+                                                    "Output full",
+                                                    "Low power",
+                                                    "Working"
+                                                }
+                                                [(int) d[5]]
                                         : "Transfer limit")
                         + "  "
                         + d[2]

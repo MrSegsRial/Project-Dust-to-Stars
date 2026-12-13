@@ -216,7 +216,7 @@ final class FieldScreen extends GuiContainer {
                 right = panel(),
                 bottom = ySize - 26;
         for (int i = first; i < end; i++) if (m.state[i] == 2) done++;
-        label("STAR ATLAS",11,11,GOLD);
+        label("STAR ATLAS", 11, 11, GOLD);
         label(page == 0 ? "00  FOUNDATIONS" : "01  STEAM AGE", 99, 11, WHITE);
         label(done + " / " + (end - first) + " claimed", xSize - 88, 11, TEAL);
         box(9, 23, xSize - 18, 2, NIGHT);
@@ -303,7 +303,7 @@ final class FieldScreen extends GuiContainer {
         if (right > 245) label("Drag / scroll to zoom", 91, bottom + 4, MUTED);
         Journal.Quest q = Journal.quests[selected];
         box(right, 49, 146, ySize - 56, NIGHT);
-        label(fontRenderer.trimStringToWidth(q.title,134),right+6,56,GOLD);
+        label(fontRenderer.trimStringToWidth(q.title, 134), right + 6, 56, GOLD);
         box(right + 6, 68, 134, 1, 0xff715599);
         fontRenderer.drawSplitString(q.body, guiLeft + right + 6, guiTop + 74, 135, WHITE);
         ItemStack target = new ItemStack(Journal.item(q.target)),
@@ -330,7 +330,9 @@ final class FieldScreen extends GuiContainer {
     }
 
     private void filter() {
-        boolean fast=m.drive.getBlockType()==Factory.filter;label(fast?"INDUSTRIAL FILTER":"PRIMITIVE FILTER",12,11,GOLD);if(fast)button("Clear",141,6,52,47);
+        boolean fast = m.drive.getBlockType() == Factory.filter;
+        label(fast ? "INDUSTRIAL FILTER" : "PRIMITIVE FILTER", 12, 11, GOLD);
+        if (fast) button("Clear", 141, 6, 52, 47);
         int flags = Math.max(0, m.state[18]);
         button((flags & 2) == 0 ? "Allow list" : "Block list", 14, 28, 85, 45);
         button(

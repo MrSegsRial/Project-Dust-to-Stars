@@ -64,7 +64,7 @@ final class DriveScreen extends GuiContainer {
         box(1, 1, 236, 228, DARK);
         box(4, 4, 230, 14, FACE);
         text(
-                "HDD  /  "
+                "DISKS  /  "
                         + (menu.count == 4
                                 ? "RESEARCH STATION"
                                 : menu.count == 6 ? "SERVER" : "COMPUTER"),
@@ -85,7 +85,7 @@ final class DriveScreen extends GuiContainer {
         if (HardDisk.valid(stack)) {
             HardDisk d = (HardDisk) stack.getItem();
             text(
-                    (d.read>=8192?"SSD":"HDD")
+                    (d.read >= 8192 ? "SSD" : "HDD")
                             + "   "
                             + Units.memory(d.capacity - d.free(stack))
                             + "/"
@@ -93,16 +93,29 @@ final class DriveScreen extends GuiContainer {
                     8,
                     53,
                     MINT);
-            right("R "+Units.memory(d.read)+"/s W "+Units.memory(d.write)+"/s", 230, 53, GRAY);
-        } else text("Insert an HDD   /   Click a bay number", 8, 53, GRAY);
+            right(
+                    "R " + Units.memory(d.read) + "/s W " + Units.memory(d.write) + "/s",
+                    230,
+                    53,
+                    GRAY);
+        } else text("Insert a disk   /   Click a bay number", 8, 53, GRAY);
         box(6, 65, 226, 12, FACE);
         text("SD", 10, 67, GRAY);
         right("Station", 107, 67, GRAY);
-        right("HDD", 147, 67, GRAY);
+        right("Disk", 147, 67, GRAY);
         for (int i = 0; i < 3; i++) {
             int y = 79 + i * 15;
-            text(Research.FIELDS[i], 8, y + 2, TEXT);
-            right(v[0] == 0 ? "-" : Long.toString(v[i + 1]), 107, y + 2, GOLD);
+            text(new String[] {"Material", "Eng.", "Compute"}[i], 8, y + 2, TEXT);
+            right(
+                    v[0] == 0
+                            ? "-"
+                            : v[i + 1] > 999999
+                                    ? String.format(
+                                            java.util.Locale.ROOT, "%.1e", (double) v[i + 1])
+                                    : Long.toString(v[i + 1]),
+                    107,
+                    y + 2,
+                    GOLD);
             right("" + HardDisk.data(stack, i), 147, y + 2, MINT);
             button("Write", 152, y, 39, available(i, true));
             button("Read", 193, y, 38, available(i, false));
@@ -171,8 +184,8 @@ final class DriveScreen extends GuiContainer {
         if (y - guiTop >= 79 && y - guiTop < 124 && x - guiLeft >= 152 && x - guiLeft < 231)
             drawHoveringText(
                     x - guiLeft < 192
-                            ? "Move station SD to this HDD"
-                            : "Move HDD data to the station",
+                            ? "Move station SD to this disk"
+                            : "Move disk data to the station",
                     x,
                     y);
     }

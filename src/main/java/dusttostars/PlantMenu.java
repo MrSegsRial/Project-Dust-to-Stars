@@ -18,6 +18,15 @@ final class PlantMenu extends TelemetryMenu {
                             i == 8 ? 173 : 14 + i % 4 * 25,
                             i == 8 ? 65 : 54 + i / 4 * 25) {
                         @Override
+                        public boolean isEnabled() {
+                            int slot = getSlotIndex();
+                            if (getHasStack()) return true;
+                            if (t.id().equals("coal_generator")) return slot == 0;
+                            return t.recipe() != null
+                                    && (slot == 8 || slot < t.recipe().inputs.size());
+                        }
+
+                        @Override
                         public boolean isItemValid(ItemStack s) {
                             return t.slots.isItemValid(getSlotIndex(), s);
                         }
@@ -82,7 +91,8 @@ final class PlantMenu extends TelemetryMenu {
                 !t.allowed(t.id())
                         ? 1
                         : t.recipe() != null && !t.allowed(t.recipe().output) ? 2 : 0);
-        sync(8,t.reason());sync(0, t.selected);
+        sync(8, t.reason());
+        sync(0, t.selected);
         sync(1, t.progress);
         sync(2, t.power().energy / 20);
         sync(3, t.steam);

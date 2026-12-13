@@ -73,7 +73,10 @@ public final class FactoryWorld implements IWorldEventListener {
                 || event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END)
             return;
         FactoryWorld state = worlds.get(event.world);
-        if(state!=null){pulse(event.world);state.grid.tick(event.world);}
+        if (state != null) {
+            pulse(event.world);
+            state.grid.tick(event.world);
+        }
     }
 
     // Avoid broadcasting a separate completion hiss for every machine in a bank.
@@ -90,21 +93,31 @@ public final class FactoryWorld implements IWorldEventListener {
     }
 
     // Stagger only active endpoints. No ITickable on routing blocks or receivers.
- private final Map<Integer,Set<BlockPos>> drives=new HashMap<>();
- static void schedule(World w,BlockPos pos,boolean add){
- if(w==null||w.isRemote)return;
- FactoryWorld f=add?get(w):worlds.get(w);if(f==null)return;
- Set<BlockPos> bucket=f.drives.computeIfAbsent(Math.floorMod(-pos.hashCode(),10),k->new LinkedHashSet<>());
- if(add)bucket.add(pos);else bucket.remove(pos);
- }
- static void pulse(World w){
- Set<BlockPos> due=get(w).drives.get((int)Math.floorMod(w.getTotalWorldTime(),10L));if(due==null||due.isEmpty())return;
- for(BlockPos p:due.toArray(new BlockPos[0])){
- if(!w.isBlockLoaded(p))continue;
- net.minecraft.tileentity.TileEntity t=w.getTileEntity(p);
- if(t instanceof FactoryBlock.Drive&&!t.isInvalid())((FactoryBlock.Drive)t).update();
- }}
- private long structures;
+    private final Map<Integer, Set<BlockPos>> drives = new HashMap<>();
+
+    static void schedule(World w, BlockPos pos, boolean add) {
+        if (w == null || w.isRemote) return;
+        FactoryWorld f = add ? get(w) : worlds.get(w);
+        if (f == null) return;
+        Set<BlockPos> bucket =
+                f.drives.computeIfAbsent(
+                        Math.floorMod(-pos.hashCode(), 10), k -> new LinkedHashSet<>());
+        if (add) bucket.add(pos);
+        else bucket.remove(pos);
+    }
+
+    static void pulse(World w) {
+        Set<BlockPos> due = get(w).drives.get((int) Math.floorMod(w.getTotalWorldTime(), 10L));
+        if (due == null || due.isEmpty()) return;
+        for (BlockPos p : due.toArray(new BlockPos[0])) {
+            if (!w.isBlockLoaded(p)) continue;
+            net.minecraft.tileentity.TileEntity t = w.getTileEntity(p);
+            if (t instanceof FactoryBlock.Drive && !t.isInvalid())
+                ((FactoryBlock.Drive) t).update();
+        }
+    }
+
+    private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
     static FactoryWorld get(World w) {
@@ -187,10 +200,8 @@ public final class FactoryWorld implements IWorldEventListener {
                 || b instanceof Plant.Machine
                 || a instanceof Plant.Machine
                 || b instanceof SteamMachine) fluid.changed(p);
-        if (Factory.pipe(a)
-                || Factory.pipe(b)
-                || a.hasTileEntity(before)
-                || b.hasTileEntity(after)) items.changed(p);
+        if (Factory.pipe(a) || Factory.pipe(b) || a.hasTileEntity(before) || b.hasTileEntity(after))
+            items.changed(p);
         dirty((p.getX() - 3) >> 4, (p.getZ() - 3) >> 4, (p.getX() + 3) >> 4, (p.getZ() + 3) >> 4);
     }
 
@@ -209,10 +220,21 @@ public final class FactoryWorld implements IWorldEventListener {
         FactoryWorld f = worlds.get(event.getWorld());
         if (f == null) return;
         ChunkPos pos = event.getChunk().getPos();
-        boundary(f,pos,event instanceof ChunkEvent.Unload);}
- static long[] counters(World w){FactoryWorld f=get(w);return new long[]{f.grid.rebuilds,f.bus.rebuilds,f.items.rebuilds,f.fluid.rebuilds+f.petroleum.rebuilds};}
- static void boundary(FactoryWorld f,ChunkPos pos,boolean unloading){
- long key = ChunkPos.asLong(pos.x,pos.z);
+        boundary(f, pos, event instanceof ChunkEvent.Unload);
+    }
+
+    static long[] counters(World w) {
+        FactoryWorld f = get(w);
+        return new long[] {
+            f.grid.rebuilds,
+            f.bus.rebuilds,
+            f.items.rebuilds,
+            f.fluid.rebuilds + f.petroleum.rebuilds
+        };
+    }
+
+    static void boundary(FactoryWorld f, ChunkPos pos, boolean unloading) {
+        long key = ChunkPos.asLong(pos.x, pos.z);
         f.bus.chunk(key);
         f.grid.chunk(key);
         f.petroleum.chunk(key);

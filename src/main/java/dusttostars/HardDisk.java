@@ -9,9 +9,14 @@ import net.minecraftforge.fml.relauncher.*;
 import java.util.List;
 
 final class HardDisk extends Item {
-    final int capacity, read, write,watts;
+    final int capacity, read, write, watts;
 
-    HardDisk(int capacity,int read,int write){this(capacity,read,write,0);} HardDisk(int capacity,int read,int write,int watts){this.watts=watts;
+    HardDisk(int capacity, int read, int write) {
+        this(capacity, read, write, 0);
+    }
+
+    HardDisk(int capacity, int read, int write, int watts) {
+        this.watts = watts;
         this.capacity = capacity;
         this.read = read;
         this.write = write;
@@ -20,7 +25,10 @@ final class HardDisk extends Item {
 
     static int data(ItemStack s, int field) {
         NBTTagCompound tag = s.getSubCompound("ScientificData");
-        if(s.hasTagCompound()&&s.getTagCompound().hasKey("ScientificData")&&tag==null||tag!=null&&tag.hasKey(Research.FIELDS[field])&&!tag.hasKey(Research.FIELDS[field],3))return -1;
+        if (s.hasTagCompound() && s.getTagCompound().hasKey("ScientificData") && tag == null
+                || tag != null
+                        && tag.hasKey(Research.FIELDS[field])
+                        && !tag.hasKey(Research.FIELDS[field], 3)) return -1;
         return tag == null ? 0 : tag.getInteger(Research.FIELDS[field]);
     }
 
@@ -66,8 +74,14 @@ final class HardDisk extends Item {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack s, World w, List<String> lines, ITooltipFlag flag) {
         lines.add(
-                "§b"+(read>=8192?"SSD":"HDD")+"  /  " + Units.memory(capacity - free(s)) + " of " + Units.memory(capacity));
-        lines.add("Read "+Units.memory(read)+"/s  /  Write "+Units.memory(write)+"/s");if(watts>0)lines.add(watts+" W installed");
+                "§b"
+                        + (read >= 8192 ? "SSD" : "HDD")
+                        + "  /  "
+                        + Units.memory(capacity - free(s))
+                        + " of "
+                        + Units.memory(capacity));
+        lines.add("Read " + Units.memory(read) + "/s  /  Write " + Units.memory(write) + "/s");
+        if (watts > 0) lines.add(watts + " W installed");
         for (int i = 0; i < 3; i++) lines.add("§7" + Research.FIELDS[i] + " SD  " + data(s, i));
     }
 }

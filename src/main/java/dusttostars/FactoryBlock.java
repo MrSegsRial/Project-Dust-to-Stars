@@ -63,7 +63,9 @@ public class FactoryBlock extends Block {
                         s.withProperty(
                                 links[f.getIndex()],
                                 f.getAxis() != s.getValue(FACE).getAxis()
-                                        && (!(w instanceof World)||((World)w).isBlockLoaded(p.offset(f)))&&Factory.pipe(w.getBlockState(p.offset(f)).getBlock()));
+                                        && (!(w instanceof World)
+                                                || ((World) w).isBlockLoaded(p.offset(f)))
+                                        && Factory.pipe(w.getBlockState(p.offset(f)).getBlock()));
             return s;
         }
 
@@ -134,12 +136,14 @@ public class FactoryBlock extends Block {
             int meta,
             EntityLivingBase player,
             EnumHand hand) {
-        if (this instanceof Nozzle && w.isBlockLoaded(p.offset(side.getOpposite()))
+        if (this instanceof Nozzle
+                && w.isBlockLoaded(p.offset(side.getOpposite()))
                 && Factory.pipe(w.getBlockState(p.offset(side.getOpposite())).getBlock())) {
             // When extending from a pipe, point the socket at an adjacent inventory.
             EnumFacing socket = side;
             for (EnumFacing f : EnumFacing.values()) {
-                if(!w.isBlockLoaded(p.offset(f)))continue;Block b = w.getBlockState(p.offset(f)).getBlock();
+                if (!w.isBlockLoaded(p.offset(f))) continue;
+                Block b = w.getBlockState(p.offset(f)).getBlock();
                 if (b instanceof Kiln
                         || b == Factory.REINFORCED
                         || b == DustToStars.REFRACTORY
@@ -167,11 +171,12 @@ public class FactoryBlock extends Block {
 
     @Override
     public TileEntity createTileEntity(World w, IBlockState s) {
-        if(this==Factory.large)return new Large();if (this == Factory.CRATE) return new Crate();
+        if (this == Factory.large) return new Large();
+        if (this == Factory.CRATE) return new Crate();
         if (this == Factory.INPUT || this == Factory.OUTPUT) return new Hatch();
         if (this == Factory.VALVE) return null;
         Drive d = new Drive();
-        d.receiver=this==Factory.INSERT||this==Factory.push;
+        d.receiver = this == Factory.INSERT || this == Factory.push;
         return d;
     }
 
@@ -186,7 +191,9 @@ public class FactoryBlock extends Block {
             float x,
             float y,
             float z) {
-        if (this==Factory.pull||this==Factory.push||this == Factory.EXTRACT
+        if (this == Factory.pull
+                || this == Factory.push
+                || this == Factory.EXTRACT
                 || this == Factory.INSERT
                 || this == Factory.INPUT
                 || this == Factory.OUTPUT
@@ -195,7 +202,9 @@ public class FactoryBlock extends Block {
         TileEntity t = w.getTileEntity(p);
         String key;
         if (t instanceof Crate) {
-            if(t instanceof Large)player.openGui(DustToStars.instance,13,w,p.getX(),p.getY(),p.getZ());else player.displayGUIChest((Crate)t);
+            if (t instanceof Large)
+                player.openGui(DustToStars.instance, 13, w, p.getX(), p.getY(), p.getZ());
+            else player.displayGUIChest((Crate) t);
             return true;
         } else if (this == Factory.VALVE) {
             boolean open = !s.getValue(OPEN);
@@ -231,9 +240,22 @@ public class FactoryBlock extends Block {
         else dropped.setItem(left);
     }
 
-    public static class Large extends Crate{public Large(){super(108);}}
- public static class Crate extends TileEntityLockableLoot {
-        private final NonNullList<ItemStack> contents;public Crate(){this(54);} Crate(int size){contents=NonNullList.withSize(size,ItemStack.EMPTY);}
+    public static class Large extends Crate {
+        public Large() {
+            super(108);
+        }
+    }
+
+    public static class Crate extends TileEntityLockableLoot {
+        private final NonNullList<ItemStack> contents;
+
+        public Crate() {
+            this(54);
+        }
+
+        Crate(int size) {
+            contents = NonNullList.withSize(size, ItemStack.EMPTY);
+        }
 
         @Override
         protected NonNullList<ItemStack> getItems() {
@@ -329,10 +351,28 @@ public class FactoryBlock extends Block {
     }
 
     public static class Drive extends TileEntity {
- void schedule(){FactoryWorld.schedule(world,pos,!receiver||!cargo.getStackInSlot(0).isEmpty());}
- @Override public void onLoad(){super.onLoad();schedule();}
- @Override public void onChunkUnload(){FactoryWorld.schedule(world,pos,false);super.onChunkUnload();}
- @Override public void invalidate(){FactoryWorld.schedule(world,pos,false);super.invalidate();}
+        void schedule() {
+            FactoryWorld.schedule(world, pos, !receiver || !cargo.getStackInSlot(0).isEmpty());
+        }
+
+        @Override
+        public void onLoad() {
+            super.onLoad();
+            schedule();
+        }
+
+        @Override
+        public void onChunkUnload() {
+            FactoryWorld.schedule(world, pos, false);
+            super.onChunkUnload();
+        }
+
+        @Override
+        public void invalidate() {
+            FactoryWorld.schedule(world, pos, false);
+            super.invalidate();
+        }
+
         @Override
         public boolean shouldRefresh(World w, BlockPos p, IBlockState oldState, IBlockState next) {
             return oldState.getBlock() != next.getBlock();
@@ -433,7 +473,8 @@ public class FactoryBlock extends Block {
             boolean belt = s.getBlock() == Factory.BELT;
             ItemStack stack = cargo.getStackInSlot(0);
             if (receiver) {
-                if (!stack.isEmpty()) insert(socket(true));schedule();
+                if (!stack.isEmpty()) insert(socket(true));
+                schedule();
                 return;
             }
             if (!stack.isEmpty()) {
@@ -450,7 +491,8 @@ public class FactoryBlock extends Block {
             if (!cargo.getStackInSlot(0).isEmpty()) return;
             IItemHandler from = belt ? Ports.at(world, behind, direction) : socket(false);
             if (from == null || from.getSlots() == 0) return;
-            int batch=s.getBlock()==Factory.pull||s.getBlock()==Factory.filter?16:8;int probes = 0;
+            int batch = s.getBlock() == Factory.pull || s.getBlock() == Factory.filter ? 16 : 8;
+            int probes = 0;
             for (int i = 0; i < from.getSlots(); i++) {
                 int slot = Math.floorMod(cursor++, from.getSlots());
                 ItemStack offered = from.extractItem(slot, batch, true);
@@ -502,9 +544,12 @@ public class FactoryBlock extends Block {
                     BoilerCycle c = ((PrimitiveSteamBoiler.BoilerTile) t).cycle;
                     accepted = Math.min(left, BoilerCycle.WATER_CAPACITY - c.water);
                     c.water += accepted;
-                }else if(t instanceof Plant&&((Plant)t).washer()){
- Plant washer=(Plant)t;accepted=Math.min(left,2000-washer.steam);washer.steam+=accepted;if(accepted>0)washer.wake();
- } else if (t instanceof SteamMachine.MachineTile) {
+                } else if (t instanceof Plant && ((Plant) t).washer()) {
+                    Plant washer = (Plant) t;
+                    accepted = Math.min(left, 2000 - washer.steam);
+                    washer.steam += accepted;
+                    if (accepted > 0) washer.wake();
+                } else if (t instanceof SteamMachine.MachineTile) {
                     SteamMachine.MachineTile machine = (SteamMachine.MachineTile) t;
                     accepted = Math.min(left, 2000 - machine.water);
                     machine.water += accepted;
@@ -518,7 +563,8 @@ public class FactoryBlock extends Block {
         @Override
         public NBTTagCompound writeToNBT(NBTTagCompound tag) {
             super.writeToNBT(tag);
-            tag.setBoolean("Deny", deny);tag.setInteger("Cursor",cursor);
+            tag.setBoolean("Deny", deny);
+            tag.setInteger("Cursor", cursor);
             ItemStackHelper.saveAllItems(tag, extra);
             tag.setBoolean("Receiver", receiver);
             tag.setTag("Cargo", cargo.serializeNBT());
@@ -529,7 +575,8 @@ public class FactoryBlock extends Block {
         @Override
         public void readFromNBT(NBTTagCompound tag) {
             super.readFromNBT(tag);
-            deny=tag.getBoolean("Deny");cursor=tag.getInteger("Cursor");
+            deny = tag.getBoolean("Deny");
+            cursor = tag.getInteger("Cursor");
             extra.clear();
             ItemStackHelper.loadAllItems(tag, extra);
             receiver = tag.getBoolean("Receiver");

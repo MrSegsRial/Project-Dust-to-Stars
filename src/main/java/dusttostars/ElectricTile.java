@@ -173,17 +173,23 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         active(true);
         steam -= cost;
         phase = (int) (due % HZ);
-        p.energy += generation;p.sample(world,generation,generation);
+        p.energy += generation;
+        p.sample(world, generation, generation);
         world.markChunkDirty(pos, this);
     }
 
-    boolean running(){return Boolean.TRUE.equals(active);} int reason(){
- if(inventory.getStackInSlot(0).isEmpty())return 1;
- if(!ready())return result.isEmpty()?2:4;
- if(!unlocked())return 3;
- return Boolean.TRUE.equals(active)?6:power().energy<power().limit?5:0;
- }
- private boolean ready() {
+    boolean running() {
+        return Boolean.TRUE.equals(active);
+    }
+
+    int reason() {
+        if (inventory.getStackInSlot(0).isEmpty()) return 1;
+        if (!ready()) return result.isEmpty() ? 2 : 4;
+        if (!unlocked()) return 3;
+        return Boolean.TRUE.equals(active) ? 6 : power().energy < power().limit ? 5 : 0;
+    }
+
+    private boolean ready() {
         ItemStack in = inventory.getStackInSlot(0);
         if (!checked) {
             if (!ItemStack.areItemsEqual(in, input)
@@ -232,7 +238,8 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         if (p.energy < consumption)
             took += grid.exchange(world, pos, p, Role.STORAGE, consumption - p.energy);
         if (took > 0) world.markChunkDirty(pos, this);
-        p.sample(world,consumption,p.energy>=consumption?consumption:0);if (p.energy < consumption) {
+        p.sample(world, consumption, p.energy >= consumption ? consumption : 0);
+        if (p.energy < consumption) {
             active(false);
             return true;
         }

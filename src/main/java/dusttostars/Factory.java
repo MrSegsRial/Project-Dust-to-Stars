@@ -10,10 +10,17 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.*;
 
 final class Factory {
-    static Block line,pull,push,filter,large;
- static boolean pipe(Block b){return b==ITEM_PIPE||b==line;}
- static boolean filter(Block b){return b==FILTER||b==filter;}
- static Block EXTRACT,
+    static Block line, pull, push, filter, large;
+
+    static boolean pipe(Block b) {
+        return b == ITEM_PIPE || b == line;
+    }
+
+    static boolean filter(Block b) {
+        return b == FILTER || b == filter;
+    }
+
+    static Block EXTRACT,
             INSERT,
             ITEM_PIPE,
             FILTER,
@@ -67,7 +74,25 @@ final class Factory {
 
     static void prepare(List<Item> pending) {
         items.add(DustToStars.preparePart(pending, new Journal(), "quest_book"));
-        for (Block b : blocks) pending.add((b==Plant.deposit||b==Reservoir.seep?new ItemBlock(b){@Override public net.minecraft.util.EnumActionResult onItemUse(net.minecraft.entity.player.EntityPlayer p,net.minecraft.world.World w,net.minecraft.util.math.BlockPos pos,net.minecraft.util.EnumHand h,net.minecraft.util.EnumFacing face,float x,float y,float z){return net.minecraft.util.EnumActionResult.FAIL;}}:new ItemBlock(b)).setRegistryName(b.getRegistryName()));
+        for (Block b : blocks)
+            pending.add(
+                    (b == Plant.deposit || b == Reservoir.seep
+                                    ? new ItemBlock(b) {
+                                        @Override
+                                        public net.minecraft.util.EnumActionResult onItemUse(
+                                                net.minecraft.entity.player.EntityPlayer p,
+                                                net.minecraft.world.World w,
+                                                net.minecraft.util.math.BlockPos pos,
+                                                net.minecraft.util.EnumHand h,
+                                                net.minecraft.util.EnumFacing face,
+                                                float x,
+                                                float y,
+                                                float z) {
+                                            return net.minecraft.util.EnumActionResult.FAIL;
+                                        }
+                                    }
+                                    : new ItemBlock(b))
+                            .setRegistryName(b.getRegistryName()));
         for (String id : Products.items)
             items.add(DustToStars.preparePart(pending, Hardware.part(id), id));
         for (String name : Hardware.PARTS)
@@ -77,7 +102,9 @@ final class Factory {
     }
 
     static void tiles() {
-        Electrical.tiles();GameRegistry.registerTileEntity(FactoryBlock.Large.class,new ResourceLocation("dusttostars:large"));
+        Electrical.tiles();
+        GameRegistry.registerTileEntity(
+                FactoryBlock.Large.class, new ResourceLocation("dusttostars:large"));
         GameRegistry.registerTileEntity(Plant.class, new ResourceLocation("dusttostars:plant"));
         GameRegistry.registerTileEntity(
                 Electronics.Bench.class, new ResourceLocation("dusttostars:electronics_bench"));

@@ -40,8 +40,17 @@ public abstract class DiskHost extends ElectricTile {
     long lastIO = Long.MIN_VALUE;
 
     int diskWatts;
- void rating(){diskWatts=0;for(int i=0;i<6;i++){ItemStack s=disks.getStackInSlot(i);if(HardDisk.valid(s))diskWatts+=((HardDisk)s.getItem()).watts;}}
- void diskChanged() {rating();
+
+    void rating() {
+        diskWatts = 0;
+        for (int i = 0; i < 6; i++) {
+            ItemStack s = disks.getStackInSlot(i);
+            if (HardDisk.valid(s)) diskWatts += ((HardDisk) s.getItem()).watts;
+        }
+    }
+
+    void diskChanged() {
+        rating();
         if (world == null || world.isRemote || isInvalid()) return;
         world.markChunkDirty(pos, this);
         if (this instanceof ComputerTile && ((ComputerTile) this).server())
@@ -68,6 +77,7 @@ public abstract class DiskHost extends ElectricTile {
         NBTTagCompound saved = n.getCompoundTag("HardDisks");
         // Forge deserializes the backing array before the block type is available.
         saved.setInteger("Size", 6);
-        disks.deserializeNBT(saved);rating();
+        disks.deserializeNBT(saved);
+        rating();
     }
 }

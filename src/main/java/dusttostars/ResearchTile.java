@@ -16,35 +16,48 @@ public class ResearchTile extends DiskHost {
     }
 
     private final PowerGrid.Port draw =
-            new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 4, ACTIVE+32);
+            new PowerGrid.Port(Electrical.TIER, PowerGrid.Role.LOAD, 4, ACTIVE + 32);
     final long[] sd = new long[3];
     Job job;
- static final int LIMIT=8;
- final java.util.List<Job> queue=new java.util.ArrayList<>();
- boolean reorder(int cmd){
- int i=-cmd-1;
- if(i>=0&&i<projects.size()){
- Job j=projects.get(i);if(queue.size()>=LIMIT||queue.contains(j)||j==job||(FactoryWorld.discoveries(world).flags&j.bit)!=0)return false;
- queue.add(j);
- }else{
- int slot=i%10,op=i/10;
- if(slot<0||slot>=queue.size())return false;
- if(op==6)queue.remove(slot);
- else if(op==7&&slot>0)java.util.Collections.swap(queue,slot,slot-1);
- else if(op==8&&slot+1<queue.size())java.util.Collections.swap(queue,slot,slot+1);
- else return false;
- }
- markDirty();return true;
- }
- void advanceQueue(){
- if(job!=null||queue.isEmpty())return;
- long flags=FactoryWorld.discoveries(world).flags;
- for(int i=0;i<queue.size();i++){
- Job j=queue.get(i);
- if((flags&j.bit)!=0){queue.remove(i--);markDirty();continue;}
- if(start(j))return;
- }
- }
+    static final int LIMIT = 8;
+    final java.util.List<Job> queue = new java.util.ArrayList<>();
+
+    boolean reorder(int cmd) {
+        int i = -cmd - 1;
+        if (i >= 0 && i < projects.size()) {
+            Job j = projects.get(i);
+            if (queue.size() >= LIMIT
+                    || queue.contains(j)
+                    || j == job
+                    || (FactoryWorld.discoveries(world).flags & j.bit) != 0) return false;
+            queue.add(j);
+        } else {
+            int slot = i % 10, op = i / 10;
+            if (slot < 0 || slot >= queue.size()) return false;
+            if (op == 6) queue.remove(slot);
+            else if (op == 7 && slot > 0) java.util.Collections.swap(queue, slot, slot - 1);
+            else if (op == 8 && slot + 1 < queue.size())
+                java.util.Collections.swap(queue, slot, slot + 1);
+            else return false;
+        }
+        markDirty();
+        return true;
+    }
+
+    void advanceQueue() {
+        if (job != null || queue.isEmpty()) return;
+        long flags = FactoryWorld.discoveries(world).flags;
+        for (int i = 0; i < queue.size(); i++) {
+            Job j = queue.get(i);
+            if ((flags & j.bit) != 0) {
+                queue.remove(i--);
+                markDirty();
+                continue;
+            }
+            if (start(j)) return;
+        }
+    }
+
     long work;
     boolean paused;
     int watts;
@@ -105,7 +118,8 @@ public class ResearchTile extends DiskHost {
                                 sd,
                                 samples)
                         != State.RUN) return false;
-        queue.remove(next);job = next;
+        queue.remove(next);
+        job = next;
         paused = false;
         work = 0;
         markDirty();
@@ -138,7 +152,8 @@ public class ResearchTile extends DiskHost {
 
     @Override
     boolean run(PowerGrid grid) {
-        if(!queue.isEmpty()&&job==null&&world.getTotalWorldTime()%10==0)advanceQueue();status = paused ? State.PAUSED : State.IDLE;
+        if (!queue.isEmpty() && job == null && world.getTotalWorldTime() % 10 == 0) advanceQueue();
+        status = paused ? State.PAUSED : State.IDLE;
         watts = 0;
         if (job != null && !paused) {
             DataBus bus = FactoryWorld.bus(world);
@@ -148,10 +163,10 @@ public class ResearchTile extends DiskHost {
             if (status == State.DONE) clear();
             if (status == State.RUN) {
                 if (!bus.available(world, pos)) status = State.BUSY;
-                else if (!grid.supply(world, pos, draw, ACTIVE+diskWatts)) status = State.GRID;
+                else if (!grid.supply(world, pos, draw, ACTIVE + diskWatts)) status = State.GRID;
                 else {
                     bus.claim(world, pos);
-                    watts = ACTIVE+diskWatts;
+                    watts = ACTIVE + diskWatts;
                     work += job.speed(pool, work);
                     if (work >= job.total()) {
                         finish(ledger);
@@ -161,11 +176,13 @@ public class ResearchTile extends DiskHost {
                 }
             }
         }
+        boolean shortfall = status == State.GRID;
         if (watts == 0) {
-            if (grid.supply(world, pos, draw, IDLE+diskWatts)) watts = IDLE+diskWatts;
+            if (grid.supply(world, pos, draw, IDLE + diskWatts)) watts = IDLE + diskWatts;
             else status = State.POWER;
         }
-        active(watts == ACTIVE+diskWatts);
+        if (shortfall) draw.requested = ACTIVE + diskWatts;
+        active(watts == ACTIVE + diskWatts);
         return true;
     }
 
@@ -182,7 +199,10 @@ public class ResearchTile extends DiskHost {
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         tag.setTag("Samples", samples.serializeNBT());
         for (int i = 0; i < 3; i++) tag.setLong(FIELDS[i], sd[i]);
-        net.minecraft.nbt.NBTTagList list=new net.minecraft.nbt.NBTTagList();for(Job j:queue)list.appendTag(new net.minecraft.nbt.NBTTagString(j.id));tag.setTag("PendingProjects",list);tag.setString("Research", job == null ? "" : job.id);
+        net.minecraft.nbt.NBTTagList list = new net.minecraft.nbt.NBTTagList();
+        for (Job j : queue) list.appendTag(new net.minecraft.nbt.NBTTagString(j.id));
+        tag.setTag("PendingProjects", list);
+        tag.setString("Research", job == null ? "" : job.id);
         tag.setLong("ResearchWork", work);
         tag.setLong("ResearchTotal", job == null ? 0 : job.total());
         tag.setBoolean("Paused", paused);
@@ -209,8 +229,12 @@ public class ResearchTile extends DiskHost {
             if (old > 0 && old != job.total())
                 work = Math.min(job.total() - 1, Math.min(old, work) * job.total() / old);
         }
-        queue.clear();net.minecraft.nbt.NBTTagList list=tag.getTagList("PendingProjects",8);
- for(int i=0;i<list.tagCount()&&queue.size()<LIMIT;i++){Job j=index.get(list.getStringTagAt(i));if(j!=null&&j!=job&&!j.analysis()&&!queue.contains(j))queue.add(j);}
- paused = job != null && tag.getBoolean("Paused");
+        queue.clear();
+        net.minecraft.nbt.NBTTagList list = tag.getTagList("PendingProjects", 8);
+        for (int i = 0; i < list.tagCount() && queue.size() < LIMIT; i++) {
+            Job j = index.get(list.getStringTagAt(i));
+            if (j != null && j != job && !j.analysis() && !queue.contains(j)) queue.add(j);
+        }
+        paused = job != null && tag.getBoolean("Paused");
     }
 }

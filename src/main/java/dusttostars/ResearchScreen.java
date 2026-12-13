@@ -33,8 +33,20 @@ final class ResearchScreen extends GuiContainer {
     private String hint;
     private Job last;
     private static final int[][] MAP = {
-        {24, 70}, {24, 148}, {75, 113}, {75, 159}, {136, 142}, {189, 162}, {74, 61}, {119, 83},
-        {167, 64}, {214, 63}, {170, 106}, {265, 68}, {245, 126}, {310, 119}
+        {24, 70},
+        {24, 148},
+        {75, 113},
+        {75, 159},
+        {136, 142},
+        {189, 162},
+        {74, 61},
+        {119, 83},
+        {167, 64},
+        {214, 63},
+        {170, 106},
+        {265, 68},
+        {245, 126},
+        {310, 119}
     };
 
     ResearchScreen(ResearchMenu m) {
@@ -109,41 +121,118 @@ final class ResearchScreen extends GuiContainer {
     }
 
     boolean plan;
- String unlocks(Job j){
- java.util.StringJoiner list=new java.util.StringJoiner(", ");
- Technology.gates.forEach((id,key)->{if(key.equals(j.id))list.add(new ItemStack(Journal.item(id)).getDisplayName());});return list.toString();
- }
- void schedule(){
- GlStateManager.pushMatrix();GlStateManager.translate(guiLeft,guiTop,0);GlStateManager.disableLighting();GlStateManager.disableDepth();
- rect(0,0,316,232,INK);label("RESEARCH QUEUE",9,9,CYAN);button("Back",254,5,54,true);
- Job j=projects.get(selected);
- fit(j.title,10,29,212,WHITE);button("+ Add",236,25,72,(v[3]&j.bit)==0&&running()!=j&&v[27]==0);
- String award=unlocks(j);fit("Unlocks   "+award,10,43,296,GOLD);if(over(8,40,300,14))hint=award;
- for(int i=0;i<8;i++){
- int y=57+i*16;Job q=ResearchMenu.decode((int)v[20+i]);rect(7,y,301,15,i%2==0?PANEL:0xff1d3245);
- label(""+(i+1),11,y+3,DIM);if(q==null)continue;
- State st=check(q);fit(q.title,24,y+3,133,WHITE);fit(st==State.RUN?"Ready":st.text,160,y+3,77,st==State.RUN?GREEN:GOLD);
- button("^",241,y,20,i>0);button("v",263,y,20,i<7&&v[21+i]!=0);button("x",285,y,20,true);
- if(over(8,y,228,15))hint=q.title+" / "+timing(q)+" / "+unlocks(q);
- }
- if(running()==null){label("Choose a project in the Atlas, then add it here.",10,192,DIM);label("The first eligible project starts automatically.",10,206,CYAN);}
- else{
- Job a=running();int s=(int)v[31];long rate=v[28];
- fit(a.title+"  /  "+STAGES[s]+"  /  "+Units.number(rate/100d)+"x",10,190,296,WHITE);
- fit("Base "+a.seconds+"s   ETA "+(v[29]<0||rate==0?"paused":v[29]+"s left")+"   "+State.values()[(int)v[6]].text,10,203,296,CYAN);
- long cpu=s==1?25:s==3?50:100;
- String bottleneck=s==1&&v[19]*200/a.ram<=rate?"Write limited":s==3&&v[18]*100/a.ram<=rate?"Read limited":"Compute";
- fit(rate==0?"Waiting for resources":"Stage mix   CPU "+cpu+"%   GPU "+(100-cpu)+"%   /   "+bottleneck,10,216,296,GOLD);
- }
- GlStateManager.popMatrix();GlStateManager.enableDepth();if(hint!=null)drawHoveringText(hint,guiLeft+mx,guiTop+my);
- }
- void frame() {
+
+    String unlocks(Job j) {
+        java.util.StringJoiner list = new java.util.StringJoiner(", ");
+        Technology.gates.forEach(
+                (id, key) -> {
+                    if (key.equals(j.id))
+                        list.add(new ItemStack(Journal.item(id)).getDisplayName());
+                });
+        return list.toString();
+    }
+
+    void schedule() {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(guiLeft, guiTop, 0);
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        rect(0, 0, 316, 232, INK);
+        label("RESEARCH QUEUE", 9, 9, CYAN);
+        button("Back", 254, 5, 54, true);
+        Job j = projects.get(selected);
+        fit(j.title, 10, 29, 212, WHITE);
+        button("+ Add", 236, 25, 72, (v[3] & j.bit) == 0 && running() != j && v[27] == 0);
+        String award = unlocks(j);
+        fit("Unlocks   " + award, 10, 43, 296, GOLD);
+        if (over(8, 40, 300, 14)) hint = award;
+        for (int i = 0; i < 8; i++) {
+            int y = 57 + i * 16;
+            Job q = ResearchMenu.decode((int) v[20 + i]);
+            rect(7, y, 301, 15, i % 2 == 0 ? PANEL : 0xff1d3245);
+            label("" + (i + 1), 11, y + 3, DIM);
+            if (q == null) continue;
+            State st = check(q);
+            fit(q.title, 24, y + 3, 133, WHITE);
+            fit(
+                    st == State.RUN ? "Ready" : st.text,
+                    160,
+                    y + 3,
+                    77,
+                    st == State.RUN ? GREEN : GOLD);
+            button("^", 241, y, 20, i > 0);
+            button("v", 263, y, 20, i < 7 && v[21 + i] != 0);
+            button("x", 285, y, 20, true);
+            if (over(8, y, 228, 15)) hint = q.title + " / " + timing(q) + " / " + unlocks(q);
+        }
+        if (running() == null) {
+            label("Choose a project in the Atlas, then add it here.", 10, 192, DIM);
+            label("The first eligible project starts automatically.", 10, 206, CYAN);
+        } else {
+            Job a = running();
+            int s = (int) v[31];
+            long rate = v[28];
+            fit(
+                    a.title + "  /  " + STAGES[s] + "  /  " + Units.number(rate / 100d) + "x",
+                    10,
+                    190,
+                    296,
+                    WHITE);
+            fit(
+                    "Base "
+                            + a.seconds
+                            + "s   ETA "
+                            + (v[29] < 0 || rate == 0 ? "paused" : v[29] + "s left")
+                            + "   "
+                            + State.values()[(int) v[6]].text,
+                    10,
+                    203,
+                    296,
+                    CYAN);
+            long cpu = s == 1 ? 25 : s == 3 ? 50 : 100;
+            String bottleneck =
+                    s == 1 && v[19] * 200 / a.ram <= rate
+                            ? "Write limited"
+                            : s == 3 && v[18] * 100 / a.ram <= rate ? "Read limited" : "Compute";
+            long cpuUse =
+                    Math.min(
+                            100,
+                            cpu
+                                    * rate
+                                    * (a.analysis() ? Math.max(120, a.cpu) : a.cpu)
+                                    / Math.max(1, v[11]));
+            long gpuUse =
+                    v[12] == 0
+                            ? 0
+                            : Math.min(100, (100 - cpu) * rate * (a.gpu == 0 ? 60 : a.gpu) / v[12]);
+            fit(
+                    rate == 0
+                            ? "Waiting for resources"
+                            : "Est. CPU " + cpuUse + "%   GPU " + gpuUse + "%   /   " + bottleneck,
+                    10,
+                    216,
+                    296,
+                    GOLD);
+        }
+        GlStateManager.popMatrix();
+        GlStateManager.enableDepth();
+        if (hint != null) drawHoveringText(hint, guiLeft + mx, guiTop + my);
+    }
+
+    void frame() {
         rect(0, 0, 316, 232, 0xffa4b9c8);
         rect(1, 1, 314, 230, INK);
         rect(4, 4, 308, 17, PANEL);
         rect(5, 5, 2, 15, CYAN);
-        fit(tree?"DISCOVERY / ATLAS":menu.terminal==null?"Research Station":"Remote Research",11,9,134,WHITE);
-        button("Queue",150,5,44,true);
+        fit(
+                tree
+                        ? "DISCOVERY / ATLAS"
+                        : menu.terminal == null ? "Research Station" : "Remote Research",
+                11,
+                9,
+                134,
+                WHITE);
+        button("Queue", 150, 5, 44, true);
         button("Disk", 197, 5, 35, true);
         button(tree ? "Laboratory" : "Tech tree", 235, 5, 75, true);
     }
@@ -153,7 +242,7 @@ final class ResearchScreen extends GuiContainer {
         State state = State.values()[(int) v[6]];
         fit(j == null ? "No active job" : j.title, x, y, width, WHITE);
         if (j != null) {
-            String stage=STAGES[(int)v[31]];
+            String stage = STAGES[(int) v[31]];
             fit(stage, x, y + 12, width - 30, PURPLE);
             right(v[5] / 10 + "%", x + width, y + 12, CYAN);
         }
@@ -219,7 +308,7 @@ final class ResearchScreen extends GuiContainer {
                         WHITE);
                 y += 10;
             }
-            fit((40+v[30])+" W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
+            fit((40 + v[30]) + " W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
             fit(j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
             fit(
                     j.ram + " B RAM   " + (j.latency > 0 ? j.latency + " ns max" : "Any delay"),
@@ -305,10 +394,10 @@ final class ResearchScreen extends GuiContainer {
         right(v[10] + "/" + v[9], 305, 81, WHITE);
         fit(Units.rate(v[11], false) + "   " + Units.rate(v[12], true), 184, 94, 122, WHITE);
         fit(Units.memory(v[13]) + "   " + rate(v[14]) + " ns", 184, 106, 122, WHITE);
-        fit(v[15] + " W   HDD " + Units.memory(v[17]) + " free", 184, 118, 122, DIM);
+        fit(v[15] + " W   Disk " + Units.memory(v[17]) + " free", 184, 118, 122, DIM);
         if (over(179, 116, 130, 13))
             hint =
-                    "Server HDDs   Read "
+                    "Server Disks   Read "
                             + Units.memory(v[18])
                             + "/s / Write "
                             + Units.memory(v[19])
@@ -423,7 +512,8 @@ final class ResearchScreen extends GuiContainer {
         if (tier == 2) {
             Job j = projects.get(selected);
             State s = check(j);
-            fit(j.title,171,49,134,WHITE);if(over(169,46,138,13))hint="Unlocks "+unlocks(j);
+            fit(j.title, 171, 49, 134, WHITE);
+            if (over(169, 46, 138, 13)) hint = "Unlocks " + unlocks(j);
             fit(
                     s == State.DONE
                             ? "Completed"
@@ -465,7 +555,7 @@ final class ResearchScreen extends GuiContainer {
                     s == State.RUN && running() == null);
             fit(timing(j), 249, 177, 56, DIM);
             if (over(248, 174, 58, 15)) hint = "Base / estimated time: " + timing(j);
-            if (over(169, 84, 136, 11)) hint = "GPU performance in KFLOPS";
+            if (over(169, 84, 136, 11)) hint = "Effective server GPU / required GPU";
         } else {
             label("Future discoveries", 181, 91, PURPLE);
             label("No projects yet", 187, 106, DIM);
@@ -474,7 +564,7 @@ final class ResearchScreen extends GuiContainer {
         if (tier == 2) {
             Job focus = projects.get(selected);
             fit(
-                    "HDD " + Units.memory(v[17]) + " / " + Units.memory(focus.space()) + " free",
+                    "Disk " + Units.memory(v[17]) + " / " + Units.memory(focus.space()) + " free",
                     10,
                     192,
                     146,
@@ -514,7 +604,11 @@ final class ResearchScreen extends GuiContainer {
                 else selected = projects.indexOf(last);
             }
         }
-        drawDefaultBackground();if(plan){schedule();return;}
+        drawDefaultBackground();
+        if (plan) {
+            schedule();
+            return;
+        }
         if (search != null) {
             browser();
             return;
@@ -539,17 +633,27 @@ final class ResearchScreen extends GuiContainer {
     protected void mouseClicked(int x, int y, int b) throws IOException {
         mx = x - guiLeft;
         my = y - guiTop;
- if(plan){
- if(over(254,5,54,15))plan=false;
- else if(over(236,25,72,15))action(-1-selected);
- else if(over(8,57,298,128)){
- int i=(my-57)/16;Job q=ResearchMenu.decode((int)v[20+i]);
- if(q!=null){if(mx<241)selected=projects.indexOf(q);else action(-(mx>=285?61:mx>=263?81:71)-i);}
- }
- return;
- }
- if(search==null&&over(150,5,44,15)&&mc.player.inventory.getItemStack().isEmpty()){plan=true;dragging=false;return;}
- if (search != null) {
+        if (plan) {
+            if (over(254, 5, 54, 15)) plan = false;
+            else if (over(236, 25, 72, 15)) action(-1 - selected);
+            else if (over(8, 57, 298, 128)) {
+                int i = (my - 57) / 16;
+                Job q = ResearchMenu.decode((int) v[20 + i]);
+                if (q != null) {
+                    if (mx < 241) selected = projects.indexOf(q);
+                    else action(-(mx >= 285 ? 61 : mx >= 263 ? 81 : 71) - i);
+                }
+            }
+            return;
+        }
+        if (search == null
+                && over(150, 5, 44, 15)
+                && mc.player.inventory.getItemStack().isEmpty()) {
+            plan = true;
+            dragging = false;
+            return;
+        }
+        if (search != null) {
             if (my < 22) {
                 search = null;
                 return;
@@ -623,7 +727,11 @@ final class ResearchScreen extends GuiContainer {
     }
 
     @Override
-    protected void keyTyped(char c, int key) throws IOException {if(plan){if(key==1)plan=false;return;}
+    protected void keyTyped(char c, int key) throws IOException {
+        if (plan) {
+            if (key == 1) plan = false;
+            return;
+        }
         if (search != null) {
             if (key == 1) search = null;
             else search.textboxKeyTyped(c, key);
@@ -664,7 +772,7 @@ final class ResearchScreen extends GuiContainer {
     public void handleMouseInput() throws IOException {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
-        if (!plan&&tree && tier == 2 && wheel != 0 && over(5, 44, 156, 142)) {
+        if (!plan && tree && tier == 2 && wheel != 0 && over(5, 44, 156, 142)) {
             double old = zoom;
             zoom = Math.max(.8, Math.min(2, zoom + Math.signum(wheel) * .15));
             panX += (int) ((mx - 83 - panX) * (1 - zoom / old));

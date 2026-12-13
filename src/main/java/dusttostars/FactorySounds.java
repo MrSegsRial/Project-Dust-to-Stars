@@ -100,22 +100,30 @@ public final class FactorySounds {
         if (mc.isGamePaused() || ++clock % 8 != 0) return;
         Map<BlockPos, MachineAudio> nearby = new HashMap<>();
         List<BlockPos> order = new ArrayList<>();
-        for (TileEntity tile : world.loadedTileEntityList) {
-            if (!(tile instanceof SteamMachine.MachineTile
-                    || tile instanceof PrimitiveSteamBoiler.BoilerTile
-                    || tile instanceof Kiln.KilnTile
-                    || tile instanceof ElectricTile
-                    || tile instanceof FactoryBlock.Drive)) continue;
-            BlockPos p = tile.getPos();
-            if (tile.isInvalid()
-                    || listener.getDistanceSqToCenter(p) >= 256
-                    || !world.isBlockLoaded(p)) continue;
-            MachineAudio kind = MachineAudio.active(world.getBlockState(p));
-            if (kind != null) {
-                order.add(p);
-                nearby.put(p, kind);
+        // Only inspect the nine loaded chunks intersecting the audible radius.
+        int cx = listener.getPosition().getX() >> 4, cz = listener.getPosition().getZ() >> 4;
+        for (int x = cx - 1; x <= cx + 1; x++)
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                net.minecraft.world.chunk.Chunk chunk =
+                        world.getChunkProvider().getLoadedChunk(x, z);
+                if (chunk == null) continue;
+                for (TileEntity tile : chunk.getTileEntityMap().values()) {
+                    if (!(tile instanceof SteamMachine.MachineTile
+                            || tile instanceof PrimitiveSteamBoiler.BoilerTile
+                            || tile instanceof Kiln.KilnTile
+                            || tile instanceof ElectricTile
+                            || tile instanceof FactoryBlock.Drive)) continue;
+                    BlockPos p = tile.getPos();
+                    if (tile.isInvalid()
+                            || listener.getDistanceSqToCenter(p) >= 256
+                            || !world.isBlockLoaded(p)) continue;
+                    MachineAudio kind = MachineAudio.active(world.getBlockState(p));
+                    if (kind != null) {
+                        order.add(p);
+                        nearby.put(p, kind);
+                    }
+                }
             }
-        }
         order.sort(Comparator.comparingDouble(listener::getDistanceSqToCenter));
         EnumMap<MachineAudio, Integer> counts = new EnumMap<>(MachineAudio.class);
         Set<BlockPos> chosen = new HashSet<>();

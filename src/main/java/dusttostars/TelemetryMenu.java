@@ -18,7 +18,8 @@ abstract class TelemetryMenu extends Container {
 
     @Override
     public void updateProgressBar(int id, int v) {
-        if(id<0||id>=values.length*4)return; int shift = id % 4 * 16;
+        if (id < 0 || id >= values.length * 4) return;
+        int shift = id % 4 * 16;
         values[id / 4] = values[id / 4] & ~(65535L << shift) | (v & 65535L) << shift;
     }
 }

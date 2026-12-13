@@ -27,6 +27,11 @@ public class FactoryIntegrationTest {
         final Map<BlockPos, TileEntity> tiles = new LinkedHashMap<>();
         long now;
 
+        @Override
+        public long getSeed() {
+            return 0L;
+        }
+
         TestWorld() {
             super(
                     new SaveHandlerMP(),
@@ -68,7 +73,8 @@ public class FactoryIntegrationTest {
                     TileEntity t = s.getBlock().createTileEntity(this, s);
                     t.setWorld(this);
                     t.setPos(p);
-                    tiles.put(p,t);if(t instanceof FactoryBlock.Drive)t.onLoad();
+                    tiles.put(p, t);
+                    if (t instanceof FactoryBlock.Drive) t.onLoad();
                 }
             }
             notifyBlockUpdate(p, old, s, flags);
@@ -81,7 +87,8 @@ public class FactoryIntegrationTest {
 
         void step(int ticks) {
             for (int i = 0; i < ticks; i++) {
-                now++;FactoryWorld.pulse(this);
+                now++;
+                FactoryWorld.pulse(this);
                 for (TileEntity t : tiles.values())
                     if (t instanceof ITickable) ((ITickable) t).update();
             }
@@ -511,7 +518,8 @@ public class FactoryIntegrationTest {
                 assert actual.getValue(FactoryBlock.Nozzle.links[side.getIndex()]) == bend;
                 assert Factory.ITEM_PIPE
                         .getDefaultState()
-                        .getBoundingBox(w, pipe).offset(pipe)
+                        .getBoundingBox(w, pipe)
+                        .offset(pipe)
                         .intersects(new AxisAlignedBB(p).grow(.01));
                 ((FactoryBlock.Crate) w.getTileEntity(crate))
                         .setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT, 8));

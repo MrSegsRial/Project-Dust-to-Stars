@@ -138,8 +138,14 @@ public class ComputerTile extends DiskHost {
     private Stats cached;
     boolean online;
 
-    @Override void diskChanged(){super.diskChanged();cached=null;if(world!=null&&!world.isRemote&&!isInvalid())wake();}
- Stats stats() {
+    @Override
+    void diskChanged() {
+        super.diskChanged();
+        cached = null;
+        if (world != null && !world.isRemote && !isInvalid()) wake();
+    }
+
+    Stats stats() {
         if (cached == null) cached = evaluate();
         return cached;
     }
@@ -160,7 +166,8 @@ public class ComputerTile extends DiskHost {
                                         ? 240
                                         : named(psu, "heavy_psu") ? 480 : 0;
         s.watts =
-                diskWatts+(server() ? 8 : 5)
+                diskWatts
+                        + (server() ? 8 : 5)
                         + (named(cool, "cooling_fan")
                                 ? 2
                                 : named(cool, "tower_cooler")
