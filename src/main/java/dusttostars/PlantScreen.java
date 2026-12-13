@@ -20,7 +20,7 @@ final class PlantScreen extends Workshop {
             if (i == 0) s.append("200 mB feedstock");
             row(s.toString());
         }
-        if(menu.t.combined())row("Refine 500 mB oil > 300 fuel + 200 feed");
+        if (menu.t.combined()) row("Refine 500 mB oil > 300 fuel + 200 feed");
     }
 
     void choose(int i) {
@@ -50,7 +50,7 @@ final class PlantScreen extends Workshop {
         drawRect(2, 2, 206, 203, INK);
         text(
                 new ItemStack(t.getBlockType()).getDisplayName()
-                        + (t.recipes().length==0 ? "" : "  [+]"),
+                        + (t.recipes().length == 0 ? "" : "  [+]"),
                 7,
                 0x7feee9);
         if (!t.tank())
@@ -127,31 +127,32 @@ final class PlantScreen extends Workshop {
                     MINT);
             text("Energy capacity   " + t.power().capacity / 20 + " J", 88, 0xffb5cddd);
         } else if (r == null) {
-            if(t.combined()){
-                drawRect(7,32,201,47,0xff28445a);
-                text("<   Refine crude oil   >",35,GOLD);
-                text("500 oil > 300 fuel + 200 feed",53,MINT);
-                text("Fuel   "+t.fluids[1]+" mB",66,MINT);
-                text("Feed   "+t.fluids[2]+" mB",79,MINT);
-            } else if(t.id().equals("oil_extractor")){
-                text("Deposit depth   "+menu.values[10]+" blocks",35,MINT);
-                text("Remaining   "+menu.values[9]+" mB",49,MINT);
-                text("Rate   250 mB/s rated",63,GOLD);
-                text("Crude   "+t.fluids[0]+" / 8000 mB",77,MINT);
-            } else for (int i = 0; i < 3 && ((Plant.Machine) t.getBlockType()).fluid(); i++) {
-                int y0 = 32 + i * 20;
-                text(
-                        new String[] {"Crude", "Fuel", "Feed"}[i] + "  " + t.fluids[i] + " mB",
-                        y0,
-                        MINT);
-                drawRect(9, y0 + 11, 199, y0 + 15, INK);
-                drawRect(
-                        9,
-                        y0 + 11,
-                        9 + 190 * t.fluids[i] / (t.tank() ? 32000 : 8000),
-                        y0 + 15,
-                        i == 1 ? GOLD : MINT);
-            }
+            if (t.combined()) {
+                drawRect(7, 32, 201, 47, 0xff28445a);
+                text("<   Refine crude oil   >", 35, GOLD);
+                text("500 oil > 300 fuel + 200 feed", 53, MINT);
+                text("Fuel   " + t.fluids[1] + " mB", 66, MINT);
+                text("Feed   " + t.fluids[2] + " mB", 79, MINT);
+            } else if (t.id().equals("oil_extractor")) {
+                text("Deposit depth   " + menu.values[10] + " blocks", 35, MINT);
+                text("Remaining   " + menu.values[9] + " mB", 49, MINT);
+                text("Rate   250 mB/s rated", 63, GOLD);
+                text("Crude   " + t.fluids[0] + " / 8000 mB", 77, MINT);
+            } else
+                for (int i = 0; i < 3 && ((Plant.Machine) t.getBlockType()).fluid(); i++) {
+                    int y0 = 32 + i * 20;
+                    text(
+                            new String[] {"Crude", "Fuel", "Feed"}[i] + "  " + t.fluids[i] + " mB",
+                            y0,
+                            MINT);
+                    drawRect(9, y0 + 11, 199, y0 + 15, INK);
+                    drawRect(
+                            9,
+                            y0 + 11,
+                            9 + 190 * t.fluids[i] / (t.tank() ? 32000 : 8000),
+                            y0 + 15,
+                            i == 1 ? GOLD : MINT);
+                }
             if (!t.tank()) {
                 drawRect(9, 94, 199, 99, EDGE);
                 drawRect(9, 94, 9 + (int) (190 * menu.values[1] / t.duration()), 99, GOLD);
@@ -169,7 +170,8 @@ final class PlantScreen extends Workshop {
                             "Drain buffers",
                             "Add fuel",
                             "Buffer full",
-                            "Storage","Incomplete structure"
+                            "Storage",
+                            "Incomplete structure"
                         }
                         [(int) menu.values[8]];
         text(gate == null ? why : "Lock: " + gate.title, 108, 0xffcc77);
@@ -185,7 +187,8 @@ final class PlantScreen extends Workshop {
         renderHoveredToolTip(x, y);
         if (x >= guiLeft && x < guiLeft + xSize && y >= guiTop && y < guiTop + 31)
             drawHoveringText(
-                    (menu.t.recipes().length>0 ? "Click title to search / " : "") + menu.t.extra(),
+                    (menu.t.recipes().length > 0 ? "Click title to search / " : "")
+                            + menu.t.extra(),
                     x,
                     y);
         Electronics.Recipe r = menu.t.recipe();
@@ -204,7 +207,7 @@ final class PlantScreen extends Workshop {
     @Override
     protected void mouseClicked(int x, int y, int b) throws IOException {
         if (recipeClick(x, y, b)) return;
-        int n = menu.t.recipes().length+(menu.t.combined()?1:0);
+        int n = menu.t.recipes().length + (menu.t.combined() ? 1 : 0);
         if (n > 0 && y - guiTop >= 32 && y - guiTop < 47 && x >= guiLeft && x < guiLeft + xSize) {
             mc.playerController.sendEnchantPacket(
                     menu.windowId, Math.floorMod(menu.t.selected + (x - guiLeft < 70 ? -1 : 1), n));

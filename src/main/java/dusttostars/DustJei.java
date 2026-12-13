@@ -100,15 +100,16 @@ public final class DustJei implements IModPlugin {
         for (int i = 0; i < 3; i++) {
             ItemStack hammer =
                     new ItemStack(DustToStars.HAMMERS[i], 1, OreDictionary.WILDCARD_VALUE);
-            for (String m : DustToStars.PLATE_METALS) if(!m.equals("tungsten"))
-                table.get("manual_anvil")
-                        .add(
-                                new Row(
-                                        "Sneak-use ingot on anvil",
-                                        new int[] {8, 6, 3}[i] + " hammer strikes",
-                                        Collections.singletonList(one(m + "_plate")),
-                                        one(MachineKind.base(m) + "_ingot"),
-                                        hammer));
+            for (String m : DustToStars.PLATE_METALS)
+                if (!m.equals("tungsten"))
+                    table.get("manual_anvil")
+                            .add(
+                                    new Row(
+                                            "Sneak-use ingot on anvil",
+                                            new int[] {8, 6, 3}[i] + " hammer strikes",
+                                            Collections.singletonList(one(m + "_plate")),
+                                            one(MachineKind.base(m) + "_ingot"),
+                                            hammer));
             for (String m : new String[] {"copper", "tin"}) {
                 table.get("hammer_crushing")
                         .add(
@@ -143,7 +144,9 @@ public final class DustJei implements IModPlugin {
         }
         for (Map.Entry<ItemStack, ItemStack> e :
                 FurnaceRecipes.instance().getSmeltingList().entrySet()) {
-            if (MachineParts.refractory(e.getKey())||e.getKey().isEmpty() || e.getValue().isEmpty()) continue;
+            if (MachineParts.refractory(e.getKey())
+                    || e.getKey().isEmpty()
+                    || e.getValue().isEmpty()) continue;
             ItemStack in = e.getKey().copy();
             in.setCount(1);
             table.get("steam_furnace")
@@ -188,16 +191,20 @@ public final class DustJei implements IModPlugin {
                         ItemStack[] inputs = new ItemStack[recipe.inputs.size()];
                         for (int i = 0; i < inputs.length; i++) inputs[i] = recipe.part(i).copy();
                         String detail =
-                                machine.equals("pebf_01")?"3200 W / 30 s":machine.endsWith("chemical_processor")
-                                        ? "200 mB feedstock"
-                                        : machine.equals("electric_ore_washer")
-                                                ? "250 mB water"
-                                                : "320 W";
+                                machine.equals("pebf_01")
+                                        ? "3200 W / 30 s"
+                                        : machine.endsWith("chemical_processor")
+                                                ? "200 mB feedstock"
+                                                : machine.equals("electric_ore_washer")
+                                                        ? "250 mB water"
+                                                        : "320 W";
                         table.get(machine)
                                 .add(
                                         new Row(
                                                 detail,
-                                                Technology.required(recipe.output)!=null?Technology.required(recipe.output).title:Technology.required(machine).title,
+                                                Technology.required(recipe.output) != null
+                                                        ? Technology.required(recipe.output).title
+                                                        : Technology.required(machine).title,
                                                 Collections.singletonList(recipe.product()),
                                                 inputs));
                     }
@@ -268,11 +275,14 @@ public final class DustJei implements IModPlugin {
 
     @Override
     public void register(IModRegistry reg) {
-        if(reg.getJeiHelpers()!=null && reg.getJeiHelpers().getIngredientBlacklist()!=null)
-            for(String id:new String[]{"industrial_ssd","advanced_ssd","primitive_oil_processor"})
+        if (reg.getJeiHelpers() != null && reg.getJeiHelpers().getIngredientBlacklist() != null)
+            for (String id :
+                    new String[] {"industrial_ssd", "advanced_ssd", "primitive_oil_processor"})
                 reg.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(one(id));
-        for(String name:new String[]{"pebf_01","primitive_chemical_processor","oil_extractor","oil_reserve_sensor"})
-            reg.addIngredientInfo(one(name),ItemStack.class,"dusttostars.info."+name);
+        for (String name :
+                new String[] {
+                    "pebf_01", "primitive_chemical_processor", "oil_extractor", "oil_reserve_sensor"
+                }) reg.addIngredientInfo(one(name), ItemStack.class, "dusttostars.info." + name);
         rows().forEach(
                         (key, list) -> {
                             reg.addRecipes(list, uid(key));

@@ -36,8 +36,23 @@ public class JeiIntegrationTest {
         Set<String> keys = new HashSet<>(), registered = new HashSet<>();
         List<Object> transfers = new ArrayList<>();
         IGuiHelper gui = mock(IGuiHelper.class, (n, a) -> null);
+        Set<String> hidden = new HashSet<>(), info = new HashSet<>();
+        IIngredientBlacklist blacklist =
+                mock(
+                        IIngredientBlacklist.class,
+                        (n, a) -> {
+                            if (n.equals("addIngredientToBlacklist"))
+                                hidden.add(
+                                        ((ItemStack) a[0]).getItem().getRegistryName().getPath());
+                            return null;
+                        });
         IJeiHelpers helpers =
-                mock(IJeiHelpers.class, (n, a) -> n.equals("getGuiHelper") ? gui : null);
+                mock(
+                        IJeiHelpers.class,
+                        (n, a) ->
+                                n.equals("getGuiHelper")
+                                        ? gui
+                                        : n.equals("getIngredientBlacklist") ? blacklist : null);
         IRecipeTransferRegistry transfer =
                 mock(
                         IRecipeTransferRegistry.class,
@@ -61,6 +76,8 @@ public class JeiIntegrationTest {
                         (n, a) -> {
                             if (n.equals("getJeiHelpers")) return helpers;
                             if (n.equals("getRecipeTransferRegistry")) return transfer;
+                            if (n.equals("addIngredientInfo"))
+                                info.add(((ItemStack) a[0]).getItem().getRegistryName().getPath());
                             if (n.equals("addRecipes")) {
                                 registered.add((String) a[1]);
                                 List<?> list = (List<?>) a[0];
@@ -82,6 +99,17 @@ public class JeiIntegrationTest {
                             }
                             return null;
                         }));
+        assertEquals(
+                new HashSet<>(
+                        Arrays.asList("industrial_ssd", "advanced_ssd", "primitive_oil_processor")),
+                hidden);
+        assertTrue(
+                info.containsAll(
+                        Arrays.asList(
+                                "primitive_chemical_processor",
+                                "pebf_01",
+                                "oil_extractor",
+                                "oil_reserve_sensor")));
         assertEquals(16 + Plant.machines.size(), keys.size());
         assertEquals(keys, registered);
         assertEquals(1, transfers.size());

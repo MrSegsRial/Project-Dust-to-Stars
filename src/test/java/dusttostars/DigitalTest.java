@@ -84,7 +84,8 @@ public class DigitalTest {
                                                 getClass().getResourceAsStream(path), "UTF-8"))
                                 .getAsJsonObject()
                                 .getAsJsonObject("variants");
-                assertEquals(b instanceof Electrical.Battery || b instanceof Heavy ? 16 : 8, map.size());
+                assertEquals(
+                        b instanceof Electrical.Battery || b instanceof Heavy ? 16 : 8, map.size());
                 new DefaultStateMapper()
                         .putStateModelLocations(b)
                         .forEach(

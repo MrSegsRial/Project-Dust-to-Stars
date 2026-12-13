@@ -74,6 +74,7 @@ public final class FactoryWorld implements IWorldEventListener {
             return;
         FactoryWorld state = worlds.get(event.world);
         if (state != null) {
+            if (state.repairs != null) state.repairs.drain(event.world);
             pulse(event.world);
             state.grid.tick(event.world);
         }
@@ -117,6 +118,7 @@ public final class FactoryWorld implements IWorldEventListener {
         }
     }
 
+    Dismantling repairs;
     private long structures;
     private final Map<Long, Long> regions = new HashMap<>();
 
@@ -207,6 +209,10 @@ public final class FactoryWorld implements IWorldEventListener {
 
     @SubscribeEvent
     public static void chunkLoad(ChunkEvent.Load event) {
+        if (!event.getWorld().isRemote) {
+            ChunkPos at = event.getChunk().getPos();
+            Dismantling.get(event.getWorld()).loaded(ChunkPos.asLong(at.x, at.z));
+        }
         chunk(event);
     }
 

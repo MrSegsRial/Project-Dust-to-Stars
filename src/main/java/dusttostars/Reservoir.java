@@ -78,13 +78,15 @@ public class Reservoir extends WorldSavedData {
     }
 
     // One indexed depth per chunk, shared by the controller and the surface survey.
-    static BlockPos bore(World w,BlockPos p) {
-        if(w.provider.getDimension()!=0 || !w.isBlockLoaded(p))return null;
-        Field f=at(w).fields.get(key(p));
-        BlockPos c=f==null?center(w,p.getX()>>4,p.getZ()>>4):f.center;
-        if(c==null || c.getY()>=p.getY() || !near(p,c))return null;
-        BlockPos tap=new BlockPos(p.getX(),c.getY(),p.getZ());
-        return w.getBlockState(tap).getBlock()==Plant.deposit && access(w,tap,false)?tap:null;
+    static BlockPos bore(World w, BlockPos p) {
+        if (w.provider.getDimension() != 0 || !w.isBlockLoaded(p)) return null;
+        Field f = at(w).fields.get(key(p));
+        BlockPos c = f == null ? center(w, p.getX() >> 4, p.getZ() >> 4) : f.center;
+        if (c == null || c.getY() >= p.getY() || !near(p, c)) return null;
+        BlockPos tap = new BlockPos(p.getX(), c.getY(), p.getZ());
+        return w.getBlockState(tap).getBlock() == Plant.deposit && access(w, tap, false)
+                ? tap
+                : null;
     }
 
     static boolean access(World w, BlockPos p, boolean debit) {
@@ -178,12 +180,15 @@ public class Reservoir extends WorldSavedData {
         }
     }
 
-    static String scan(World w, BlockPos p) {return scan(w,p,false);}
-    static String scan(World w,BlockPos p,boolean precise){
+    static String scan(World w, BlockPos p) {
+        return scan(w, p, false);
+    }
+
+    static String scan(World w, BlockPos p, boolean precise) {
         if (w.provider.getDimension() != 0) return "No petroleum signal here";
         Reservoir r = at(w);
         Field best = null;
-        BlockPos target=null;
+        BlockPos target = null;
         double range = 64;
         for (int x = (p.getX() - 64) >> 4; x <= (p.getX() + 64) >> 4; x++)
             for (int z = (p.getZ() - 64) >> 4; z <= (p.getZ() + 64) >> 4; z++) {
@@ -191,17 +196,22 @@ public class Reservoir extends WorldSavedData {
                 BlockPos c = f == null ? center(w, x, z) : f.center;
                 if (c == null || !w.isBlockLoaded(c) || f != null && f.remaining < 500) continue;
                 double d = Math.hypot(p.getX() - c.getX(), p.getZ() - c.getZ());
-                if (precise ? c.getY()>=p.getY() || d>range+3 : d>range) continue;
+                if (precise ? c.getY() >= p.getY() || d > range + 3 : d > range) continue;
                 boolean found = false;
                 for (int a = -2; a <= 2 && !found; a++)
                     for (int b = -2; b <= 2 && !found; b++) {
                         BlockPos test = c.add(a, 0, b);
-                        if (!near(test,c)||!w.isBlockLoaded(test)||w.getBlockState(test).getBlock()!=Plant.deposit)continue;
-                        if(!precise)found=access(w,test,false);
+                        if (!near(test, c)
+                                || !w.isBlockLoaded(test)
+                                || w.getBlockState(test).getBlock() != Plant.deposit) continue;
+                        if (!precise) found = access(w, test, false);
                         else {
-                            double distance=Math.hypot(test.getX()-p.getX(),test.getZ()-p.getZ());
-                            if(distance<=range && access(w,test,false)){
-                                best=r.fields.get(key(c)); target=test; range=distance;
+                            double distance =
+                                    Math.hypot(test.getX() - p.getX(), test.getZ() - p.getZ());
+                            if (distance <= range && access(w, test, false)) {
+                                best = r.fields.get(key(c));
+                                target = test;
+                                range = distance;
                             }
                         }
                     }
@@ -211,7 +221,15 @@ public class Reservoir extends WorldSavedData {
                 }
             }
         if (best == null) return "No oil within 64 blocks in loaded terrain";
-        if(precise)return (range==0?"Drill here":"Place extractor at X "+target.getX()+" Z "+target.getZ())+"  /  "+(p.getY()-target.getY())+" blocks below scan level  /  "+best.remaining+" mB";
+        if (precise)
+            return (range == 0
+                            ? "Drill here"
+                            : "Place extractor at X " + target.getX() + " Z " + target.getZ())
+                    + "  /  "
+                    + (p.getY() - target.getY())
+                    + " blocks below scan level  /  "
+                    + best.remaining
+                    + " mB";
         int dx = best.center.getX() - p.getX(), dz = best.center.getZ() - p.getZ();
         String direction =
                 range <= 2
@@ -232,14 +250,18 @@ public class Reservoir extends WorldSavedData {
     }
 
     static final class Sensor extends Detector {
-        @Override String read(World w,BlockPos p){
-            
-            return scan(w,p,true);
+        @Override
+        String read(World w, BlockPos p) {
+
+            return scan(w, p, true);
         }
     }
 
     static class Detector extends Item {
-        String read(World w,BlockPos p){return scan(w,p);}
+        String read(World w, BlockPos p) {
+            return scan(w, p);
+        }
+
         Detector() {
             setMaxStackSize(1);
         }

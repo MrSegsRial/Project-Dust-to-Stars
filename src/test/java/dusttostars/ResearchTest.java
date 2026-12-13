@@ -173,10 +173,21 @@ public class ResearchTest {
         assertFalse(station.start(index.get("eight")));
         long[] remaining = station.sd.clone();
         for (Job j : projects) {
-            if(j.id.equals("tungsten")){
+            if (j.id.equals("tungsten")) {
                 assertFalse(station.start(j));
-                String[] parts={"expanded_octal_motherboard","p8_3300","g8_3300","m8_4096","m8_2048","m8_512","m8_4096","heavy_psu","dual_cooler"};
-                for(int i=0;i<parts.length;i++)server.parts.setStackInSlot(i,rig.item(parts[i]));
+                String[] parts = {
+                    "expanded_octal_motherboard",
+                    "p8_3300",
+                    "g8_3300",
+                    "m8_4096",
+                    "m8_2048",
+                    "m8_512",
+                    "m8_4096",
+                    "heavy_psu",
+                    "dual_cooler"
+                };
+                for (int i = 0; i < parts.length; i++)
+                    server.parts.setStackInSlot(i, rig.item(parts[i]));
                 w.advance(2);
             }
             assertTrue(j.id, station.start(j));

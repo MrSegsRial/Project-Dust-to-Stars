@@ -51,14 +51,16 @@ final class PlantMenu extends TelemetryMenu {
 
     @Override
     public boolean enchantItem(EntityPlayer p, int id) {
-        if (!canInteractWith(p) || p.world.isRemote || id < 0 || id >= t.recipes().length+(t.combined()?1:0))
-            return false;
+        if (!canInteractWith(p)
+                || p.world.isRemote
+                || id < 0
+                || id >= t.recipes().length + (t.combined() ? 1 : 0)) return false;
         if (t.selected != id) {
-            if(t.combined()&&t.pending>0){
-                int channel=t.refining()?0:2;
-                if(t.fluids[channel]+t.pending>8000)return false;
-                t.fluids[channel]+=t.pending;
-                t.pending=0;
+            if (t.combined() && t.pending > 0) {
+                int channel = t.refining() ? 0 : 2;
+                if (t.fluids[channel] + t.pending > 8000) return false;
+                t.fluids[channel] += t.pending;
+                t.pending = 0;
             }
             t.selected = id;
             t.progress = 0;
@@ -98,11 +100,13 @@ final class PlantMenu extends TelemetryMenu {
                         ? 1
                         : t.recipe() != null && !t.allowed(t.recipe().output) ? 2 : 0);
         sync(8, t.reason());
-        if(t.id().equals("oil_extractor")){
-            net.minecraft.util.math.BlockPos at=t.tap();
-            Reservoir.Field f=Reservoir.at(t.getWorld()).fields.get(Reservoir.key(at));
-            sync(9,f==null?0:f.remaining);
-            sync(10,f==null?0:t.getPos().getY()-f.center.getY());
+        if (t.id().equals("oil_extractor")) {
+            net.minecraft.util.math.BlockPos at = t.tap();
+            Reservoir.Field f = Reservoir.at(t.getWorld()).fields.get(Reservoir.key(at));
+            if (t.getWorld().getBlockState(at).getBlock() != Plant.deposit
+                    && t.getWorld().getBlockState(at).getBlock() != Reservoir.seep) f = null;
+            sync(9, f == null ? 0 : f.remaining);
+            sync(10, f == null ? 0 : t.getPos().getY() - f.center.getY());
         }
         sync(0, t.selected);
         sync(1, t.progress);

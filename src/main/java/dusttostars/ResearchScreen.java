@@ -46,7 +46,9 @@ final class ResearchScreen extends GuiContainer {
         {170, 106},
         {265, 68},
         {245, 126},
-        {310, 119}, {120, 40},{364,119}
+        {310, 119},
+        {120, 40},
+        {364, 119}
     };
 
     ResearchScreen(ResearchMenu m) {
