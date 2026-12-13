@@ -150,6 +150,8 @@ public final class DustJei implements IModPlugin {
                     .add(steam(MachineKind.FURNACE, new ItemStack[] {in}, e.getValue()));
             table.get("electric_furnace").add(electric(false, in, e.getValue()));
         }
+        table.get("electric_furnace")
+                .add(electric(false, one("dense_steel_plate"), one("industrial_alloy")));
         table.get("electric_furnace").add(electric(false, one("silica_dust"), one("raw_silicon")));
         table.get("electric_furnace")
                 .add(electric(false, one("purified_silicon"), one("silicon_ingot")));

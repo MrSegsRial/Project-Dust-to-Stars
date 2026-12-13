@@ -237,4 +237,20 @@ public class IndustrializationTest {
         pool.free = 511;
         assertEquals(-1, j.eta(pool));
     }
+
+    @Test
+    public void electricFurnaceWaitsForDiscovery() {
+        FactoryWorld.discoveries(w).flags = 0;
+        ElectricTile t = w.machine(p, 3);
+        t.power().energy = t.power().capacity;
+        t.inventory.insertItem(0, rig.item("dense_steel_plate"), false);
+        w.advance(25);
+        assertEquals(0, t.progress);
+        assertEquals(t.power().capacity, t.power().energy);
+        assertFalse(t.inventory.getStackInSlot(0).isEmpty());
+        FactoryWorld.discoveries(w).unlock(Technology.required("industrial_alloy"));
+        w.advance(20 + t.duration());
+        assertSame(Journal.item("industrial_alloy"), t.inventory.getStackInSlot(1).getItem());
+        assertTrue(t.inventory.getStackInSlot(0).isEmpty());
+    }
 }

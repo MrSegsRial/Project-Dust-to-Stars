@@ -30,6 +30,8 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
         if (s.isEmpty()) return ItemStack.EMPTY;
         if (crusher()) return MachineParts.result(MachineKind.CRUSHER, s);
         Item i = s.getItem();
+        if (i == Journal.item("dense_steel_plate"))
+            return new ItemStack(Journal.item("industrial_alloy"));
         if (i == Journal.item("silica_dust")) return new ItemStack(Journal.item("raw_silicon"));
         if (i == Journal.item("purified_silicon"))
             return new ItemStack(Journal.item("silicon_ingot"));
@@ -195,9 +197,27 @@ public class ElectricTile extends TileEntity implements PowerGrid.Endpoint {
                                 <= Math.min(64, out.getMaxStackSize());
     }
 
+    private boolean unlocked() {
+        net.minecraft.util.ResourceLocation id = result.getItem().getRegistryName();
+        if (id == null
+                || !DustToStars.ID.equals(id.getNamespace())
+                || Technology.allows(world, id.getPath(), false)) return true;
+        for (net.minecraft.entity.player.EntityPlayer p : world.playerEntities)
+            if (p.isCreative()
+                    && p.openContainer instanceof PowerMenu
+                    && ((PowerMenu) p.openContainer).tile == this
+                    && p.openContainer.canInteractWith(p)) return true;
+        return false;
+    }
+
     boolean run(PowerGrid grid) {
         if (!ready()) {
             active(false);
+            return false;
+        }
+        if (!unlocked()) {
+            active(false);
+            grid.retry(pos);
             return false;
         }
         Port p = power();
