@@ -1,4 +1,4 @@
-# Project Dust to Stars v0.2.5
+# Project Dust to Stars v0.2.6
 
 Minecraft 1.12.2 · Forge 14.23.5.2847 · Java 8
 
@@ -6,15 +6,23 @@ In Creative mode, look for the Project Dust to Stars tab with the primitive stea
 
 The first three rows group tools and resources, steam equipment, then mechanical parts and steelmaking. Automation blocks and assemblies follow. Below them, items are grouped by metal in processing order. Tungsten is grouped last for late Tier 2. In JEI, search `@dusttostars` to browse the mod. No JEI dependency is required.
 
-## Industrial Renaissance · v0.2.5
+## Heavy Industry · v0.2.6
+
+Research **Underground Oil Surveying** after Petroleum Science. Use the Oil Reserve Sensor on the surface, walk to the indicated X and Z, then scan for **Drill here**. Place the Oil Extractor with the block above it clear. Use the new Primitive Chemical Processor to make fuel, feedstock and polymers.
+
+After 8-bit Hardware Manufacturing, research **Tungsten Metallurgy**. Build the P.E.B.F-01 with 35 Reinforced Casings. Supply 3,200 W for 30 seconds per ore.
+
+- [Changes, migration and tests](CHANGELOG-0.2.6.md)
+- [Furnace construction and recipes](INDUSTRIALIZATION.md#tungsten-metallurgy)
+
 
 Oil is finite in this build, including natural fields from v0.2.4. Use the Oil Detector or look for surface seeps in new terrain. Click machine titles marked **[+]** to browse recipes. The Atlas queue holds eight technology projects.
 
 - [Manufacturing, oil and research handbook](INDUSTRIALIZATION.md)
 - [Changes, fixes, migration and verification checklist](CHANGELOG-0.2.5.md)
-- [72,000-tick performance report and reproduction steps](PERFORMANCE-0.2.5.md)
+- [Previous v0.2.5 performance report and reproduction steps](PERFORMANCE-0.2.5.md)
 
-Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.5.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
+Back up your save. Replace the previous mod on client and server with **dusttostars-0.2.6.jar**. Keep your existing casings, disks and Discovery Atlas progress. Research now takes **5–10 minutes at base speed**. Install a drive with at least 64 free bytes in an online Server before starting an analysis. Explore fresh Overworld chunks for oil.
 
 - [Research and manufacturing handbook](INDUSTRIALIZATION.md) covers every technology, analysis, new recipe and factory connection.
 - [Release notes and test results](CHANGELOG-0.2.4.md) include upgrade checks and limitations.
@@ -280,7 +288,7 @@ Run bronze pipes from a boiler or a completed steam tank controller to any machi
 | Steam Furnace | Smeltable item | Furnace recipe output | 500 mB | 5 s |
 | Ore Washer | Ore + 250 mB water | 3 dusts | 400 mB | 4 s |
 
-The machines process iron, gold, copper, tin, lead, bronze, tungsten and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Crushing tungsten ore now gives a route to tungsten ingots. Make your first steel ingots in the steel smelter.
+The machines process iron, gold, copper, tin, lead, bronze and steel. Bronze and steel have no ore blocks. Smelt each dust into one ingot. Process tungsten ore only in the P.E.B.F-01. Make your first steel ingots in the steel smelter.
 
 The orange arrow shows job progress. The vertical gauge on the left shows the 2,000 mB internal steam reserve. Connected machines draw up to 200 mB per second even while idle, until full. A charged machine can keep working after disconnecting the pipe. Each running machine needs 100 mB per second, the output of one continuously boiling boiler. If steam runs out or the output slot is blocked, progress pauses. Replacing the input with another material resets progress. Each machine has its own working sound. Every completed job releases a white puff and a hiss from the front. Breaking a machine drops its items and loses buffered steam and progress.
 
@@ -383,7 +391,7 @@ A missing casing pauses access without losing steam. Repair the shell to resume.
 
 ## Build
 
-Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.5.jar` in the Minecraft mods folder.
+Run `gradle build` with Gradle 4.9 and Java 8. Install `build/libs/dusttostars-0.2.6.jar` in the Minecraft mods folder.
 
 The build uses the JEI 4.16.1.1013 API at compile time and runs gameplay tests again without it. The API is excluded from the shipped JAR.
 

@@ -1,4 +1,4 @@
-# Research and manufacturing handbook · v0.2.5
+# Research and manufacturing handbook · v0.2.6
 
 ## First shift
 
@@ -60,17 +60,17 @@ SD columns use Material / Engineering / Computational order. Hardware columns li
 | Advanced Power Systems | Precision Engineering, Synthetic Materials | 300 / 150 / 192 | 950 | 384 | 480 | 100 / 120 / 50 |
 | Automated Electronics | Precision Engineering, Synthetic Materials, Advanced Circuit Design | 330 / 240 / 256 | 950 | 512 | 540 | 80 / 140 / 160 |
 | 8-bit Hardware Manufacturing | Foundations of 8-bit Computing, Automated Electronics, Advanced Power Systems | 400 / 320 / 256 | 950 | 512 | 600 | 100 / 160 / 300 |
+| Underground Oil Surveying | Petroleum Science | 160 / 80 / 96 | Any | 192 | 360 | 50 / 70 / 20 |
+| Tungsten Metallurgy | 8-bit Hardware Manufacturing | 1000 / 700 / 512 | 850 | 1024 | 600 | 180 / 200 / 300 |
 
 ## Storage upgrades
 
-All four drives have fixed specifications. Install them in existing Computer, Server and station bays. Each drive adds the following continuous load to its host. Include drive load when sizing power supplies and cooling. Existing FH disks keep their previous specifications. One KB equals 1,024 bytes.
+Existing SSDs retain their stored data and can still be used. SSD manufacturing has been postponed until after mid-Tier 3. Every current project can be completed using HDDs. Both HDD upgrades have fixed specifications. Install them in existing Computer, Server and station bays. Each drive adds the following continuous load to its host. Include drive load when sizing power supplies and cooling. Existing FH disks keep their previous specifications. One KB equals 1,024 bytes.
 
 | Disk | Capacity | Read | Write | Draw |
 |---|---:|---:|---:|---:|
 | Industrial HDD | 16 KB | 2 KB/s | 1 KB/s | 4 W |
 | Advanced HDD | 64 KB | 4 KB/s | 2 KB/s | 6 W |
-| Industrial SSD | 16 KB | 8 KB/s | 4 KB/s | 5 W |
-| Advanced SSD | 32 KB | 16 KB/s | 8 KB/s | 8 W |
 
 ## Network diagnostics
 
@@ -94,18 +94,40 @@ Find stone-hosted deposits at Y 8–33 in new Overworld chunks with ore generati
 
 1. Unlock **Petroleum Science**. Build the Oil Detector on the Electronics Workbench. Right-click to scan loaded terrain within 64 horizontal blocks. Repeat after three seconds. The signal reports a compass sector, horizontal distance, approximate Y and remaining buckets. If the signal says Below, try the column under your feet and the adjacent blocks.
 2. In new terrain, look for dark patches with a blue sheen on exposed grass, dirt or sand. Roughly one in four successful underground generation attempts is eligible for a surface pool. The surface must also be suitable. Pools are solid seep blocks, up to 3×3. They do not flow or fill buckets directly.
-3. Put the extractor above a seep or an underground deposit. A standard field supplies 1,000 buckets. Fields generated with a seep supply 2,000. Each completed batch debits 500 mB. Working several wells shortens the field's lifetime. Connect steel pipes to drain the local buffer.
-4. Natural v0.2.4 deposits use the original seed and coordinates and start with the standard allowance when first detected or tapped. There is no terrain regeneration. Old artificial deposits away from a natural field cannot produce oil. Depleted records persist. Deposit and seep items cannot be placed.
+3. Research **Underground Oil Surveying** after Petroleum Science. At the Electronics Workbench combine an Oil Detector, two Copper Coils, one Data Connector and two Steel Plates. Right-click the Oil Reserve Sensor **on the surface**. It checks for actual buried deposit blocks within 64 horizontal blocks in loaded terrain. It ignores surface seeps. Move to the indicated X and Z, wait three seconds and scan for **Drill here**. The depth is relative to your current feet. Move aside before placing the extractor.
+4. Put the Oil Extractor on the surface in that column. Keep one empty block above it for the beam. You can also use the original direct seep connection. Connect power and fluid pipes at the base. The well needs no tunnel. A standard field supplies 1,000 buckets. Fields generated with a seep supply 2,000. Each completed batch debits 500 mB. Working several wells shortens the field's lifetime. Connect steel pipes to drain the local buffer.
+5. Natural v0.2.4 deposits use the original seed and coordinates and start with the standard allowance when first detected or tapped. There is no terrain regeneration. Old artificial deposits away from a natural field cannot produce oil. Depleted records persist. Deposit and seep items cannot be placed.
 
 Connect the following machines to a shared Steel Fluid Pipe. The three channels stay separate. Each Industrial Fluid Tank buffers 32,000 mB per channel. Provide outlets for both processor products to prevent backpressure. The machines below use 320 W each and take two seconds per batch.
 
 | Machine | Consumes | Produces |
 |---|---|---|
 | Oil Extractor | Power over a deposit | 500 mB crude |
-| Primitive Oil Processor | 500 mB crude | 300 mB industrial fuel and 200 mB feedstock |
-| Chemical Processor | 200 mB feedstock | 4 Plastic or 4 Synthetic Rubber, selected in its menu |
+| Primitive Chemical Processor | 500 mB crude | 300 mB industrial fuel and 200 mB feedstock |
+| Primitive Chemical Processor in synthesis mode or Chemical Processor | 200 mB feedstock | 4 Plastic or 4 Synthetic Rubber, selected in its menu |
+
+Place the Primitive Chemical Processor once in a clear 2 × 2 × 1 space. When you face the machine, its second column extends to your left. Attach cables, fluid pipes and item logistics to the controller at the lower right. Select refining in the menu to split crude. After **Synthetic Materials**, select plastic or rubber in the same menu. Feedstock can come from the local buffer or the connected network. Changing modes returns any reserved fluid to its channel and restarts progress. Drain the industrial fuel so the next batch can fit.
+
+## Tungsten metallurgy
+
+1. Complete **8-bit Hardware Manufacturing**, then **Tungsten Metallurgy**. Use the Electronics Workbench to assemble a **P.E.B.F-01** from 4 Industrial Casings, 4 Precision Bearings, 4 Insulated Coils, 4 Logic Boards, 4 Industrial Cables, 8 Dense Steel Plates and 2 Electric Furnaces.
+2. Build a solid 3 × 4 × 3 structure. Place the controller facing outward in the middle of the bottom front row. Fill the remaining 35 positions, including the core, with Reinforced Casings. The shape forms automatically. Each layer below is a top view with the front at the bottom.
+
+```text
+Base    Layer 2    Layer 3    Roof
+RRR       RRR        RRR      RRR
+RRR       RRR        RRR      RRR
+RCR       RRR        RRR      RRR
+```
+
+3. Connect power and item pipes directly to C. Use Industrial Cable for 3,200 W. A continuous supply of one Industrial Steam Turbine and one fueled Crude Oil Generator gives 3,600 W. Each ore takes 600 ticks at full supply and uses 96,000 J. You can remove a casing to pause and replace it to resume. Keep the controller in place to retain progress.
+4. Feed Tungsten Ore directly. Steam processing, ordinary furnaces, washing and crushing cannot refine it. Existing tungsten dust stays in your save. It has no smelting recipe.
+5. Use the Electric Press for a plate, the Electric Roller for two rods per ingot or one sheet per plate, and the Electric Wire Cutter for two wires per rod. The Industrial Assembly Machine makes one gear from four ingots and a plate. All require Tungsten Metallurgy.
 
 ## Industrial logistics
+
+Hover over cables and pipes for their transfer specifications. Primitive Cable defaults to 400 W per segment and Industrial Cable carries 4,800 W. Primitive Data Cable has no separate bandwidth cap. Check the Data Network Monitor for drive throughput in bytes per second. Fluid flow depends on connected endpoints. Multiple item extractors may share passive pipes and insertion endpoints.
+
 
 Place an Industrial Extraction Pipe against the source inventory. Extend the line with Industrial Item Pipes. Attach an Industrial Insertion Pipe to the destination. Lines accept mixed primitive and industrial segments. Each industrial extractor can send 16 items every ten ticks, up to 32 items/s after priming. Primitive extractors still move at most eight per pulse. The extractor sets the rate. Destination capacity, stack limits and filters may lower it.
 
@@ -126,7 +148,7 @@ Click a machine title marked **[+]** to search by product or ingredient. Scroll 
 | Component Fabricator | 1.5 | Workbench component recipes, including contacts, passives, semiconductors, boards, gates and substrates. Also cuts a wafer into a die |
 | Electronics Assembler | 5 | Rated 4-bit and 8-bit CPUs, GPUs, RAM and motherboards |
 
-The Electric Furnace can also convert one dense steel plate into one Industrial Alloy after Advanced Metallurgy. Steel Fluid Pipes can be made at a crafting table with the same inputs as the workbench. Existing steam recipes remain available.
+The Electric Furnace can also convert one dense steel plate into one Industrial Alloy after Advanced Metallurgy. Steel Fluid Pipes can be made at a crafting table with the same inputs as the workbench. Tungsten processing is exclusive to the electrical machines above.
 
 ## Upgrading a Computer or Server
 
@@ -151,8 +173,6 @@ P8 and G8 models have nominal ratings of 1, 2 and 3.3 MHz or MFLOPS. Manufacturi
 | 1 × Industrial Assembly Machine | Precision Engineering | 1 × Industrial Casing, 2 × Precision Bearing, 2 × Steel Assembly, 2 × Copper Coil, 1 × Primitive Circuit Board, 2 × Industrial Cable |
 | 1 × Industrial HDD | Precision Engineering | 4 × Steel Plate, 1 × Precision Bearing, 2 × Copper Coil, 1 × Primitive Circuit Board, 4 × Copper Contact |
 | 1 × Advanced HDD | Automated Electronics | 4 × Industrial Alloy, 2 × Precision Bearing, 2 × Insulated Coil, 1 × Logic Board, 8 × Copper Contact |
-| 1 × Industrial SSD | Automated Electronics | 2 × Logic Board, 8 × Etched Die, 2 × Chip Casing, 4 × Plastic, 4 × Gold Wire |
-| 1 × Advanced SSD | 8-bit Hardware Manufacturing | 2 × 8-bit Substrate, 16 × Etched Die, 8 × Logic Gate, 4 × Chip Casing, 8 × Plastic, 8 × Gold Wire |
 
 ### Industrial Assembly Machine
 
@@ -196,7 +216,7 @@ Unlock **Precision Engineering** and connect electricity. Each batch uses 320 W 
 | 8 × Steel Fluid Pipe | Petroleum Science | 4 × Steel Plate, 2 × Steel Rod |
 | 1 × Industrial Fluid Tank | Petroleum Science | 6 × Steel Plate, 1 × Reinforced Casing, 2 × Steel Fluid Pipe |
 | 1 × Oil Extractor | Oil Extraction and Processing | 1 × Reinforced Casing, 1 × Bronze Pump, 2 × Steel Gear, 2 × Steel Fluid Pipe, 1 × Industrial Cable |
-| 1 × Primitive Oil Processor | Oil Extraction and Processing | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Copper Coil, 1 × Industrial Cable |
+| 1 × Primitive Chemical Processor | Oil Extraction and Processing | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Copper Coil, 1 × Industrial Cable |
 | 1 × Crude Oil Generator | Oil Extraction and Processing | 1 × Coal Generator, 3 × Steel Fluid Pipe, 2 × Steel Gear, 2 × Copper Coil |
 | 1 × Chemical Processor | Synthetic Materials | 1 × Reinforced Casing, 4 × Steel Fluid Pipe, 2 × Glass, 2 × Copper Coil |
 | 4 × Industrial Alloy | Advanced Metallurgy | 3 × Steel Dust, 1 × Bronze Dust |
