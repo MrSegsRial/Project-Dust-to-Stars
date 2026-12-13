@@ -95,7 +95,7 @@ class ResearchMenu extends TelemetryMenu {
                     anchor.getZ());
             return true;
         }
-        if (id <= 120) return tile.start(decode(id));
+        if(id<0)return tile.reorder(id);if (id <= 120) return tile.start(decode(id));
         if (tile.job == null || encode(tile.job) != values[4]) return false;
         if (id == 121 || id == 122) {
             tile.paused = id == 121;
@@ -133,7 +133,10 @@ class ResearchMenu extends TelemetryMenu {
         sync(16, pool.wired ? 1 : 0);
         sync(17, pool.free);
         sync(18, pool.read);
-        sync(19, pool.write);
+        sync(19,pool.write);
+ for(int i=0;i<ResearchTile.LIMIT;i++)sync(20+i,i<tile.queue.size()?encode(tile.queue.get(i)):0);
+ sync(28,tile.job==null||tile.status!=State.RUN?0:tile.job.speed(pool,tile.work));
+ sync(29,tile.job==null?0:tile.job.remaining(pool,tile.work));sync(30,tile.diskWatts);sync(31,tile.job==null?0:tile.job.stage(tile.work));
     }
 
     DataBus.Pool snapshot() {

@@ -108,14 +108,43 @@ final class ResearchScreen extends GuiContainer {
         GlStateManager.disableDepth();
     }
 
-    void frame() {
+    boolean plan;
+ String unlocks(Job j){
+ java.util.StringJoiner list=new java.util.StringJoiner(", ");
+ Technology.gates.forEach((id,key)->{if(key.equals(j.id))list.add(new ItemStack(Journal.item(id)).getDisplayName());});return list.toString();
+ }
+ void schedule(){
+ GlStateManager.pushMatrix();GlStateManager.translate(guiLeft,guiTop,0);GlStateManager.disableLighting();GlStateManager.disableDepth();
+ rect(0,0,316,232,INK);label("RESEARCH QUEUE",9,9,CYAN);button("Back",254,5,54,true);
+ Job j=projects.get(selected);
+ fit(j.title,10,29,212,WHITE);button("+ Add",236,25,72,(v[3]&j.bit)==0&&running()!=j&&v[27]==0);
+ String award=unlocks(j);fit("Unlocks   "+award,10,43,296,GOLD);if(over(8,40,300,14))hint=award;
+ for(int i=0;i<8;i++){
+ int y=57+i*16;Job q=ResearchMenu.decode((int)v[20+i]);rect(7,y,301,15,i%2==0?PANEL:0xff1d3245);
+ label(""+(i+1),11,y+3,DIM);if(q==null)continue;
+ State st=check(q);fit(q.title,24,y+3,133,WHITE);fit(st==State.RUN?"Ready":st.text,160,y+3,77,st==State.RUN?GREEN:GOLD);
+ button("^",241,y,20,i>0);button("v",263,y,20,i<7&&v[21+i]!=0);button("x",285,y,20,true);
+ if(over(8,y,228,15))hint=q.title+" / "+timing(q)+" / "+unlocks(q);
+ }
+ if(running()==null){label("Choose a project in the Atlas, then add it here.",10,192,DIM);label("The first eligible project starts automatically.",10,206,CYAN);}
+ else{
+ Job a=running();int s=(int)v[31];long rate=v[28];
+ fit(a.title+"  /  "+STAGES[s]+"  /  "+Units.number(rate/100d)+"x",10,190,296,WHITE);
+ fit("Base "+a.seconds+"s   ETA "+(v[29]<0||rate==0?"paused":v[29]+"s left")+"   "+State.values()[(int)v[6]].text,10,203,296,CYAN);
+ long cpu=s==1?25:s==3?50:100;
+ String bottleneck=s==1&&v[19]*200/a.ram<=rate?"Write limited":s==3&&v[18]*100/a.ram<=rate?"Read limited":"Compute";
+ fit(rate==0?"Waiting for resources":"Stage mix   CPU "+cpu+"%   GPU "+(100-cpu)+"%   /   "+bottleneck,10,216,296,GOLD);
+ }
+ GlStateManager.popMatrix();GlStateManager.enableDepth();if(hint!=null)drawHoveringText(hint,guiLeft+mx,guiTop+my);
+ }
+ void frame() {
         rect(0, 0, 316, 232, 0xffa4b9c8);
         rect(1, 1, 314, 230, INK);
         rect(4, 4, 308, 17, PANEL);
         rect(5, 5, 2, 15, CYAN);
-        label(tree ? "DISCOVERY   /   ATLAS" : "Central Research Station", 11, 9, WHITE);
-        if (menu.terminal != null) label("LINK", 163, 9, GREEN);
-        button("HDD", 197, 5, 35, true);
+        fit(tree?"DISCOVERY / ATLAS":menu.terminal==null?"Research Station":"Remote Research",11,9,134,WHITE);
+        button("Queue",150,5,44,true);
+        button("Disk", 197, 5, 35, true);
         button(tree ? "Laboratory" : "Tech tree", 235, 5, 75, true);
     }
 
@@ -124,7 +153,7 @@ final class ResearchScreen extends GuiContainer {
         State state = State.values()[(int) v[6]];
         fit(j == null ? "No active job" : j.title, x, y, width, WHITE);
         if (j != null) {
-            String stage = j.analysis() ? "Sample analysis" : STAGES[(int) Math.min(3, v[5] / 250)];
+            String stage=STAGES[(int)v[31]];
             fit(stage, x, y + 12, width - 30, PURPLE);
             right(v[5] / 10 + "%", x + width, y + 12, CYAN);
         }
@@ -190,7 +219,7 @@ final class ResearchScreen extends GuiContainer {
                         WHITE);
                 y += 10;
             }
-            fit("40 W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
+            fit((40+v[30])+" W   /   " + j.space() + " B disk", 158, 112, 145, CYAN);
             fit(j.cpu + " kHz   " + j.gpu + " KFLOPS", 158, 126, 145, DIM);
             fit(
                     j.ram + " B RAM   " + (j.latency > 0 ? j.latency + " ns max" : "Any delay"),
@@ -394,7 +423,7 @@ final class ResearchScreen extends GuiContainer {
         if (tier == 2) {
             Job j = projects.get(selected);
             State s = check(j);
-            fit(j.title, 171, 49, 134, WHITE);
+            fit(j.title,171,49,134,WHITE);if(over(169,46,138,13))hint="Unlocks "+unlocks(j);
             fit(
                     s == State.DONE
                             ? "Completed"
@@ -485,7 +514,7 @@ final class ResearchScreen extends GuiContainer {
                 else selected = projects.indexOf(last);
             }
         }
-        drawDefaultBackground();
+        drawDefaultBackground();if(plan){schedule();return;}
         if (search != null) {
             browser();
             return;
@@ -510,7 +539,17 @@ final class ResearchScreen extends GuiContainer {
     protected void mouseClicked(int x, int y, int b) throws IOException {
         mx = x - guiLeft;
         my = y - guiTop;
-        if (search != null) {
+ if(plan){
+ if(over(254,5,54,15))plan=false;
+ else if(over(236,25,72,15))action(-1-selected);
+ else if(over(8,57,298,128)){
+ int i=(my-57)/16;Job q=ResearchMenu.decode((int)v[20+i]);
+ if(q!=null){if(mx<241)selected=projects.indexOf(q);else action(-(mx>=285?61:mx>=263?81:71)-i);}
+ }
+ return;
+ }
+ if(search==null&&over(150,5,44,15)&&mc.player.inventory.getItemStack().isEmpty()){plan=true;dragging=false;return;}
+ if (search != null) {
             if (my < 22) {
                 search = null;
                 return;
@@ -584,7 +623,7 @@ final class ResearchScreen extends GuiContainer {
     }
 
     @Override
-    protected void keyTyped(char c, int key) throws IOException {
+    protected void keyTyped(char c, int key) throws IOException {if(plan){if(key==1)plan=false;return;}
         if (search != null) {
             if (key == 1) search = null;
             else search.textboxKeyTyped(c, key);
@@ -625,7 +664,7 @@ final class ResearchScreen extends GuiContainer {
     public void handleMouseInput() throws IOException {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
-        if (tree && tier == 2 && wheel != 0 && over(5, 44, 156, 142)) {
+        if (!plan&&tree && tier == 2 && wheel != 0 && over(5, 44, 156, 142)) {
             double old = zoom;
             zoom = Math.max(.8, Math.min(2, zoom + Math.signum(wheel) * .15));
             panX += (int) ((mx - 83 - panX) * (1 - zoom / old));

@@ -78,7 +78,7 @@ final class Research {
         RUN("Running"),
         PAUSED("Paused"),
         POWER("No station power"),
-        GRID("Need 40 W"),
+        GRID("Need more power"),
         SERVER("No online server"),
         CPU("More CPU required"),
         GPU("More GPU required"),
@@ -118,15 +118,15 @@ final class Research {
                             .contains(query.toLowerCase(Locale.ROOT));
         }
 
-        int eta(DataBus.Pool p) {
+        int eta(DataBus.Pool p){return remaining(p,0);} int remaining(DataBus.Pool p,long work){
             if (p.online == 0
                     || p.cpu < cpu * 100L
                     || p.gpu < gpu * 100L
                     || p.bytes < ram
                     || p.free < space()
                     || latency > 0 && p.latency > latency * 100L) return -1;
-            long ticks = 0, work = 0;
-            for (int i = 1; i <= 4; i++) {
+            long ticks=0;
+            for(int i=stage(work)+1;i<=4;i++) {
                 long rate = speed(p, work);
                 long n = (total() * i / 4 - work + rate - 1) / rate;
                 work += n * rate;
