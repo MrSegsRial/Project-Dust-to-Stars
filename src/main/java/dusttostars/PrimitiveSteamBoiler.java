@@ -68,6 +68,7 @@ public class PrimitiveSteamBoiler extends BlockHorizontal {
     }
 
     static void registerSteam() {
+        Petroleum.register();
         if (!FluidRegistry.isFluidRegistered("steam")) {
             FluidRegistry.registerFluid(new Fluid("steam", new ResourceLocation("blocks/water_still"),
                     new ResourceLocation("blocks/water_flow")).setGaseous(true).setDensity(-100)

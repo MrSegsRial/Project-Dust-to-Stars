@@ -1,0 +1,87 @@
+package dusttostars;
+
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fluids.*;
+import net.minecraftforge.fluids.capability.*;
+import java.util.*;
+
+/** The first three indices are the v0.2.4-6 save format. Industrial fuel and gasoline have identical energy. */
+final class Petroleum {
+ static final int CRUDE=0,GAS=1,FEED=2,HOT=3,DIESEL=4,PLUS=5,HEAVY=6,COUNT=7;
+ static final String[] names={"Crude Oil","Gasoline","Chemical Feedstock","Heated Crude Oil","Diesel","Performance Gas Fuel","Performance Diesel Fuel"};
+ static final int[] colors={0x76503a,0xf3bd54,0x44cbbe,0xf47334,0xb4c95a,0xf494cb,0xaba2fa};
+ static final Fluid[] fluids=new Fluid[COUNT];
+ static final String A="crude_oil_generator",B="diesel_generator",BOILER="industrial_boiler",PUMP="industrial_pump",TOWER="heating_tower",REFINERY="oil_refinery",MIXER="chemical_mixer";
+ static void register(){
+  for(int i=0;i<COUNT;i++){
+   String key="dusttostars_"+names[i].toLowerCase(Locale.ROOT).replace(' ','_');
+   if(!FluidRegistry.isFluidRegistered(key))
+    FluidRegistry.registerFluid(new Fluid(key,new ResourceLocation("blocks/water_still"),new ResourceLocation("blocks/water_flow")).setColor(0xff000000|colors[i]));
+   fluids[i]=FluidRegistry.getFluid(key);
+  }
+ }
+ enum Family {GASOLINE, DIESEL}
+ enum Fuel {
+  PETROL(GAS,60000,Family.GASOLINE), OIL(DIESEL,150000,Family.DIESEL),
+  BOOST(PLUS,90000,Family.GASOLINE), PREMIUM(HEAVY,225000,Family.DIESEL);
+  final int channel,joules;
+  final Family family;
+  Fuel(int c,int j,Family f){channel=c;joules=j;family=f;}
+  boolean accepts(String machine){return BOILER.equals(machine)||(family==Family.GASOLINE?A:B).equals(machine);}
+  long units(int mb){return (long)joules*mb*PowerGrid.HZ/1000;}
+  String tooltip(){return names[channel]+"  /  "+joules+" J per bucket  /  "+(family==Family.GASOLINE?"01A":"01B")+" + boiler";}
+ }
+ static final Fuel[] fuels=Fuel.values();
+ static Fuel fuel(int c){for(Fuel f:fuels)if(f.channel==c)return f;return null;}
+ static boolean engine(String id){return id.equals(A)||id.equals(B);}
+ static boolean special(String id){return id.equals(BOILER)||id.equals(TOWER)||id.equals(PUMP)||id.equals(REFINERY)||id.equals(MIXER);}
+ static int watts(String id){
+  switch(id){
+   case A:return 1200;
+   case B:return 1800;
+   case PUMP:return 160;
+   case TOWER:return 700;
+   case REFINERY:return 800;
+   case MIXER:return 4000;
+   case BOILER:return 1; // excluded from electrical routing
+   case "coal_generator":return 600;
+   case "industrial_steam_turbine":return 2400;
+   case "pebf_01":return 3200;
+   default:return 320;
+  }
+ }
+
+ // The metal tank bridges the internal, cached channel network to Forge fluid automation.
+ static final class Tank implements IFluidHandler {
+  final Plant t;
+  Tank(Plant t){this.t=t;}
+  public IFluidTankProperties[] getTankProperties(){
+   IFluidTankProperties[] a=new IFluidTankProperties[COUNT];
+   for(int i=0;i<COUNT;i++)a[i]=new FluidTankProperties(t.fluids[i]==0?null:new FluidStack(fluids[i],t.fluids[i]),32000);
+   return a;
+  }
+  boolean ready(){return t.getWorld()!=null&&!t.getWorld().isRemote&&!t.isInvalid()&&t.allowed(t.id());}
+  public int fill(FluidStack s,boolean commit){
+   if(!ready()||s==null||s.amount<=0||s.tag!=null)return 0;
+   for(int i=0;i<COUNT;i++)if(s.getFluid()==fluids[i]){
+     int n=Math.min(s.amount,32000-t.fluids[i]);
+     if(commit&&n>0){t.fluids[i]+=n;t.indicate();t.markDirty();}
+     return n;
+   }
+   return 0;
+  }
+  public FluidStack drain(FluidStack s,boolean commit){
+   if(!ready()||s==null||s.amount<=0||s.tag!=null)return null;
+   for(int i=0;i<COUNT;i++)if(s.getFluid()==fluids[i]&&t.fluids[i]>0){
+    int n=Math.min(s.amount,t.fluids[i]);
+    if(commit){t.fluids[i]-=n;t.indicate();t.markDirty();}
+    return new FluidStack(fluids[i],n);
+   }
+   return null;
+  }
+  public FluidStack drain(int n,boolean commit){
+   for(int i=0;i<COUNT;i++)if(t.fluids[i]>0)return drain(new FluidStack(fluids[i],n),commit);
+   return null;
+  }
+ }
+}
