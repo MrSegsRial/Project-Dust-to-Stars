@@ -1,0 +1,23 @@
+{
+  "parent": "dusttostars:under_pressure",
+  "display": {
+    "icon": {
+      "item": "dusttostars:steam_press"
+    },
+    "title": {
+      "text": "The End of Manual Labor"
+    },
+    "description": {
+      "text": "Complete a steam machine job."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

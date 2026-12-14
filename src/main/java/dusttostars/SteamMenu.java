@@ -135,6 +135,7 @@ final class SteamMenu extends AbstractContainerMenu {
         else if (id == 2) for (int i = 0; i < 9; i++) unit.rules.setStackInSlot(i, ItemStack.EMPTY);
         else return false;
         unit.setChanged();
+        if (!unit.receiver) unit.wake();
         broadcastChanges();
         return true;
     }

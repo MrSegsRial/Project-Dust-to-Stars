@@ -1,12 +1,12 @@
 # Project Dust to Stars · The Great Port
 
-**0.3.0A development checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
+**0.3.0B · Steam Age source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
 
-Use a fresh test world. This branch has the first survival path through bronze assembly. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
+Use a fresh test world. This branch has survival progression through the Steam Revolution Assembly. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
 
 ## First test run
 
-Download the [0.3.0A development artifact](https://github.com/MrSegsRial/Project-Dust-to-Stars/actions/runs/49293464508/artifacts/16755150016) from Actions, extract `dusttostars-0.3.0A.jar` and place it in a clean Forge 47.3.0 mods folder. No other mods are required.
+This checkpoint is source-only. The previous 0.3.0A artifact lacks the Steam Age changes. Use the development client task below to play locally.
 
 1. Craft a stone hammer with cobblestone in the first and third columns of the top two rows and three sticks down the center. Upgrade with iron ingots or diamonds in place of cobblestone.
 2. Use the hammer on vanilla copper ore or deepslate copper ore and on Dust to Stars tin ore. Each block yields 1–3 dust with 50%, 40% and 10% odds. A pickaxe preserves normal ore drops. You can also combine an ingot with the hammer in a crafting grid for one dust at four durability per craft.
@@ -16,25 +16,58 @@ Download the [0.3.0A development artifact](https://github.com/MrSegsRial/Project
 
 Tin, lead, tungsten and sulfur use biome modifiers in new Overworld stone. Veins start at Y 5–48, 5–32, 5–16 and 8–48 respectively. Copper uses vanilla placement. Tin and lead ore can be smelted. Tungsten and sulfur are reserved for their later machines.
 
-## Build and verify
+## Building the first steam line
 
-Run with a Java 17 JDK. On Windows use gradlew.bat.
+Surround a furnace with eight bronze plates. Put a bronze pump above a water source and join it to the boiler with bronze pipes, or right-click the boiler with a water bucket. Load solid fuel in up to three slots and empty ash from the separate output. Three burners warm it faster. At 100 °C and above one burner sustains 100 mB/s of steam using 10 mB/s of water. Maximum heat is 200 °C. The water and steam capacities are 4,000 and 8,000 mB.
+
+Run bronze pipe to a steam machine. Steam and water share the line. Right-click a valve to switch both. A charged processor holds 2,000 mB, accepts up to 200 mB/s from the line and uses 100 mB/s while working. A blocked output pauses the job. Full idle processors wake on inventory changes. No machine screen needs to stay open.
+
+| Machine | Input → output | Duration |
+|---|---|---:|
+| Press | Ingot → plate | 2 s |
+| Crusher | Ore or raw metal → 2 dust, ingot → 1 dust | 3 s |
+| Roller | Ingot → 2 rods, plate → sheet | 2 s |
+| Wire cutter | Rod → 2 wires | 1 s |
+| Mixer | 3 copper dust + tin dust → 4 bronze dust | 4 s |
+| Compressor | 4 matching iron or steel plates → dense plate | 5 s |
+| Steam furnace | A furnace input → its smelting result | 5 s |
+| Ore washer | Ore or raw metal + 250 mB water → 3 dust | 4 s |
+
+Use seven tank casings plus one controller for a solid 2×2×2 tank (64,000 mB), or 25 casings and one controller for a hollow 3×3×3 tank (256,000 mB). Do not join the walls of neighboring tanks. Each tank accepts a single Forge fluid at a time. Only plain steam feeds bronze steam consumers.
+
+## Coke, steel and automation
+
+Build a hollow 3×3×3 cube with the controller in the middle of the front wall. Use 25 blocks of the specified wall material and leave the center empty.
+
+| Controller | Walls | Batch |
+|---|---|---|
+| Coke oven | Bricks | 1 coal → coke and coke residue in 15 s |
+| Steel smelter | Refractory bricks | 1 iron ingot + 1 coke → 1 steel ingot in 30 s |
+| Improved steel smelter | Reinforced casings | 4 iron ingots + 4 coke → 4 steel ingots in 30 s |
+
+Crush stone or cobblestone and coal separately. Combine crushed stone, coal dust and a clay ball to get four fireclay. Smelt fireclay to make refractory bricks. Craft the Steam Revolution Assembly with two steel assemblies, two mechanical bearings, two copper coils, a valve, a steel rotor and a reinforced casing.
+
+Place extraction against a source crate or machine. Connect primitive item pipe to insertion at the destination. Each extractor moves up to eight items per half-second. For sorting, replace an endpoint with a filter. Click inventory items to copy rules and click samples to remove them. Switch between allow and block, or change direction once the buffer is empty. Connect hatches outside a complete kiln wall. Conveyors move cargo in the direction you face during placement. The crate holds 54 stacks.
+
+## Verify without packaging
+
+Use a Java 17 JDK and Python 3.9+. On Windows use gradlew.bat. The headless server and source checks do not package a mod JAR.
 
 ```sh
-./gradlew build runGameTestServer -x downloadAssets
-python3 tools/check_port.py build/libs/dusttostars-0.3.0A.jar
-./gradlew runClient
+./gradlew classes runGameTestServer -x downloadAssets -x jar -x reobfJar
+python3 tools/check_port.py src/main/resources
 ```
 
-The GameTest suite exercises actual recipe lookup, hammer loot, normal pickaxe drops, crafting wear, placed feature registration, anvil NBT and assembly output. The package check covers model references, 16×16 textures, translations and exclusion of test fixtures. Manual checks still include multiplayer interactions, natural vein distribution, creative tab appearance and performance on integrated graphics.
+For visual checks, run `./gradlew runClient -x jar -x reobfJar`. Check machine fronts, running lamps, six-direction pipe connections, fluid sprites, filter controls and GUI scales. The design targets an i7-7700HQ, 16 GB RAM and Intel HD 630 at minimum, with GTX 1050 as the graphics ceiling. These targets have not been benchmarked on the laptops.
 
 ## Remaining migration
 
-* **Steam** — boiler, water, cached transport, machines, steelmaking, automation and their interfaces.
 * **Industrial** — power, petroleum, fabrication, universal tanks and quarry operation.
 * **Computing** — rated parts, data networks, servers, research, Atlas progression and JEI integration.
 * **Integration** — port the relevant regressions, exercise a dedicated server and client, then benchmark the combined system.
 
 The [legacy sources and handbook](legacy/1.12.2/) are reference material excluded from the Java 17 build. No Tier 3 content is included.
 
-[Forge GameTests and stress results](PORT-TESTS.md)
+[Earlier Foundations GameTests and stress results](PORT-TESTS.md)
+
+[Steam Age test results and remaining client checks](STEAM-TESTS.md)

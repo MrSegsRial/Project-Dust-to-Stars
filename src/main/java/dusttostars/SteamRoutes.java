@@ -58,6 +58,7 @@ public final class SteamRoutes {
 
     @SubscribeEvent
     public static void boundary(ChunkEvent e) {
+        if (!(e instanceof ChunkEvent.Load || e instanceof ChunkEvent.Unload)) return;
         if (e.getLevel() instanceof Level w && !w.isClientSide && w.getServer().isSameThread()) {
             SteamRoutes g = grids.get(w);
             if (g != null) g.invalidate(e.getChunk().getPos().toLong());

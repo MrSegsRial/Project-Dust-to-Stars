@@ -96,6 +96,18 @@ final class SteamBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void setPlacedBy(
+            Level w,
+            BlockPos p,
+            BlockState state,
+            net.minecraft.world.entity.LivingEntity owner,
+            ItemStack stack) {
+        if (!w.isClientSide
+                && owner instanceof Player player
+                && w.getBlockEntity(p) instanceof SteamUnit unit) unit.operate(player);
+    }
+
+    @Override
     public void tick(BlockState state, ServerLevel level, BlockPos p, RandomSource random) {
         if (level.getBlockEntity(p) instanceof SteamUnit u) u.work();
     }
@@ -119,6 +131,7 @@ final class SteamBlock extends BaseEntityBlock {
         if (!level.isClientSide
                 && player instanceof ServerPlayer user
                 && level.getBlockEntity(p) instanceof SteamUnit u) {
+            u.operate(user);
             ItemStack stack = player.getItemInHand(hand);
             if (kind.water() && stack.is(Items.WATER_BUCKET)) {
                 if (u.fillWater(1000, true) == 1000) {

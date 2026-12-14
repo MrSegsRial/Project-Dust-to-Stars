@@ -65,6 +65,21 @@ public class SteamTest {
         long initial = grid.builds;
         SteamRoutes.pump(pump);
         t.assertTrue(grid.builds == initial && b.boiler.water == 1000, "Lost cached water route");
+        BlockPos pos = t.absolutePos(P.east(2));
+        var valve = block("bronze_valve");
+        var player = t.makeMockPlayer();
+        for (int i = 0; i < 2; i++) {
+            valve.use(
+                    t.getLevel().getBlockState(pos),
+                    t.getLevel(),
+                    pos,
+                    player,
+                    net.minecraft.world.InteractionHand.MAIN_HAND,
+                    null);
+            SteamRoutes.pump(pump);
+            t.assertTrue(b.boiler.water == (i == 0 ? 1000 : 1500), "Valve flow");
+        }
+        b.boiler.water = 1000;
         t.setBlock(P.east(), Blocks.AIR);
         SteamRoutes.pump(pump);
         t.assertTrue(b.boiler.water == 1000, "Broken line delivered water");
@@ -188,6 +203,127 @@ public class SteamTest {
                             && m.cycle.steam == 2000 - k.machine.ticks * 5,
                     "Machine failed " + k);
         }
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ash(GameTestHelper t) {
+        SteamUnit b = put(t, P, BOILER);
+        var io = new SteamFluids(b);
+        t.assertTrue(
+                io.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.SIMULATE) == 1000
+                        && b.boiler.water == 0,
+                "Simulation consumed water");
+        io.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
+        for (int i = 0; i < 3; i++) b.ports.insertItem(i, new ItemStack(Items.STICK), false);
+        for (int i = 0; i < 4; i++) b.boil();
+        t.assertTrue(b.boiler.heat == 38, "Three burners");
+        var save = b.saveWithoutMetadata();
+        b.load(save);
+        b.boil();
+        t.assertTrue(b.stack(3).is(item("ash")) && b.stack(3).getCount() == 3, "Ash output");
+        t.assertTrue(
+                b.ports.insertItem(3, new ItemStack(Items.COAL), false).getCount() == 1,
+                "Fuel in output");
+        b.slots.setStackInSlot(3, new ItemStack(item("ash"), 64));
+        b.slots.setStackInSlot(0, new ItemStack(Items.COAL));
+        t.assertTrue(!b.boil() && b.stack(0).getCount() == 1, "Full ash slot consumed fuel");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void belts(GameTestHelper t) {
+        var source = put(t, P, CRATE);
+        var a = put(t, P.east(), BELT);
+        t.setBlock(P.east(), a.getBlockState().setValue(SteamBlock.FACE, Direction.EAST));
+        var b = put(t, P.east(2), BELT);
+        t.setBlock(P.east(2), b.getBlockState().setValue(SteamBlock.FACE, Direction.SOUTH));
+        var target = put(t, P.east(2).south(), CRATE);
+        source.slots.setStackInSlot(0, new ItemStack(Items.GOLD_INGOT, 9));
+        SteamRoutes.move(a);
+        b.load(b.saveWithoutMetadata());
+        SteamRoutes.move(b);
+        t.assertTrue(
+                target.stack(0).getCount() == 8
+                        && source.stack(0).getCount() == 1
+                        && b.stack(0).isEmpty(),
+                "Conveyor turn");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 110)
+    public static void waking(GameTestHelper t) {
+        var m = put(t, P, PRESS);
+        m.cycle.steam = 2000;
+        t.runAfterDelay(
+                5,
+                () -> {
+                    t.assertTrue(
+                            !t.getLevel()
+                                    .getBlockTicks()
+                                    .hasScheduledTick(
+                                            m.getBlockPos(), m.getBlockState().getBlock()),
+                            "Charged empty machine still ticking");
+                    m.ports.insertItem(0, new ItemStack(Items.IRON_INGOT), false);
+                });
+        t.runAfterDelay(
+                55,
+                () -> {
+                    t.assertTrue(
+                            m.stack(2).is(item("iron_plate")) && m.cycle.steam == 1800,
+                            "Did not wake on insert");
+                    t.succeed();
+                });
+    }
+
+    @GameTest(template = "empty")
+    public static void cokeAndSteel(GameTestHelper t) {
+        var front = P.east();
+        var center = front.south();
+        for (Kind kind : List.of(COKE, STEEL)) {
+            var mat = kind == COKE ? Blocks.BRICKS : block("refractory_bricks");
+            for (var q : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1)))
+                t.setBlock(q, q.equals(center) ? Blocks.AIR : mat);
+            var k = put(t, front, kind);
+            k.slots.setStackInSlot(0, new ItemStack(kind == COKE ? Items.COAL : Items.IRON_INGOT));
+            if (kind == STEEL) k.slots.setStackInSlot(1, partStack("coke"));
+            for (int i = 0; i < (kind == COKE ? 300 : 600); i++) k.fire();
+            t.assertTrue(
+                    k.stack(2).is(item(kind == COKE ? "coke" : "steel_ingot"))
+                            && k.stack(0).isEmpty(),
+                    "Kiln product " + kind);
+            if (kind == COKE) t.assertTrue(k.stack(3).is(item("coke_residue")), "Missing residue");
+        }
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void filterMenu(GameTestHelper t) {
+        var player = t.makeMockPlayer();
+        var f = put(t, P, FILTER);
+        player.setPos(f.getBlockPos().getCenter());
+        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 21));
+        var menu = new SteamMenu(2, player.getInventory(), f);
+        menu.clicked(9, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        t.assertTrue(
+                player.getInventory().getItem(9).getCount() == 21
+                        && f.rules.getStackInSlot(0).getCount() == 1
+                        && !f.accepts(new ItemStack(Items.COAL)),
+                "Filter copied an actual item");
+        t.assertTrue(
+                menu.clickMenuButton(player, 0) && menu.clickMenuButton(player, 1),
+                "Cannot switch filter mode");
+        f.load(f.saveWithoutMetadata());
+        t.assertTrue(
+                f.receiver
+                        && f.deny
+                        && f.accepts(new ItemStack(Items.COAL))
+                        && !f.accepts(new ItemStack(Items.DIAMOND)),
+                "Rule persistence");
+        menu.clicked(0, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        t.assertTrue(
+                f.rules.getStackInSlot(0).isEmpty() && menu.getCarried().isEmpty(),
+                "Ghost escaped");
         t.succeed();
     }
 }

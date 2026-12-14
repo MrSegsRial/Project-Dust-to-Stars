@@ -55,7 +55,29 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     private long[] chunks, versions;
     private boolean processing;
     private ItemStack lastInput = ItemStack.EMPTY, product = ItemStack.EMPTY;
-    private SmeltingRecipe smelt;
+    private UUID operator;
+    private int awarded;
+    private ItemStack kilnProduct, residue;
+
+    void operate(Player player) {
+        if ((kind == BOILER || kind.kiln() || kind.machine != null)
+                && !player.getUUID().equals(operator)) {
+            operator = player.getUUID();
+            awarded = 0;
+            setChanged();
+        }
+    }
+
+    private void complete(String id, int bit) {
+        if (operator == null || (awarded & bit) != 0 || !(level instanceof ServerLevel server))
+            return;
+        var player = server.getServer().getPlayerList().getPlayer(operator);
+        if (player != null) {
+            Milestones.award(player, id);
+            awarded |= bit;
+        }
+    }
+
     private static final String[] WALL = {"refractory_bricks", "reinforced_casing"};
 
     SteamUnit(BlockPos p, BlockState s) {
@@ -72,7 +94,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                     protected void onContentsChanged(int i) {
                         if (level == null || level.isClientSide) return;
                         setChanged();
-                        if (!processing && !kind.passive() && kind.machine != null) wake();
+                        if (!processing && (kind.machine != null || kind.kiln() || kind == BOILER))
+                            wake();
                     }
                 };
         ports =
@@ -211,7 +234,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         if (n > 0 && !simulate) {
             boiler.water += n;
             setChanged();
-            if (kind == WASHER) wake();
+            wake();
         }
         return n;
     }
@@ -317,14 +340,27 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (kind == BOILER) active = boil();
-            else if (kind == PUMP) SteamRoutes.pump(this);
+            if (kind == BOILER) {
+                if (now < nextService) {
+                    level.scheduleTick(
+                            worldPosition, getBlockState().getBlock(), (int) (nextService - now));
+                    return;
+                }
+                active = boil();
+                nextService = now + 20;
+                if (!active
+                        && cycle.steam == 0
+                        && (boiler.water < 10
+                                || stack(3).getCount() == 64
+                                || boiler.heat == BoilerCycle.AMBIENT)) delay = 0;
+            } else if (kind == PUMP) SteamRoutes.pump(this);
             else if (kind.endpoint() || kind == BELT) {
                 if (!receiver) SteamRoutes.move(this);
-                delay = 10;
+                delay = receiver ? 0 : 10;
             } else if (kind.kiln()) {
                 active = fire();
                 if (active) delay = 1;
+                else if (stack(0).isEmpty()) delay = 0;
             } else if (kind.machine != null) {
                 if (now >= nextService) {
                     int old = cycle.steam;
@@ -359,7 +395,10 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                             return Math.max(1, ticks / 20);
                         },
                         () -> add(3, new ItemStack(item("ash"))));
-        if (active && boiler.heat >= 100) cycle.steam += 100;
+        if (active && boiler.heat >= 100) {
+            cycle.steam += 100;
+            complete("under_pressure", 1);
+        }
         if (active || old != boiler.heat) setChanged();
         status =
                 boiler.water < 10
@@ -373,8 +412,11 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     boolean fire() {
         boolean steel = kind != COKE;
         int n = kind == ADVANCED ? 4 : 1;
-        ItemStack result = new ItemStack(item(steel ? "steel_ingot" : "coke"), n);
-        ItemStack residue = new ItemStack(item("coke_residue"));
+        if (kilnProduct == null) {
+            kilnProduct = new ItemStack(item(steel ? "steel_ingot" : "coke"), n);
+            residue = new ItemStack(item("coke_residue"));
+        }
+        ItemStack result = kilnProduct;
         var state =
                 kiln.tick(
                         steel,
@@ -396,6 +438,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             if (steel) slots.extractItem(1, n, false);
             else add(3, residue);
             add(2, result);
+            if (steel) complete("heart_of_steel", 1);
             sound(SoundEvents.FIRE_EXTINGUISH, .3f);
         }
         setChanged();
@@ -423,7 +466,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             lastInput = in.copyWithCount(1);
             cycle.input = name;
             if (kind == FURNACE) {
-                smelt =
+                SmeltingRecipe smelt =
                         level.getRecipeManager()
                                 .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(in), level)
                                 .orElse(null);
@@ -466,6 +509,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             if (kind == MIXER) slots.extractItem(1, 1, false);
             if (kind == WASHER) boiler.water -= 250;
             add(2, product);
+            complete("end_of_manual_labor", 1);
+            if (kind == PRESS) complete("from_dust", 2);
             vent();
         }
         setChanged();
@@ -487,6 +532,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag n) {
         super.saveAdditional(n);
+        if (operator != null) n.putUUID("Operator", operator);
         n.put("Inventory", slots.serializeNBT());
         n.putInt("Water", boiler.water);
         n.putInt("Steam", cycle.steam);
@@ -506,6 +552,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
+        operator = n.hasUUID("Operator") ? n.getUUID("Operator") : null;
+        awarded = 0;
         slots.deserializeNBT(n.getCompound("Inventory"));
         boiler.water = n.getInt("Water");
         cycle.steam = n.getInt("Steam");

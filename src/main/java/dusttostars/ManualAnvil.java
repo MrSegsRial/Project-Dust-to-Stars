@@ -143,6 +143,9 @@ public final class ManualAnvil {
         if (stack.getItem() instanceof Hammer hammer) {
             result = jobs.strike(pos.asLong(), hammer.tier, level.getGameTime());
             if (result == null) return;
+            if (!result.isEmpty()
+                    && result.is(net.minecraft.tags.ItemTags.create(DustToStars.id("plates"))))
+                Milestones.award(e.getEntity(), "from_dust");
             stack.hurtAndBreak(
                     1, e.getEntity(), p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
             level.playSound(null, pos, SoundEvents.ANVIL_HIT, SoundSource.BLOCKS, 1, 1);
