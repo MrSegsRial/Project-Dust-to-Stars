@@ -1,0 +1,200 @@
+package dusttostars;
+
+import static dusttostars.SteamWorks.Kind.*;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+@Mod.EventBusSubscriber(
+        modid = DustToStars.ID,
+        value = Dist.CLIENT,
+        bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
+    static final int DARK = 0xff16181e,
+            EDGE = 0xff593725,
+            RIM = 0xffb37145,
+            GOLD = 0xffffc987,
+            LIGHT = 0xfff7e7ce,
+            BLUE = 0xff62b9ec,
+            JADE = 0xff86debe;
+    static final String[] STATES = {
+        "Add input",
+        "Running",
+        "Need fuel",
+        "Output full",
+        "Need water",
+        "Need steam",
+        "Heating",
+        "Check shell",
+        "Invalid input",
+        "More inputs"
+    };
+    final SteamWorks.Kind kind;
+    final SimpleContainerData data;
+
+    @SubscribeEvent
+    public static void client(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(SteamWorks.menu.get(), SteamScreen::new));
+    }
+
+    SteamScreen(SteamMenu m, Inventory inv, Component title) {
+        super(m, inv, title);
+        kind = m.unit.kind;
+        data = m.data;
+        imageWidth = 196;
+        imageHeight = m.base + 85;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (kind == FILTER)
+            for (int i = 0; i < 3; i++) {
+                int id = i;
+                addRenderableWidget(
+                        Button.builder(
+                                        Component.empty(),
+                                        b ->
+                                                minecraft.gameMode.handleInventoryButtonClick(
+                                                        menu.containerId, id))
+                                .bounds(leftPos + 16 + i * 56, topPos + 66, 53, 17)
+                                .build());
+            }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int x, int y, float t) {
+        if (kind == FILTER) {
+            String[] names = {
+                data.get(12) == 0 ? "Extract" : "Insert",
+                data.get(13) == 0 ? "Allow" : "Block",
+                "Clear"
+            };
+            for (int i = 0; i < 3; i++)
+                ((Button) renderables.get(i)).setMessage(Component.literal(names[i]));
+        }
+        renderBackground(g);
+        super.render(g, x, y, t);
+        renderTooltip(g, x, y);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
+        int x = leftPos, y = topPos;
+        g.fill(x, y, x + imageWidth, y + imageHeight, EDGE);
+        g.fill(x + 1, y + 1, x + 195, y + imageHeight - 1, RIM);
+        g.fill(x + 3, y + 3, x + 193, y + imageHeight - 3, DARK);
+        g.fill(x + 6, y + 6, x + 190, y + 17, 0xff3a2b26);
+        for (int a : new int[] {7, 186})
+            for (int b : new int[] {7, imageHeight - 10})
+                g.fill(x + a, y + b, x + a + 3, y + b + 3, GOLD);
+        for (Slot s : menu.slots) {
+            int l = x + s.x - 1, h = y + s.y - 1;
+            boolean out =
+                    s.container != minecraft.player.getInventory()
+                            && s.index < menu.count
+                            && menu.unit.output(s.getSlotIndex());
+            g.fill(l, h, l + 18, h + 18, out ? JADE : 0xff73503e);
+            g.fill(l + 1, h + 1, l + 17, h + 17, 0xff38363a);
+        }
+    }
+
+    void text(GuiGraphics g, String s, int x, int y, int color) {
+        g.drawString(font, font.plainSubstrByWidth(s, 188 - x), x, y, color, false);
+    }
+
+    void meter(GuiGraphics g, int x, int y, int width, int current, int max, int color) {
+        g.fill(x, y, x + width, y + 5, 0xff080b10);
+        if (max > 0 && current > 0)
+            g.fill(x, y, x + width * Math.min(current, max) / max, y + 5, color);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int x, int y) {
+        text(g, title.getString(), 14, 8, GOLD);
+        if (kind == CRATE) return;
+        text(g, "Inventory", 17, menu.base - 12, LIGHT);
+        if (kind == FILTER) {
+            text(g, "Click a stack to copy its item", 17, 22, JADE);
+            return;
+        }
+        if (kind == TANK) {
+            int size = data.get(8), cap = size == 3 ? 256000 : size == 2 ? 64000 : 0;
+            int amount = (data.get(9) & 65535) + (data.get(10) << 16);
+            text(
+                    g,
+                    size == 0
+                            ? "Incomplete tank"
+                            : size + " x " + size + " x " + size + "   /   Storage",
+                    16,
+                    26,
+                    GOLD);
+            Fluid f = data.get(11) < 0 ? null : BuiltInRegistries.FLUID.byId(data.get(11));
+            if (f != null && amount > 0) {
+                var ext = IClientFluidTypeExtensions.of(f);
+                var sprite = ext.getStillTexture();
+                if (sprite != null) {
+                    TextureAtlasSprite icon =
+                            minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(sprite);
+                    g.blit(16, 42, 0, 16, 16, icon);
+                }
+                text(g, f.getFluidType().getDescription().getString(), 38, 46, LIGHT);
+            } else text(g, "Empty", 16, 46, LIGHT);
+            meter(g, 16, 65, 164, amount, cap, BLUE);
+            text(g, amount + " / " + cap + " mB", 16, 75, JADE);
+            return;
+        }
+        int status = data.get(4);
+        text(g, STATES[status], 11, 22, status == 1 ? JADE : GOLD);
+        if (kind == BOILER) {
+            text(g, data.get(2) + " / 200 C", 112, 22, LIGHT);
+            meter(g, 10, 33, 176, data.get(2), 200, 0xffff8a43);
+            text(g, "Water " + data.get(0), 11, 42, BLUE);
+            text(g, "Steam " + data.get(1), 101, 42, LIGHT);
+            meter(g, 11, 53, 83, data.get(0), 4000, BLUE);
+            meter(g, 101, 53, 83, data.get(1), 8000, LIGHT);
+            for (int i = 0; i < 3; i++) meter(g, 38 + i * 20, 83, 16, data.get(5 + i), 80, GOLD);
+            text(g, "Fuel", 10, 68, GOLD);
+            text(g, "Ash", 157, 68, JADE);
+        } else {
+            int total = kind.kiln() ? (kind == COKE ? 300 : 600) : kind.machine.ticks;
+            text(g, data.get(3) * 100 / total + "%  /  " + total / 20 + " s", 113, 22, LIGHT);
+            meter(g, 87, 49, 39, data.get(3), total, GOLD);
+            if (kind.kiln()) {
+                text(
+                        g,
+                        kind == COKE
+                                ? "Coal to coke + residue"
+                                : kind == STEEL
+                                        ? "Iron + coke to steel"
+                                        : "4 iron + 4 coke to 4 steel",
+                        15,
+                        74,
+                        JADE);
+            } else {
+                text(g, "Steam " + data.get(1) + " mB", 12, 69, LIGHT);
+                text(
+                        g,
+                        kind == WASHER ? "Water " + data.get(0) : total * 5 + " mB/job",
+                        110,
+                        69,
+                        BLUE);
+                meter(g, 12, 81, 90, data.get(1), 2000, LIGHT);
+                if (kind == WASHER) meter(g, 110, 81, 72, data.get(0), 2000, BLUE);
+            }
+        }
+    }
+}

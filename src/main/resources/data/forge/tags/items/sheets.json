@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "dusttostars:bronze_sheet",
+    "dusttostars:copper_sheet",
+    "dusttostars:gold_sheet",
+    "dusttostars:iron_sheet",
+    "dusttostars:lead_sheet",
+    "dusttostars:steel_sheet",
+    "dusttostars:tin_sheet"
+  ]
+}

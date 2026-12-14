@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "dusttostars:gold_dust"
+  },
+  "result": "minecraft:gold_ingot",
+  "experience": 0.5,
+  "cookingtime": 100
+}

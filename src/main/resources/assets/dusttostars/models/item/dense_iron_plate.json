@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dusttostars:item/dense_iron_plate"
+  }
+}

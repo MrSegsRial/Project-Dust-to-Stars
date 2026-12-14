@@ -1,0 +1,145 @@
+package dusttostars;
+
+import net.minecraft.core.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.*;
+
+final class LineBlock extends Block {
+    static final BooleanProperty[] ARMS = {
+        BlockStateProperties.DOWN,
+        BlockStateProperties.UP,
+        BlockStateProperties.NORTH,
+        BlockStateProperties.SOUTH,
+        BlockStateProperties.WEST,
+        BlockStateProperties.EAST
+    };
+    static final Direction[] DIR = Direction.values();
+    private static final VoxelShape[] SHAPES = new VoxelShape[64];
+
+    static {
+        VoxelShape[] arms = {
+            box(5, 0, 5, 11, 5, 11),
+            box(5, 11, 5, 11, 16, 11),
+            box(5, 5, 0, 11, 11, 5),
+            box(5, 5, 11, 11, 11, 16),
+            box(0, 5, 5, 5, 11, 11),
+            box(11, 5, 5, 16, 11, 11)
+        };
+        for (int i = 0; i < 64; i++) {
+            VoxelShape s = box(4, 4, 4, 12, 12, 12);
+            for (int j = 0; j < 6; j++) if ((i & (1 << j)) != 0) s = Shapes.or(s, arms[j]);
+            SHAPES[i] = s;
+        }
+    }
+
+    final boolean fluid;
+
+    LineBlock(boolean fluid) {
+        super(Properties.of().strength(1.5f).noOcclusion().sound(SoundType.METAL));
+        this.fluid = fluid;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+        b.add(ARMS);
+    }
+
+    @Override
+    public VoxelShape getShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        int i = 0;
+        for (int j = 0; j < 6; j++) if (state.getValue(ARMS[j])) i |= 1 << j;
+        return SHAPES[i];
+    }
+
+    boolean connects(BlockState state) {
+        Block b = state.getBlock();
+        if (b == this) return true;
+        if (fluid) return b instanceof Valve || b instanceof SteamBlock u && u.kind.fluid();
+        return state.hasBlockEntity() || SteamRoutes.wall(b);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = defaultBlockState();
+        Level level = context.getLevel();
+        for (Direction d : DIR) {
+            BlockPos p = context.getClickedPos().relative(d);
+            state =
+                    state.setValue(
+                            ARMS[d.ordinal()],
+                            level.hasChunkAt(p) && connects(level.getBlockState(p)));
+        }
+        return state;
+    }
+
+    @Override
+    public BlockState updateShape(
+            BlockState state,
+            Direction d,
+            BlockState neighbor,
+            LevelAccessor level,
+            BlockPos p,
+            BlockPos q) {
+        boolean next = connects(neighbor);
+        if (next != state.getValue(ARMS[d.ordinal()]) && level instanceof Level w)
+            SteamRoutes.changed(w, p);
+        return state.setValue(ARMS[d.ordinal()], next);
+    }
+
+    @Override
+    public void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean moving) {
+        if (!old.is(this)) SteamRoutes.changed(l, p);
+    }
+
+    @Override
+    public void onRemove(BlockState s, Level l, BlockPos p, BlockState next, boolean moving) {
+        if (!next.is(this)) SteamRoutes.changed(l, p);
+    }
+
+    static final class Valve extends Block {
+        static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+        Valve() {
+            super(Properties.copy(Blocks.IRON_BLOCK));
+            registerDefaultState(defaultBlockState().setValue(OPEN, true));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(OPEN);
+        }
+
+        @Override
+        public InteractionResult use(
+                BlockState s,
+                Level l,
+                BlockPos p,
+                Player player,
+                InteractionHand hand,
+                BlockHitResult hit) {
+            if (!l.isClientSide) {
+                l.setBlockAndUpdate(p, s.cycle(OPEN));
+                SteamRoutes.changed(l, p);
+            }
+            return InteractionResult.sidedSuccess(l.isClientSide);
+        }
+
+        @Override
+        public void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean moving) {
+            SteamRoutes.changed(l, p);
+        }
+
+        @Override
+        public void onRemove(BlockState s, Level l, BlockPos p, BlockState next, boolean moving) {
+            SteamRoutes.changed(l, p);
+        }
+    }
+}

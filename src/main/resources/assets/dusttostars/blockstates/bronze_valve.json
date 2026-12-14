@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=true": {
+      "model": "dusttostars:block/bronze_valve"
+    },
+    "open=false": {
+      "model": "dusttostars:block/bronze_valve_closed"
+    }
+  }
+}

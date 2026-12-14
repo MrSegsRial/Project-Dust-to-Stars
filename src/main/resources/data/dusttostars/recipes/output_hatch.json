@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "TXP",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "T": {
+      "item": "dusttostars:item_pipe"
+    },
+    "P": {
+      "item": "minecraft:hopper"
+    },
+    "X": {
+      "item": "dusttostars:iron_piston"
+    }
+  },
+  "result": {
+    "item": "dusttostars:output_hatch",
+    "count": 1
+  }
+}

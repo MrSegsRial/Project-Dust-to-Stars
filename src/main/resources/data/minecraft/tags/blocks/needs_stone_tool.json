@@ -1,9 +1,36 @@
 {
   "replace": false,
   "values": [
-    "dusttostars:tin_ore",
+    "dusttostars:bronze_machine_casing",
+    "dusttostars:bronze_pipe",
+    "dusttostars:bronze_pump",
+    "dusttostars:bronze_valve",
+    "dusttostars:coke_oven",
+    "dusttostars:extraction_pipe",
+    "dusttostars:improved_steel_smelter",
+    "dusttostars:input_hatch",
+    "dusttostars:insertion_pipe",
+    "dusttostars:item_filter",
+    "dusttostars:item_pipe",
     "dusttostars:lead_ore",
+    "dusttostars:mechanical_conveyor",
+    "dusttostars:ore_washer",
+    "dusttostars:output_hatch",
+    "dusttostars:primitive_steam_boiler",
+    "dusttostars:refractory_bricks",
+    "dusttostars:reinforced_casing",
+    "dusttostars:steam_compressor",
+    "dusttostars:steam_crusher",
+    "dusttostars:steam_furnace",
+    "dusttostars:steam_mixer",
+    "dusttostars:steam_press",
+    "dusttostars:steam_roller",
+    "dusttostars:steam_tank_casing",
+    "dusttostars:steam_tank_controller",
+    "dusttostars:steam_wire_cutter",
+    "dusttostars:steel_smelter",
+    "dusttostars:storage_crate",
     "dusttostars:sulfur_ore",
-    "dusttostars:bronze_machine_casing"
+    "dusttostars:tin_ore"
   ]
 }

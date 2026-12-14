@@ -1,8 +1,9 @@
 {
   "replace": false,
   "values": [
-    "dusttostars:tin_ingot",
+    "dusttostars:bronze_ingot",
     "dusttostars:lead_ingot",
-    "dusttostars:bronze_ingot"
+    "dusttostars:steel_ingot",
+    "dusttostars:tin_ingot"
   ]
 }

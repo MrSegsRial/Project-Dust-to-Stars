@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BXB",
+    "TCA",
+    "BYB"
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "X": {
+      "item": "dusttostars:bronze_pump"
+    },
+    "T": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "C": {
+      "item": "dusttostars:bronze_machine_casing"
+    },
+    "A": {
+      "item": "dusttostars:bronze_assembly"
+    },
+    "Y": {
+      "item": "dusttostars:bronze_valve"
+    }
+  },
+  "result": {
+    "item": "dusttostars:ore_washer",
+    "count": 1
+  }
+}

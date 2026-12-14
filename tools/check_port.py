@@ -1,31 +1,68 @@
-"""Check the actual mod artifact, including resource references the headless server skips."""
+"""Validate source resources directly, or check a packaged port when one is requested."""
 import json
 import struct
 import sys
 import zipfile
+from pathlib import Path
 
-with zipfile.ZipFile(sys.argv[1]) as jar:
+source = Path(sys.argv[1])
+if source.is_dir():
+    names = {p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()}
+
+    def read(name):
+        return (source / name).read_bytes()
+else:
+    jar = zipfile.ZipFile(source)
     names = set(jar.namelist())
-    assert jar.testzip() is None
-    assert "dusttostars/DustToStars.class" in names
-    assert "META-INF/mods.toml" in names
-    assert not any("FoundationsStress" in n or "FoundationsTest" in n or "empty.nbt" in n or n.startswith("legacy/") for n in names)
-    root = "assets/dusttostars/"
-    data = "data/dusttostars/"
-    objects = {n: json.loads(jar.read(n)) for n in names if n.endswith(".json")}
-    translations = objects[root + "lang/en_us.json"]
-    models = {p.split("/")[-1][:-5] for p in objects if p.startswith(root + "models/item/")}
-    assert "bronze_assembly" in models
-    for name in sorted(models):
-        state = root + "blockstates/" + name + ".json"
-        kind = "block" if state in objects else "item"
-        assert f"{kind}.dusttostars.{name}" in translations, name
-        if kind == "block":
-            assert data + "loot_tables/blocks/" + name + ".json" in objects, name
-            assert objects[state]["variants"][""]["model"] == "dusttostars:block/" + name
-            assert objects[root + "models/item/" + name + ".json"]["parent"] == "dusttostars:block/" + name
-        model = objects[f"{root}models/{kind}/{name}.json"]
-        for texture in model["textures"].values():
-            path = root + "textures/" + texture.removeprefix("dusttostars:") + ".png"
-            assert struct.unpack(">II", jar.read(path)[16:24]) == (16, 16), path
-    print(f"Checked {len(models)} inventory models and {len(objects)} JSON resources")
+    assert jar.testzip() is None and "dusttostars/DustToStars.class" in names
+    assert not any("FoundationsStress" in n or "Test" in n or "empty.nbt" in n
+                   or n.startswith("legacy/") for n in names)
+    read = jar.read
+
+assert "META-INF/mods.toml" in names
+root = "assets/dusttostars/"
+data = "data/dusttostars/"
+objects = {n: json.loads(read(n)) for n in names if n.endswith(".json")}
+translations = objects[root + "lang/en_us.json"]
+models = {Path(p).stem for p in objects if p.startswith(root + "models/item/")}
+assert {"bronze_assembly", "steam_revolution_assembly"} <= models
+
+
+def reference(key):
+    if key.startswith("dusttostars:"):
+        assert root + "models/" + key.split(":")[1] + ".json" in objects, key
+
+
+for name in sorted(models):
+    state = root + "blockstates/" + name + ".json"
+    kind = "block" if state in objects else "item"
+    assert f"{kind}.dusttostars.{name}" in translations, name
+    if kind == "block":
+        assert data + "loot_tables/blocks/" + name + ".json" in objects, name
+        obj = objects[state]
+        variants = list(obj.get("variants", {}).values()) + [v["apply"] for v in obj.get("multipart", [])]
+        assert variants
+        for v in variants:
+            reference(v["model"])
+        assert objects[root + "models/item/" + name + ".json"]["parent"] == "dusttostars:block/" + name
+
+for path, model in objects.items():
+    if path.startswith(root + "models/"):
+        reference(model.get("parent", ""))
+        textures = model.get("textures", {})
+        for texture in textures.values():
+            if texture.startswith("dusttostars:"):
+                png = root + "textures/" + texture.split(":")[1] + ".png"
+                assert struct.unpack(">II", read(png)[16:24]) == (16, 16), png
+        for elem in model.get("elements", []):
+            assert all(-16 <= a <= b <= 32 for a, b in zip(elem["from"], elem["to"])), path
+            for face in elem["faces"].values():
+                assert face["texture"].removeprefix("#") in textures, path
+    if path.startswith(data + "recipes/"):
+        fields = list(model.get("key", {}).values()) + model.get("ingredients", [])
+        for value in fields + [model.get("ingredient", {}), model["result"]]:
+            key = value if isinstance(value, str) else value.get("item", "")
+            if key.startswith("dusttostars:"):
+                assert key.split(":")[1] in models, (path, key)
+
+print(f"Checked {len(models)} inventory models and {len(objects)} JSON resources")

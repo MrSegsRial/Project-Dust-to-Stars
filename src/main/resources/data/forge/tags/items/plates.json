@@ -1,11 +1,14 @@
 {
   "replace": false,
   "values": [
+    "dusttostars:bronze_plate",
     "dusttostars:copper_plate",
-    "dusttostars:tin_plate",
-    "dusttostars:lead_plate",
-    "dusttostars:iron_plate",
+    "dusttostars:dense_iron_plate",
+    "dusttostars:dense_steel_plate",
     "dusttostars:gold_plate",
-    "dusttostars:bronze_plate"
+    "dusttostars:iron_plate",
+    "dusttostars:lead_plate",
+    "dusttostars:steel_plate",
+    "dusttostars:tin_plate"
   ]
 }

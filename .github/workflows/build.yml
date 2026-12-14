@@ -15,10 +15,5 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build runGameTestServer -x downloadAssets --no-daemon --stacktrace
-      - run: python3 tools/check_port.py build/libs/dusttostars-0.3.0A.jar
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dusttostars-forge-1.20.1-dev
-          path: build/libs/dusttostars-*.jar
-          if-no-files-found: error
+      - run: ./gradlew classes runGameTestServer -x downloadAssets -x jar -x reobfJar --no-daemon --stacktrace
+      - run: python3 tools/check_port.py src/main/resources

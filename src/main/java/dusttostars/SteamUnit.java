@@ -1,0 +1,538 @@
+package dusttostars;
+
+import static dusttostars.DustToStars.item;
+import static dusttostars.SteamWorks.Kind.*;
+
+import net.minecraft.core.*;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.capabilities.*;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.*;
+import net.minecraftforge.fluids.capability.*;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.*;
+import net.minecraftforge.items.wrapper.RangedWrapper;
+
+import java.util.*;
+
+final class SteamUnit extends BlockEntity implements MenuProvider {
+    final SteamWorks.Kind kind;
+    final BoilerCycle boiler = new BoilerCycle();
+    final MachineCycle cycle = new MachineCycle();
+    final KilnCycle kiln = new KilnCycle();
+    final ItemStackHandler slots;
+    final ItemStackHandler rules = new ItemStackHandler(9);
+    final IItemHandler ports;
+    final FluidTank tank =
+            new FluidTank(0) {
+                @Override
+                protected void onContentsChanged() {
+                    setChanged();
+                }
+            };
+    private LazyOptional<IItemHandler> items;
+    private LazyOptional<IFluidHandler> liquids;
+    boolean receiver, deny;
+    int status;
+    private long nextService;
+    private long shellExpiry;
+    private int shell;
+    private long[] chunks, versions;
+    private boolean processing;
+    private ItemStack lastInput = ItemStack.EMPTY, product = ItemStack.EMPTY;
+    private SmeltingRecipe smelt;
+    private static final String[] WALL = {"refractory_bricks", "reinforced_casing"};
+
+    SteamUnit(BlockPos p, BlockState s) {
+        super(SteamWorks.type.get(), p, s);
+        kind = ((SteamBlock) s.getBlock()).kind;
+        slots =
+                new ItemStackHandler(kind == CRATE ? 54 : kind.endpoint() || kind == BELT ? 1 : 4) {
+                    @Override
+                    public boolean isItemValid(int i, ItemStack stack) {
+                        return valid(i, stack);
+                    }
+
+                    @Override
+                    protected void onContentsChanged(int i) {
+                        if (level == null || level.isClientSide) return;
+                        setChanged();
+                        if (!processing && !kind.passive() && kind.machine != null) wake();
+                    }
+                };
+        ports =
+                new RangedWrapper(slots, 0, slots.getSlots()) {
+                    @Override
+                    public ItemStack extractItem(int slot, int n, boolean simulate) {
+                        if (kind != CRATE && !output(slot)) return ItemStack.EMPTY;
+                        return super.extractItem(slot, n, simulate);
+                    }
+                };
+        resetCaps();
+    }
+
+    private void resetCaps() {
+        items = LazyOptional.of(() -> kind == IN || kind == OUT ? new HatchPort(this) : ports);
+        liquids = LazyOptional.of(() -> new SteamFluids(this));
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        items.invalidate();
+        liquids.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        resetCaps();
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction face) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER
+                && (kind.machine != null
+                        || kind == BOILER
+                        || kind.kiln()
+                        || kind == CRATE
+                        || kind == IN
+                        || kind == OUT)) return items.cast();
+        if (cap == ForgeCapabilities.FLUID_HANDLER
+                && (kind.water() || kind.machine != null || kind == TANK)) return liquids.cast();
+        return super.getCapability(cap, face);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!level.isClientSide && !kind.passive()) wake();
+    }
+
+    void wake() {
+        if (level != null && !level.isClientSide && !isRemoved())
+            level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    Direction face() {
+        return getBlockState().getValue(SteamBlock.FACE);
+    }
+
+    ItemStack stack(int slot) {
+        return slots.getStackInSlot(slot);
+    }
+
+    void drop() {
+        if (kind != FILTER)
+            for (int i = 0; i < slots.getSlots(); i++)
+                Block.popResource(level, worldPosition, stack(i));
+        else Block.popResource(level, worldPosition, stack(0));
+    }
+
+    boolean accepts(ItemStack stack) {
+        if (kind != FILTER) return true;
+        boolean empty = true;
+        for (int i = 0; i < 9; i++) {
+            ItemStack sample = rules.getStackInSlot(i);
+            if (sample.isEmpty()) continue;
+            empty = false;
+            if (sample.is(stack.getItem())) return !deny;
+        }
+        return empty || deny;
+    }
+
+    boolean output(int i) {
+        return kind == BOILER
+                ? i == 3
+                : kind.machine != null ? i == 2 : kind.kiln() && (i == 2 || kind == COKE && i == 3);
+    }
+
+    int fuel(ItemStack s) {
+        if (s.isEmpty() || s.hasCraftingRemainingItem()) return 0;
+        return ForgeHooks.getBurnTime(s, RecipeType.SMELTING);
+    }
+
+    static String key(ItemStack s) {
+        return BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+    }
+
+    boolean valid(int i, ItemStack s) {
+        if (s.isEmpty()) return false;
+        if (kind == CRATE || kind == BELT) return true;
+        if (kind == BOILER) return i < 3 && fuel(s) > 0;
+        if (kind == COKE) return i == 0 && s.is(Items.COAL);
+        if (kind.kiln()) return i == 0 && s.is(Items.IRON_INGOT) || i == 1 && s.is(item("coke"));
+        if (kind == MIXER && i == 1) return s.is(item("tin_dust"));
+        if (i != 0 || kind.machine == null) return false;
+        if (kind == FURNACE)
+            return level != null
+                    && level.getRecipeManager()
+                            .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(s), level)
+                            .isPresent();
+        return kind.machine.recipes.containsKey(key(s));
+    }
+
+    boolean fits(int i, ItemStack result) {
+        ItemStack current = stack(i);
+        return current.isEmpty()
+                || ItemStack.isSameItemSameTags(current, result)
+                        && current.getCount() + result.getCount() <= current.getMaxStackSize();
+    }
+
+    void add(int i, ItemStack result) {
+        slots.setStackInSlot(i, result.copyWithCount(stack(i).getCount() + result.getCount()));
+    }
+
+    int waterCapacity() {
+        return kind == BOILER ? 4000 : kind == WASHER ? 2000 : 0;
+    }
+
+    int capacity() {
+        return kind == BOILER ? 8000 : kind.machine != null ? 2000 : 0;
+    }
+
+    int fillWater(int requested, boolean simulate) {
+        int n = Math.max(0, Math.min(requested, waterCapacity() - boiler.water));
+        if (n > 0 && !simulate) {
+            boiler.water += n;
+            setChanged();
+            if (kind == WASHER) wake();
+        }
+        return n;
+    }
+
+    int fillSteam(int n, boolean simulate) {
+        if (kind == TANK)
+            return structure() == 0
+                    ? 0
+                    : tank.fill(
+                            new FluidStack(SteamWorks.steam.get(), n),
+                            simulate
+                                    ? IFluidHandler.FluidAction.SIMULATE
+                                    : IFluidHandler.FluidAction.EXECUTE);
+        if (kind.machine == null) return 0;
+        int amount = Math.max(0, Math.min(n, capacity() - cycle.steam));
+        if (amount > 0 && !simulate) {
+            cycle.steam += amount;
+            setChanged();
+            wake();
+        }
+        return amount;
+    }
+
+    int removeSteam(int n) {
+        if (kind == TANK)
+            return structure() == 0
+                    ? 0
+                    : tank.drain(
+                                    new FluidStack(SteamWorks.steam.get(), n),
+                                    IFluidHandler.FluidAction.EXECUTE)
+                            .getAmount();
+        if (kind != BOILER) return 0;
+        int take = Math.min(n, cycle.steam);
+        if (take > 0) {
+            cycle.steam -= take;
+            setChanged();
+        }
+        return take;
+    }
+
+    IItemHandler hatch() {
+        BlockPos wall = worldPosition.relative(face());
+        if (!level.hasChunkAt(wall)) return null;
+        SteamUnit target = SteamRoutes.unit(level, wall);
+        if (target == null || !target.kind.kiln()) target = SteamRoutes.controller(level, wall);
+        if (target == null || target.structure() == 0) return null;
+        return target.ports;
+    }
+
+    int structure() {
+        if (level == null || level.isClientSide) return 0;
+        long time = level.getGameTime();
+        SteamRoutes g = SteamRoutes.grid(level);
+        if (chunks == null) {
+            Set<Long> set = new HashSet<>();
+            for (int x : new int[] {-3, 3})
+                for (int z : new int[] {-3, 3})
+                    set.add(SteamRoutes.chunk(worldPosition.offset(x, 0, z)));
+            chunks = set.stream().mapToLong(Long::longValue).toArray();
+            versions = new long[chunks.length];
+        }
+        boolean check = time >= shellExpiry;
+        for (int i = 0; i < chunks.length; i++) {
+            long version = g.revisions.computeIfAbsent(chunks[i], k -> 0L);
+            if (version != versions[i]) check = true;
+            versions[i] = version;
+        }
+        if (!check) return shell;
+        shellExpiry = time + 40;
+        if (kind == TANK) {
+            shell =
+                    TankShape.size(
+                            worldPosition,
+                            p -> {
+                                if (!level.hasChunkAt(p)) return TankShape.Part.UNLOADED;
+                                BlockState state = level.getBlockState(p);
+                                if (state.is(SteamWorks.block("steam_tank_casing")))
+                                    return TankShape.Part.CASING;
+                                if (state.is(getBlockState().getBlock()))
+                                    return TankShape.Part.CONTROLLER;
+                                return state.isAir() ? TankShape.Part.AIR : TankShape.Part.OTHER;
+                            });
+            tank.setCapacity(shell == 2 ? 64000 : shell == 3 ? 256000 : 0);
+        } else {
+            Block material =
+                    kind == COKE ? Blocks.BRICKS : SteamWorks.block(WALL[kind == ADVANCED ? 1 : 0]);
+            shell =
+                    KilnCycle.formed(
+                                    worldPosition,
+                                    face(),
+                                    p -> level.hasChunkAt(p) && level.isEmptyBlock(p),
+                                    p -> level.hasChunkAt(p) && level.getBlockState(p).is(material))
+                            ? 3
+                            : 0;
+        }
+        return shell;
+    }
+
+    void work() {
+        if (kind.passive() || isRemoved()) return;
+        processing = true;
+        int delay = 20;
+        boolean active = false;
+        try {
+            long now = level.getGameTime();
+            if (kind == BOILER) active = boil();
+            else if (kind == PUMP) SteamRoutes.pump(this);
+            else if (kind.endpoint() || kind == BELT) {
+                if (!receiver) SteamRoutes.move(this);
+                delay = 10;
+            } else if (kind.kiln()) {
+                active = fire();
+                if (active) delay = 1;
+            } else if (kind.machine != null) {
+                if (now >= nextService) {
+                    int old = cycle.steam;
+                    cycle.refill(n -> SteamRoutes.steam(this, n));
+                    if (cycle.steam != old) setChanged();
+                    nextService = now + 20;
+                }
+                active = process();
+                if (active) delay = 1;
+                else if (stack(0).isEmpty() && cycle.steam == 2000) delay = 0;
+                else delay = (int) Math.max(1, Math.min(20, nextService - now));
+            }
+            if (getBlockState().getValue(SteamBlock.LIT) != active)
+                level.setBlock(worldPosition, getBlockState().setValue(SteamBlock.LIT, active), 2);
+        } finally {
+            processing = false;
+        }
+        if (delay > 0) level.scheduleTick(worldPosition, getBlockState().getBlock(), delay);
+    }
+
+    boolean boil() {
+        if (cycle.steam > 0) removeSteam(SteamRoutes.steam(this, Math.min(cycle.steam, 200)));
+        int old = boiler.heat;
+        boolean active =
+                boiler.advance(
+                        cycle.steam,
+                        64 - stack(3).getCount(),
+                        i -> {
+                            int ticks = fuel(stack(i));
+                            if (ticks <= 0) return 0;
+                            slots.extractItem(i, 1, false);
+                            return Math.max(1, ticks / 20);
+                        },
+                        () -> add(3, new ItemStack(item("ash"))));
+        if (active && boiler.heat >= 100) cycle.steam += 100;
+        if (active || old != boiler.heat) setChanged();
+        status =
+                boiler.water < 10
+                        ? 4
+                        : cycle.steam > 7900 || stack(3).getCount() >= 64
+                                ? 3
+                                : !active ? 2 : boiler.heat < 100 ? 6 : 1;
+        return active;
+    }
+
+    boolean fire() {
+        boolean steel = kind != COKE;
+        int n = kind == ADVANCED ? 4 : 1;
+        ItemStack result = new ItemStack(item(steel ? "steel_ingot" : "coke"), n);
+        ItemStack residue = new ItemStack(item("coke_residue"));
+        var state =
+                kiln.tick(
+                        steel,
+                        structure() > 0,
+                        stack(0).getCount() >= n,
+                        stack(1).getCount() >= n,
+                        fits(2, result) && (steel || fits(3, residue)));
+        status =
+                switch (state) {
+                    case INCOMPLETE -> 7;
+                    case FULL -> 3;
+                    case INPUT -> 0;
+                    case FUEL -> 2;
+                    default -> 1;
+                };
+        if (status != 1) return false;
+        if (state == KilnCycle.State.DONE) {
+            slots.extractItem(0, n, false);
+            if (steel) slots.extractItem(1, n, false);
+            else add(3, residue);
+            add(2, result);
+            sound(SoundEvents.FIRE_EXTINGUISH, .3f);
+        }
+        setChanged();
+        return true;
+    }
+
+    boolean process() {
+        MachineKind m = kind.machine;
+        ItemStack in = stack(0);
+        if (in.isEmpty()) {
+            if (cycle.progress != 0) {
+                cycle.progress = 0;
+                cycle.input = "";
+                setChanged();
+            }
+            lastInput = ItemStack.EMPTY;
+            status = 0;
+            return false;
+        }
+        if (!ItemStack.isSameItemSameTags(lastInput, in)
+                || kind == FURNACE && cycle.progress == 0) {
+            String name = key(in);
+            if (!lastInput.isEmpty() && !ItemStack.isSameItemSameTags(lastInput, in)
+                    || !cycle.input.equals(name)) cycle.progress = 0;
+            lastInput = in.copyWithCount(1);
+            cycle.input = name;
+            if (kind == FURNACE) {
+                smelt =
+                        level.getRecipeManager()
+                                .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(in), level)
+                                .orElse(null);
+                product =
+                        smelt == null
+                                ? ItemStack.EMPTY
+                                : smelt.assemble(new SimpleContainer(in), level.registryAccess());
+            } else {
+                var recipe = m.recipes.get(name);
+                product =
+                        recipe == null
+                                ? ItemStack.EMPTY
+                                : new ItemStack(item(recipe.name), recipe.count);
+            }
+        }
+        status =
+                product.isEmpty()
+                        ? 8
+                        : in.getCount() < m.inputCount() || kind == MIXER && stack(1).isEmpty()
+                                ? 9
+                                : !fits(2, product)
+                                        ? 3
+                                        : kind == WASHER && boiler.water < 250
+                                                ? 4
+                                                : cycle.steam < 5 ? 5 : 1;
+        if (status != 1) return false;
+        if (cycle.progress % 20 == 0)
+            sound(
+                    switch (kind) {
+                        case PRESS -> SoundEvents.ANVIL_LAND;
+                        case CRUSHER -> SoundEvents.STONE_BREAK;
+                        case CUTTER -> SoundEvents.SHEEP_SHEAR;
+                        case FURNACE -> SoundEvents.FURNACE_FIRE_CRACKLE;
+                        case WASHER -> SoundEvents.GENERIC_SPLASH;
+                        default -> SoundEvents.PISTON_EXTEND;
+                    },
+                    kind == PRESS ? .9f : .35f);
+        if (cycle.tick(m, cycle.input, true) == MachineCycle.State.FINISHED) {
+            slots.extractItem(0, m.inputCount(), false);
+            if (kind == MIXER) slots.extractItem(1, 1, false);
+            if (kind == WASHER) boiler.water -= 250;
+            add(2, product);
+            vent();
+        }
+        setChanged();
+        return true;
+    }
+
+    void sound(SoundEvent s, float volume) {
+        level.playSound(null, worldPosition, s, SoundSource.BLOCKS, volume, 1);
+    }
+
+    void vent() {
+        sound(SoundEvents.FIRE_EXTINGUISH, .32f);
+        if (level instanceof ServerLevel server) {
+            var p = worldPosition.getCenter().relative(face(), .6);
+            server.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 5, .12, .05, .12, .025);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag n) {
+        super.saveAdditional(n);
+        n.put("Inventory", slots.serializeNBT());
+        n.putInt("Water", boiler.water);
+        n.putInt("Steam", cycle.steam);
+        n.putInt("Heat", boiler.heat);
+        n.putInt("Half", boiler.halfDegree);
+        n.putIntArray("Burn", boiler.burn);
+        n.putString("Input", cycle.input);
+        n.putInt("Progress", kind.kiln() ? kiln.progress : cycle.progress);
+        if (kind == TANK) n.put("Fluid", tank.writeToNBT(new CompoundTag()));
+        if (kind == FILTER) {
+            n.put("Rules", rules.serializeNBT());
+            n.putBoolean("Receiver", receiver);
+            n.putBoolean("Deny", deny);
+        }
+    }
+
+    @Override
+    public void load(CompoundTag n) {
+        super.load(n);
+        slots.deserializeNBT(n.getCompound("Inventory"));
+        boiler.water = n.getInt("Water");
+        cycle.steam = n.getInt("Steam");
+        boiler.heat = n.getInt("Heat");
+        boiler.halfDegree = n.getInt("Half");
+        int[] burn = n.getIntArray("Burn");
+        System.arraycopy(burn, 0, boiler.burn, 0, Math.min(3, burn.length));
+        cycle.input = n.getString("Input");
+        lastInput = ItemStack.EMPTY;
+        if (kind.kiln()) kiln.progress = n.getInt("Progress");
+        else cycle.progress = n.getInt("Progress");
+        if (kind == TANK) tank.readFromNBT(n.getCompound("Fluid"));
+        if (kind == FILTER) {
+            rules.deserializeNBT(n.getCompound("Rules"));
+            receiver = n.getBoolean("Receiver");
+            deny = n.getBoolean("Deny");
+        }
+        shellExpiry = 0;
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+        return new SteamMenu(id, inv, this);
+    }
+}

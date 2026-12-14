@@ -94,6 +94,7 @@ public final class DustToStars {
                                                         .forEach(entry -> out.accept(entry.get())))
                                 .build());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        SteamWorks.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         MODIFIERS.register(bus);

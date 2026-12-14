@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "dusttostars:fireclay"
+  },
+  "result": "dusttostars:refractory_bricks",
+  "experience": 0.5,
+  "cookingtime": 200
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 0,
+      "y": 0
+    },
+    "facing=south": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 0,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 0,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 0,
+      "y": 270
+    },
+    "facing=up": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 270,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "dusttostars:block/steam_tank_controller",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

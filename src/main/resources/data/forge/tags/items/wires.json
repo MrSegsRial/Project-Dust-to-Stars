@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "dusttostars:bronze_wire",
+    "dusttostars:copper_wire",
+    "dusttostars:gold_wire",
+    "dusttostars:iron_wire",
+    "dusttostars:lead_wire",
+    "dusttostars:steel_wire",
+    "dusttostars:tin_wire"
+  ]
+}

@@ -1,8 +1,13 @@
 {
   "replace": false,
   "values": [
+    "dusttostars:bronze_dust",
+    "dusttostars:coal_dust",
     "dusttostars:copper_dust",
-    "dusttostars:tin_dust",
-    "dusttostars:bronze_dust"
+    "dusttostars:gold_dust",
+    "dusttostars:iron_dust",
+    "dusttostars:lead_dust",
+    "dusttostars:steel_dust",
+    "dusttostars:tin_dust"
   ]
 }

@@ -1,0 +1,169 @@
+package dusttostars;
+
+import static dusttostars.DustToStars.*;
+
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.*;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fluids.*;
+import net.minecraftforge.registries.*;
+
+import java.util.*;
+import java.util.function.Supplier;
+
+final class SteamWorks {
+    enum Kind {
+        BOILER("primitive_steam_boiler"),
+        PRESS(MachineKind.PRESS),
+        CRUSHER(MachineKind.CRUSHER),
+        ROLLER(MachineKind.ROLLER),
+        CUTTER(MachineKind.CUTTER),
+        MIXER(MachineKind.MIXER),
+        COMPRESSOR(MachineKind.COMPRESSOR),
+        FURNACE(MachineKind.FURNACE),
+        WASHER(MachineKind.WASHER),
+        PUMP("bronze_pump"),
+        TANK("steam_tank_controller"),
+        COKE("coke_oven"),
+        STEEL("steel_smelter"),
+        ADVANCED("improved_steel_smelter"),
+        CRATE("storage_crate"),
+        EXTRACT("extraction_pipe"),
+        INSERT("insertion_pipe"),
+        FILTER("item_filter"),
+        BELT("mechanical_conveyor"),
+        IN("input_hatch"),
+        OUT("output_hatch");
+        final String id;
+        final MachineKind machine;
+
+        Kind(String id) {
+            this.id = id;
+            machine = null;
+        }
+
+        Kind(MachineKind m) {
+            id = m.id;
+            machine = m;
+        }
+
+        boolean kiln() {
+            return this == COKE || this == STEEL || this == ADVANCED;
+        }
+
+        boolean endpoint() {
+            return this == EXTRACT || this == INSERT || this == FILTER;
+        }
+
+        boolean water() {
+            return this == BOILER || this == WASHER;
+        }
+
+        boolean fluid() {
+            return this == PUMP || this == TANK || this == BOILER || machine != null;
+        }
+
+        boolean passive() {
+            return this == CRATE || this == INSERT || this == TANK || this == IN || this == OUT;
+        }
+    }
+
+    static final Map<Kind, RegistryObject<Block>> units = new EnumMap<>(Kind.class);
+    static final DeferredRegister<BlockEntityType<?>> entities =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+    static final DeferredRegister<MenuType<?>> menus =
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
+    static final DeferredRegister<FluidType> types =
+            DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, ID);
+    static final DeferredRegister<Fluid> fluids =
+            DeferredRegister.create(ForgeRegistries.FLUIDS, ID);
+    static final RegistryObject<FluidType> gas = types.register("steam", () -> new SteamType());
+    static final RegistryObject<FlowingFluid> steam =
+            fluids.register("steam", () -> new ForgeFlowingFluid.Source(properties()));
+    static final RegistryObject<FlowingFluid> flow =
+            fluids.register("flowing_steam", () -> new ForgeFlowingFluid.Flowing(properties()));
+
+    private static ForgeFlowingFluid.Properties properties() {
+        return new ForgeFlowingFluid.Properties(gas, steam, flow);
+    }
+
+    static final RegistryObject<BlockEntityType<SteamUnit>> type =
+            entities.register(
+                    "steam_unit",
+                    () ->
+                            BlockEntityType.Builder.of(
+                                            SteamUnit::new,
+                                            units.values().stream()
+                                                    .map(RegistryObject::get)
+                                                    .toArray(Block[]::new))
+                                    .build(null));
+    static final RegistryObject<MenuType<SteamMenu>> menu =
+            menus.register(
+                    "steam",
+                    () ->
+                            IForgeMenuType.create(
+                                    (id, inv, buf) ->
+                                            new SteamMenu(
+                                                    id,
+                                                    inv,
+                                                    (SteamUnit)
+                                                            inv.player
+                                                                    .level()
+                                                                    .getBlockEntity(
+                                                                            buf.readBlockPos()))));
+
+    static RegistryObject<Block> block(String name, Supplier<Block> factory) {
+        var entry = BLOCKS.register(name, factory);
+        catalog.put(
+                name,
+                ITEMS.register(name, () -> new BlockItem(entry.get(), new Item.Properties())));
+        return entry;
+    }
+
+    static Block block(String key) {
+        return Block.byItem(item(key));
+    }
+
+    static void part(String name) {
+        if (!catalog.containsKey(name))
+            catalog.put(name, ITEMS.register(name, () -> new Item(new Item.Properties())));
+    }
+
+    static void register(IEventBus bus) {
+        for (String metal : MachineKind.METALS)
+            if (!metal.equals("tungsten"))
+                for (String suffix : List.of("plate", "rod", "sheet", "wire", "dust", "gear"))
+                    part(metal + "_" + suffix);
+        for (String name :
+                List.of(
+                        "ash",
+                        "coke",
+                        "fireclay",
+                        "crushed_stone",
+                        "coal_dust",
+                        "coke_residue",
+                        "steel_ingot",
+                        "dense_iron_plate",
+                        "dense_steel_plate",
+                        "mechanical_bearing",
+                        "copper_coil",
+                        "steel_assembly",
+                        "steel_rotor",
+                        "steam_revolution_assembly")) part(name);
+        for (String name : List.of("steam_tank_casing", "refractory_bricks", "reinforced_casing"))
+            block(name, () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        block("bronze_pipe", () -> new LineBlock(true));
+        block("item_pipe", () -> new LineBlock(false));
+        block("bronze_valve", LineBlock.Valve::new);
+        for (Kind kind : Kind.values()) units.put(kind, block(kind.id, () -> new SteamBlock(kind)));
+        types.register(bus);
+        fluids.register(bus);
+        entities.register(bus);
+        menus.register(bus);
+    }
+}

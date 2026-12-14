@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "dusttostars:bronze_rod",
+    "dusttostars:copper_rod",
+    "dusttostars:gold_rod",
+    "dusttostars:iron_rod",
+    "dusttostars:lead_rod",
+    "dusttostars:steel_rod",
+    "dusttostars:tin_rod"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "dusttostars:steel_dust"
+  },
+  "result": "dusttostars:steel_ingot",
+  "experience": 0.5,
+  "cookingtime": 200
+}

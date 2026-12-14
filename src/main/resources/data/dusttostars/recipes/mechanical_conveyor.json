@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "RGR",
+    "BBB"
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:iron_plate"
+    },
+    "R": {
+      "item": "dusttostars:bronze_bearing"
+    },
+    "G": {
+      "item": "dusttostars:bronze_gear"
+    },
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:mechanical_conveyor",
+    "count": 8
+  }
+}
