@@ -1,0 +1,44 @@
+buildscript {
+ repositories { maven { url = 'https://maven.minecraftforge.net' }; mavenCentral() }
+ dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
+}
+apply plugin: 'net.minecraftforge.gradle.forge'
+version = '0.2.9'
+group = 'dusttostars'
+archivesBaseName = 'dusttostars'
+sourceCompatibility = targetCompatibility = '1.8'
+minecraft {
+ version = '1.12.2-14.23.5.2847'
+ runDir = 'run'
+ mappings = 'stable_39'
+}
+dependencies { testCompile 'junit:junit:4.13.2' }
+
+repositories { maven { url 'https://maven.blamejared.com' } }
+def jeiApi = project.hasProperty('jeiApi') ? files(project.property('jeiApi')) : 'mezz.jei:jei_1.12.2:4.16.1.1013:api'
+dependencies {
+    compileOnly jeiApi
+    testCompile jeiApi
+}
+task testWithoutJei(type: Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath.filter { !it.name.startsWith('jei') }
+    exclude '**/JeiIntegrationTest*'
+    systemProperty 'dust.noJei', 'true'
+}
+check.dependsOn testWithoutJei
+
+// Explicit opt-in. Regular CI runs the two compatibility suites.
+task renaissanceStress(type: Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/RenaissanceLoad.class'
+    systemProperty 'renaissance.load', 'true'
+    systemProperty 'apex', project.hasProperty('apex')
+    maxHeapSize = '1536m'
+    maxParallelForks = 1
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen {false}
+}
+test.exclude '**/RenaissanceLoad.class'
+testWithoutJei.exclude '**/RenaissanceLoad.class'

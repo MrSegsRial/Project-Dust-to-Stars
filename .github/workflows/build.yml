@@ -1,24 +1,23 @@
-name: Build mod
+name: Forge 1.20.1 port
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '4.9'
-      - run: gradle build --no-daemon --stacktrace
+      - run: ./gradlew build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: dusttostars-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          name: dusttostars-forge-1.20.1-dev
+          path: build/libs/dusttostars-*.jar
           if-no-files-found: error

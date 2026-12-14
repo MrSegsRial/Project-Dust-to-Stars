@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="dusttostars"
+version="${file.jarVersion}"
+displayName="Project Dust to Stars"
+description='''Forge 1.20.1 development port. From ore and hand tools to mechanical assemblies.'''
+[[dependencies.dusttostars]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.dusttostars]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
