@@ -39,7 +39,8 @@ final class SteamMenu extends AbstractContainerMenu {
                                 }
                             });
             }
-            case TANK -> {}
+            case TANK, TURBINE, BATTERY, INDUSTRIAL_STORAGE -> {}
+            case COAL -> machine(0, 18, 44);
             default -> {
                 machine(0, 44, 44);
                 if (u.kind == MIXER || u.kind == STEEL || u.kind == ADVANCED) machine(1, 64, 44);
@@ -82,6 +83,11 @@ final class SteamMenu extends AbstractContainerMenu {
             data.set(3, unit.kind.kiln() ? unit.kiln.progress : unit.cycle.progress);
             data.set(4, unit.status);
             for (int i = 0; i < 3; i++) data.set(5 + i, Math.min(32767, unit.boiler.burn[i]));
+            if (unit.power != null) {
+                int joules = (int) (unit.power.energy / 20);
+                data.set(9, joules & 65535);
+                data.set(10, joules >>> 16);
+            }
             if (unit.kind == TANK) {
                 data.set(8, unit.structure());
                 int n = unit.tank.getFluidAmount();

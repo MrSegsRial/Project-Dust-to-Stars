@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-final class LineBlock extends Block {
+class LineBlock extends Block {
     static final BooleanProperty[] ARMS = {
         BlockStateProperties.DOWN,
         BlockStateProperties.UP,
@@ -89,19 +89,59 @@ final class LineBlock extends Block {
             BlockPos p,
             BlockPos q) {
         boolean next = connects(neighbor);
-        if (next != state.getValue(ARMS[d.ordinal()]) && level instanceof Level w)
-            SteamRoutes.changed(w, p);
+        if (!(this instanceof Cable)
+                && next != state.getValue(ARMS[d.ordinal()])
+                && level instanceof Level w) SteamRoutes.changed(w, p);
         return state.setValue(ARMS[d.ordinal()], next);
     }
 
     @Override
     public void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean moving) {
-        if (!old.is(this)) SteamRoutes.changed(l, p);
+        if (!old.is(this)) changed(l, p);
     }
 
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState next, boolean moving) {
-        if (!next.is(this)) SteamRoutes.changed(l, p);
+        if (!next.is(this)) changed(l, p);
+    }
+
+    static final class Cable extends LineBlock implements PowerGrid.Cable {
+        final long rating;
+
+        Cable(long watts) {
+            super(false);
+            rating = watts;
+        }
+
+        public long watts() {
+            return rating;
+        }
+
+        public int tier() {
+            return 1;
+        }
+
+        @Override
+        boolean connects(BlockState s) {
+            return s.getBlock() instanceof Cable
+                    || s.getBlock() instanceof SteamBlock b && b.kind.electric();
+        }
+
+        @Override
+        public void appendHoverText(
+                net.minecraft.world.item.ItemStack stack,
+                BlockGetter level,
+                java.util.List<net.minecraft.network.chat.Component> lines,
+                net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(
+                    net.minecraft.network.chat.Component.literal(rating + " W shared per segment"));
+        }
+    }
+
+    private void changed(Level level, BlockPos pos) {
+        if (level.isClientSide) return;
+        if (this instanceof Cable) PowerGrid.grid(level).changed(pos);
+        else SteamRoutes.changed(level, pos);
     }
 
     static final class Valve extends Block {

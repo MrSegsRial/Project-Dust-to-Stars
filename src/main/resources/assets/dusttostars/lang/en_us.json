@@ -99,5 +99,13 @@
   "block.dusttostars.bronze_valve": "Bronze Valve",
   "block.dusttostars.reinforced_casing": "Reinforced Casing",
   "block.dusttostars.steam_tank_casing": "Steam Tank Casing",
-  "block.dusttostars.refractory_bricks": "Refractory Bricks"
+  "block.dusttostars.refractory_bricks": "Refractory Bricks",
+  "block.dusttostars.primitive_steam_turbine": "Primitive Steam Turbine",
+  "block.dusttostars.electric_furnace": "Electric Furnace",
+  "block.dusttostars.electric_crusher": "Electric Crusher",
+  "block.dusttostars.basic_energy_storage": "Basic Energy Storage",
+  "block.dusttostars.coal_generator": "Coal Generator",
+  "block.dusttostars.industrial_energy_storage": "Industrial Energy Storage",
+  "block.dusttostars.primitive_cable": "Primitive Cable",
+  "block.dusttostars.industrial_cable": "Industrial Cable"
 }

@@ -82,6 +82,7 @@ final class SteamBlock extends BaseEntityBlock {
     public void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean moving) {
         if (!old.is(this)) {
             SteamRoutes.changed(l, p);
+            if (kind.electric() && !l.isClientSide) PowerGrid.grid(l).changed(p);
             if (!l.isClientSide && !kind.passive()) l.scheduleTick(p, this, 1);
         }
     }
@@ -90,6 +91,7 @@ final class SteamBlock extends BaseEntityBlock {
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState next, boolean moving) {
         if (!next.is(this)) {
             SteamRoutes.changed(l, p);
+            if (kind.electric() && !l.isClientSide) PowerGrid.grid(l).changed(p);
             if (!l.isClientSide && l.getBlockEntity(p) instanceof SteamUnit u) u.drop();
         }
         super.onRemove(s, l, p, next, moving);

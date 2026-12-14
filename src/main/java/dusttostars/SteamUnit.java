@@ -32,6 +32,7 @@ import java.util.*;
 
 final class SteamUnit extends BlockEntity implements MenuProvider {
     final SteamWorks.Kind kind;
+    final PowerGrid.Port power;
     final BoilerCycle boiler = new BoilerCycle();
     final MachineCycle cycle = new MachineCycle();
     final KilnCycle kiln = new KilnCycle();
@@ -83,6 +84,11 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     SteamUnit(BlockPos p, BlockState s) {
         super(SteamWorks.type.get(), p, s);
         kind = ((SteamBlock) s.getBlock()).kind;
+        power =
+                kind.electric()
+                        ? new PowerGrid.Port(
+                                1, kind.spec.role(), kind.spec.joules(), kind.spec.watts())
+                        : null;
         slots =
                 new ItemStackHandler(kind == CRATE ? 54 : kind.endpoint() || kind == BELT ? 1 : 4) {
                     @Override
@@ -94,8 +100,11 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                     protected void onContentsChanged(int i) {
                         if (level == null || level.isClientSide) return;
                         setChanged();
-                        if (!processing && (kind.machine != null || kind.kiln() || kind == BOILER))
-                            wake();
+                        if (!processing
+                                && (kind.machine != null
+                                        || kind.kiln()
+                                        || kind == COAL
+                                        || kind == BOILER)) wake();
                     }
                 };
         ports =
@@ -133,11 +142,12 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                 && (kind.machine != null
                         || kind == BOILER
                         || kind.kiln()
+                        || kind == COAL
                         || kind == CRATE
                         || kind == IN
                         || kind == OUT)) return items.cast();
-        if (cap == ForgeCapabilities.FLUID_HANDLER
-                && (kind.water() || kind.machine != null || kind == TANK)) return liquids.cast();
+        if (cap == ForgeCapabilities.FLUID_HANDLER && (kind.fluid() && kind != PUMP))
+            return liquids.cast();
         return super.getCapability(cap, face);
     }
 
@@ -198,11 +208,12 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         if (s.isEmpty()) return false;
         if (kind == CRATE || kind == BELT) return true;
         if (kind == BOILER) return i < 3 && fuel(s) > 0;
+        if (kind == COAL) return i == 0 && (s.is(Items.COAL) || s.is(item("coke")));
         if (kind == COKE) return i == 0 && s.is(Items.COAL);
         if (kind.kiln()) return i == 0 && s.is(Items.IRON_INGOT) || i == 1 && s.is(item("coke"));
         if (kind == MIXER && i == 1) return s.is(item("tin_dust"));
         if (i != 0 || kind.machine == null) return false;
-        if (kind == FURNACE)
+        if (kind.machine == MachineKind.FURNACE)
             return level != null
                     && level.getRecipeManager()
                             .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(s), level)
@@ -226,7 +237,9 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     int capacity() {
-        return kind == BOILER ? 8000 : kind.machine != null ? 2000 : 0;
+        return kind == BOILER
+                ? 8000
+                : kind.fluid() && (kind.machine != null || kind == TURBINE) ? 2000 : 0;
     }
 
     int fillWater(int requested, boolean simulate) {
@@ -248,7 +261,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                             simulate
                                     ? IFluidHandler.FluidAction.SIMULATE
                                     : IFluidHandler.FluidAction.EXECUTE);
-        if (kind.machine == null) return 0;
+        if (capacity() != 2000) return 0;
         int amount = Math.max(0, Math.min(n, capacity() - cycle.steam));
         if (amount > 0 && !simulate) {
             cycle.steam += amount;
@@ -340,7 +353,16 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (kind == BOILER) {
+            if (kind.electric()) {
+                if (kind.machine != null) {
+                    active = process();
+                    delay = active ? 1 : status == 10 ? 10 : 0;
+                } else {
+                    active = generate(now);
+                    // Buffered sources choose their next wake after this tick's transfers.
+                    delay = active ? 1 : power.energy > 0 || kind == COAL ? 0 : 10;
+                }
+            } else if (kind == BOILER) {
                 if (now < nextService) {
                     level.scheduleTick(
                             worldPosition, getBlockState().getBlock(), (int) (nextService - now));
@@ -379,6 +401,60 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             processing = false;
         }
         if (delay > 0) level.scheduleTick(worldPosition, getBlockState().getBlock(), delay);
+    }
+
+    // One watt-tick is 1/20 J. A full buffer never burns fuel or steam.
+    boolean generate(long now) {
+        if (kind == TURBINE && now >= nextService) {
+            int old = cycle.steam;
+            cycle.refill(n -> SteamRoutes.steam(this, n));
+            if (old != cycle.steam) setChanged();
+            nextService = now + 20;
+        }
+
+        boolean running = false;
+        status = 11;
+        if (power.capacity - power.energy >= power.limit) {
+            if (kind == COAL && boiler.burn[0] == 0 && valid(0, stack(0))) {
+                boiler.burn[0] = stack(0).is(Items.COAL) ? 300 : 600;
+                slots.extractItem(0, 1, false);
+            }
+            if (kind == COAL && boiler.burn[0] <= 0) status = 2;
+            else if (kind == TURBINE && cycle.steam < 5) status = 5;
+            else {
+                if (kind == COAL) boiler.burn[0]--;
+                else cycle.steam -= 5;
+                power.energy += power.limit;
+                running = true;
+                status = 1;
+            }
+        }
+        if (power.energy > 0) PowerGrid.grid(level).pending.add(worldPosition);
+        if (running) setChanged();
+        return running;
+    }
+
+    boolean charged() {
+        if (power.energy < power.limit) {
+            var grid = PowerGrid.grid(level);
+            long got =
+                    grid.exchange(
+                            level,
+                            worldPosition,
+                            power,
+                            PowerGrid.Role.SOURCE,
+                            power.limit - power.energy);
+            if (power.energy < power.limit)
+                got +=
+                        grid.exchange(
+                                level,
+                                worldPosition,
+                                power,
+                                PowerGrid.Role.STORAGE,
+                                power.limit - power.energy);
+            if (got > 0) setChanged();
+        }
+        return power.energy >= power.limit;
     }
 
     boolean boil() {
@@ -459,13 +535,13 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             return false;
         }
         if (!ItemStack.isSameItemSameTags(lastInput, in)
-                || kind == FURNACE && cycle.progress == 0) {
+                || kind.machine == MachineKind.FURNACE && cycle.progress == 0) {
             String name = key(in);
             if (!lastInput.isEmpty() && !ItemStack.isSameItemSameTags(lastInput, in)
                     || !cycle.input.equals(name)) cycle.progress = 0;
             lastInput = in.copyWithCount(1);
             cycle.input = name;
-            if (kind == FURNACE) {
+            if (kind.machine == MachineKind.FURNACE) {
                 SmeltingRecipe smelt =
                         level.getRecipeManager()
                                 .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(in), level)
@@ -491,27 +567,35 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                                         ? 3
                                         : kind == WASHER && boiler.water < 250
                                                 ? 4
-                                                : cycle.steam < 5 ? 5 : 1;
+                                                : kind.electric()
+                                                        ? (charged() ? 1 : 10)
+                                                        : cycle.steam < 5 ? 5 : 1;
         if (status != 1) return false;
         if (cycle.progress % 20 == 0)
             sound(
                     switch (kind) {
                         case PRESS -> SoundEvents.ANVIL_LAND;
-                        case CRUSHER -> SoundEvents.STONE_BREAK;
+                        case ELECTRIC_CRUSHER, CRUSHER -> SoundEvents.STONE_BREAK;
                         case CUTTER -> SoundEvents.SHEEP_SHEAR;
-                        case FURNACE -> SoundEvents.FURNACE_FIRE_CRACKLE;
+                        case ELECTRIC_FURNACE, FURNACE -> SoundEvents.FURNACE_FIRE_CRACKLE;
                         case WASHER -> SoundEvents.GENERIC_SPLASH;
                         default -> SoundEvents.PISTON_EXTEND;
                     },
                     kind == PRESS ? .9f : .35f);
-        if (cycle.tick(m, cycle.input, true) == MachineCycle.State.FINISHED) {
+        boolean done;
+        if (kind.electric()) {
+            power.energy -= power.limit;
+            done = ++cycle.progress >= kind.duration();
+            if (done) cycle.progress = 0;
+        } else done = cycle.tick(m, cycle.input, true) == MachineCycle.State.FINISHED;
+        if (done) {
             slots.extractItem(0, m.inputCount(), false);
             if (kind == MIXER) slots.extractItem(1, 1, false);
             if (kind == WASHER) boiler.water -= 250;
             add(2, product);
-            complete("end_of_manual_labor", 1);
+            if (!kind.electric()) complete("end_of_manual_labor", 1);
             if (kind == PRESS) complete("from_dust", 2);
-            vent();
+            if (!kind.electric()) vent();
         }
         setChanged();
         return true;
@@ -532,6 +616,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag n) {
         super.saveAdditional(n);
+        if (power != null) n.putLong("WattTicks", power.energy);
         if (operator != null) n.putUUID("Operator", operator);
         n.put("Inventory", slots.serializeNBT());
         n.putInt("Water", boiler.water);
@@ -552,6 +637,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
+        if (power != null)
+            power.energy = Math.max(0, Math.min(power.capacity, n.getLong("WattTicks")));
         operator = n.hasUUID("Operator") ? n.getUUID("Operator") : null;
         awarded = 0;
         slots.deserializeNBT(n.getCompound("Inventory"));

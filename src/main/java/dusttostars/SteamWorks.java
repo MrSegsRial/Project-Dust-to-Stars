@@ -38,17 +38,48 @@ final class SteamWorks {
         FILTER("item_filter"),
         BELT("mechanical_conveyor"),
         IN("input_hatch"),
-        OUT("output_hatch");
+        OUT("output_hatch"),
+        TURBINE("primitive_steam_turbine", PowerGrid.Role.SOURCE, 200, 2000, null),
+        BATTERY("basic_energy_storage", PowerGrid.Role.STORAGE, 400, 60000, null),
+        ELECTRIC_FURNACE("electric_furnace", PowerGrid.Role.LOAD, 160, 960, MachineKind.FURNACE),
+        ELECTRIC_CRUSHER("electric_crusher", PowerGrid.Role.LOAD, 160, 960, MachineKind.CRUSHER),
+        COAL("coal_generator", PowerGrid.Role.SOURCE, 600, 6000, null),
+        INDUSTRIAL_STORAGE("industrial_energy_storage", PowerGrid.Role.STORAGE, 4800, 600000, null);
+
+        record Spec(PowerGrid.Role role, int watts, int joules) {}
+
+        final Spec spec;
+
+        Kind(String key, PowerGrid.Role role, int watts, int joules, MachineKind m) {
+            id = key;
+            machine = m;
+            spec = new Spec(role, watts, joules);
+        }
+
+        boolean electric() {
+            return spec != null;
+        }
+
+        boolean battery() {
+            return electric() && spec.role == PowerGrid.Role.STORAGE;
+        }
+
+        int duration() {
+            return this == ELECTRIC_FURNACE ? 60 : this == ELECTRIC_CRUSHER ? 40 : machine.ticks;
+        }
+
         final String id;
         final MachineKind machine;
 
         Kind(String id) {
             this.id = id;
+            spec = null;
             machine = null;
         }
 
         Kind(MachineKind m) {
             id = m.id;
+            spec = null;
             machine = m;
         }
 
@@ -65,11 +96,17 @@ final class SteamWorks {
         }
 
         boolean fluid() {
+            if (electric()) return this == TURBINE;
             return this == PUMP || this == TANK || this == BOILER || machine != null;
         }
 
         boolean passive() {
-            return this == CRATE || this == INSERT || this == TANK || this == IN || this == OUT;
+            return battery()
+                    || this == CRATE
+                    || this == INSERT
+                    || this == TANK
+                    || this == IN
+                    || this == OUT;
         }
     }
 
@@ -160,6 +197,8 @@ final class SteamWorks {
         block("bronze_pipe", () -> new LineBlock(true));
         block("item_pipe", () -> new LineBlock(false));
         block("bronze_valve", LineBlock.Valve::new);
+        block("primitive_cable", () -> new LineBlock.Cable(400));
+        block("industrial_cable", () -> new LineBlock.Cable(4800));
         for (Kind kind : Kind.values()) units.put(kind, block(kind.id, () -> new SteamBlock(kind)));
         types.register(bus);
         fluids.register(bus);

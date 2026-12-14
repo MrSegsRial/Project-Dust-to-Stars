@@ -40,7 +40,9 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         "Heating",
         "Check shell",
         "Invalid input",
-        "More inputs"
+        "More inputs",
+        "Need power",
+        "Buffer full"
     };
     final SteamWorks.Kind kind;
     final SimpleContainerData data;
@@ -94,10 +96,10 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, EDGE);
-        g.fill(x + 1, y + 1, x + 195, y + imageHeight - 1, RIM);
+        g.fill(x, y, x + imageWidth, y + imageHeight, kind.electric() ? 0xff293850 : EDGE);
+        g.fill(x + 1, y + 1, x + 195, y + imageHeight - 1, kind.electric() ? BLUE : RIM);
         g.fill(x + 3, y + 3, x + 193, y + imageHeight - 3, DARK);
-        g.fill(x + 6, y + 6, x + 190, y + 17, 0xff3a2b26);
+        g.fill(x + 6, y + 6, x + 190, y + 17, kind.electric() ? 0xff223448 : 0xff3a2b26);
         for (int a : new int[] {7, 186})
             for (int b : new int[] {7, imageHeight - 10})
                 g.fill(x + a, y + b, x + a + 3, y + b + 3, GOLD);
@@ -124,7 +126,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int x, int y) {
-        text(g, title.getString(), 14, 8, GOLD);
+        text(g, title.getString(), 14, 8, kind.electric() ? JADE : GOLD);
         if (kind == CRATE) return;
         text(g, "Inventory", 17, menu.base - 12, LIGHT);
         if (kind == FILTER) {
@@ -158,6 +160,22 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             return;
         }
         int status = data.get(4);
+        if (kind.electric()) {
+            int energy = (data.get(9) & 65535) | (data.get(10) << 16);
+            int cap = kind.spec.joules();
+            text(g, kind.battery() ? "Storage" : STATES[status], 14, 23, JADE);
+            text(g, kind.spec.watts() + " W rated", 105, 23, BLUE);
+            if (kind == TURBINE) {
+                text(g, "Steam   " + data.get(1) + " / 2000 mB", 14, 40, LIGHT);
+                meter(g, 14, 53, 166, data.get(1), 2000, JADE);
+            } else if (kind == COAL)
+                text(g, "Burn left  " + (data.get(5) + 19) / 20 + " s", 44, 48, LIGHT);
+            else if (kind.battery()) text(g, "Charge   " + energy * 100 / cap + "%", 14, 48, JADE);
+            else meter(g, 68, 49, 55, data.get(3), kind.duration(), GOLD);
+            text(g, energy + " / " + cap + " J", 14, 68, LIGHT);
+            meter(g, 14, 80, 166, energy, cap, BLUE);
+            return;
+        }
         text(g, STATES[status], 11, 22, status == 1 ? JADE : GOLD);
         if (kind == BOILER) {
             text(g, data.get(2) + " / 200 C", 112, 22, LIGHT);

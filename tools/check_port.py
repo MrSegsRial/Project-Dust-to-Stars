@@ -25,7 +25,15 @@ data = "data/dusttostars/"
 objects = {n: json.loads(read(n)) for n in names if n.endswith(".json")}
 translations = objects[root + "lang/en_us.json"]
 models = {Path(p).stem for p in objects if p.startswith(root + "models/item/")}
-assert {"bronze_assembly", "steam_revolution_assembly"} <= models
+assert {"bronze_assembly", "steam_revolution_assembly", "coal_generator",
+        "industrial_cable", "industrial_energy_storage"} <= models
+for key in ("primitive_cable", "electric_furnace", "electric_crusher",
+            "basic_energy_storage", "primitive_steam_turbine"):
+    recipe = objects[data + "recipes/" + key + ".json"]
+    assert recipe["result"]["item"] == "dusttostars:" + key
+    if key == "primitive_cable":
+        assert recipe["key"]["B"] == {"tag": "minecraft:wool"}
+        assert recipe["result"]["count"] == 6
 
 
 def reference(key):

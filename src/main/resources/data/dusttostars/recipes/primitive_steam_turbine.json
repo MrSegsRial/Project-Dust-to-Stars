@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PRP",
+    "CAC",
+    "PHP"
+  ],
+  "key": {
+    "P": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "R": {
+      "item": "dusttostars:steel_rotor"
+    },
+    "C": {
+      "item": "dusttostars:copper_coil"
+    },
+    "A": {
+      "item": "dusttostars:steam_revolution_assembly"
+    },
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    }
+  },
+  "result": {
+    "item": "dusttostars:primitive_steam_turbine",
+    "count": 1
+  }
+}

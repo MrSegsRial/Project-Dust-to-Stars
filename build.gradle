@@ -1,7 +1,7 @@
 plugins {
     id 'net.minecraftforge.gradle' version '6.0.36'
 }
-version = '0.3.0B'
+version = '0.3.0C'
 group = 'dusttostars'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 if (project.hasProperty("foundationsStress")) sourceSets.main.java.srcDir("src/stress/java")
@@ -25,7 +25,7 @@ dependencies {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar {
-    exclude "dusttostars/SteamTest*.class", "dusttostars/FoundationsStress*.class", "dusttostars/FoundationsTest*.class", "data/dusttostars/structures/empty.nbt"
+    exclude "dusttostars/PowerTest*.class", "dusttostars/SteamTest*.class", "dusttostars/FoundationsStress*.class", "dusttostars/FoundationsTest*.class", "data/dusttostars/structures/empty.nbt"
     manifest.attributes('Implementation-Version': project.version)
     finalizedBy 'reobfJar'
 }

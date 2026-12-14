@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "EFE",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "dusttostars:steel_plate"
+    },
+    "C": {
+      "item": "dusttostars:copper_coil"
+    },
+    "E": {
+      "item": "dusttostars:primitive_cable"
+    },
+    "F": {
+      "item": "dusttostars:steam_furnace"
+    }
+  },
+  "result": {
+    "item": "dusttostars:electric_furnace",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "WWW"
+  ],
+  "key": {
+    "B": {
+      "tag": "minecraft:wool"
+    },
+    "W": {
+      "item": "dusttostars:copper_wire"
+    }
+  },
+  "result": {
+    "item": "dusttostars:primitive_cable",
+    "count": 6
+  }
+}

@@ -1,12 +1,12 @@
 # Project Dust to Stars · The Great Port
 
-**0.3.0B · Steam Age source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
+**0.3.0C · Electrical source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
 
-Use a fresh test world. This branch has survival progression through the Steam Revolution Assembly. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
+Use a fresh test world. This branch has survival progression through the first turbine-powered furnace and crusher. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
 
 ## First test run
 
-This checkpoint is source-only. The previous 0.3.0A artifact lacks the Steam Age changes. Use the development client task below to play locally.
+This checkpoint is source-only. The previous 0.3.0A artifact predates both steam and electricity. Use the development client task below to play locally.
 
 1. Craft a stone hammer with cobblestone in the first and third columns of the top two rows and three sticks down the center. Upgrade with iron ingots or diamonds in place of cobblestone.
 2. Use the hammer on vanilla copper ore or deepslate copper ore and on Dust to Stars tin ore. Each block yields 1–3 dust with 50%, 40% and 10% odds. A pickaxe preserves normal ore drops. You can also combine an ingot with the hammer in a crafting grid for one dust at four durability per craft.
@@ -49,6 +49,21 @@ Crush stone or cobblestone and coal separately. Combine crushed stone, coal dust
 
 Place extraction against a source crate or machine. Connect primitive item pipe to insertion at the destination. Each extractor moves up to eight items per half-second. For sorting, replace an endpoint with a filter. Click inventory items to copy rules and click samples to remove them. Switch between allow and block, or change direction once the buffer is empty. Connect hatches outside a complete kiln wall. Conveyors move cargo in the direction you face during placement. The crate holds 54 stacks.
 
+## Your first electrical circuit
+
+Run a bronze pipe from the boiler to a Primitive Steam Turbine. Connect the turbine to an Electric Furnace or Electric Crusher through at least one Primitive Cable. Branch a cable off to Basic Energy Storage. Machines connect on all faces and never relay power. A battery on the far side of a machine needs its own cable connection.
+
+| Craft | Top row | Middle row | Bottom row |
+|---|---|---|---|
+| Primitive Steam Turbine | Pipe, steel rotor, pipe | Coil, Steam Revolution Assembly, coil | Pipe, reinforced casing, pipe |
+| 6 Primitive Cables | 3 wool of any color | 3 copper wires | Empty |
+| Basic Energy Storage | Lead plate, redstone, lead plate | Coil, reinforced casing, coil | Lead plate, redstone, lead plate |
+| Electric Furnace or Crusher | Steel plate, coil, steel plate | Cable, matching steam machine, cable | Steel plate, coil, steel plate |
+
+Use bronze pipes, copper coils and primitive cables in these recipes. The turbine converts 100 mB/s of steam to 200 W. A furnace uses 160 W for three seconds per item. A crusher uses 160 W for two seconds. Both support item pipes and pause when the output is blocked. A single turbine can run one continuously and bank 40 W. Basic storage holds 60,000 J. Each primitive cable shares 400 W across all transfers in a tick. A short route through a narrow cable can still throttle a network with a wider parallel route.
+
+The Coal Generator, Industrial Cable and Industrial Energy Storage are available for creative testing. Their survival recipes await the researched assembly system. Coal gives 15 seconds at 600 W and coke gives 30 seconds. Industrial storage holds 600,000 J. Its transfer limit and the industrial cable limit are 4,800 W.
+
 ## Verify without packaging
 
 Use a Java 17 JDK and Python 3.9+. On Windows use gradlew.bat. The headless server and source checks do not package a mod JAR.
@@ -62,9 +77,10 @@ For visual checks, run `./gradlew runClient -x jar -x reobfJar`. Check machine f
 
 ## Remaining migration
 
-* **Industrial** — power, petroleum, fabrication, universal tanks and quarry operation.
+* **Industrial** — petroleum, heavy machinery, industrial fluid storage, fabrication and research-gated power recipes.
+* **0.3.0D** — S.T.A.R. Quarries and 16-bit chip manufacturing are explicitly deferred to this stage.
 * **Computing** — rated parts, data networks, servers, research, Atlas progression and JEI integration.
-* **Integration** — port the relevant regressions, exercise a dedicated server and client, then benchmark the combined system.
+* **Integration** — port the relevant regressions, exercise a dedicated server and client, and verify interfaces at several GUI scales.
 
 The [legacy sources and handbook](legacy/1.12.2/) are reference material excluded from the Java 17 build. No Tier 3 content is included.
 

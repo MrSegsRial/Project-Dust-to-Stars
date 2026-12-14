@@ -27,6 +27,7 @@ public final class SteamRoutes {
     final Map<BlockPos, Set<Long>> dependencies = new HashMap<>();
     final Map<Long, Long> revisions = new HashMap<>();
     long builds;
+    final PowerGrid power = new PowerGrid();
 
     static SteamRoutes grid(Level w) {
         return grids.computeIfAbsent(w, key -> new SteamRoutes());
@@ -53,7 +54,17 @@ public final class SteamRoutes {
     }
 
     static void changed(Level w, BlockPos p) {
-        if (!w.isClientSide) grid(w).invalidate(chunk(p));
+        if (!w.isClientSide) {
+            grid(w).invalidate(chunk(p));
+        }
+    }
+
+    @SubscribeEvent
+    public static void finish(net.minecraftforge.event.TickEvent.LevelTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || event.level.isClientSide)
+            return;
+        SteamRoutes grid = grids.get(event.level);
+        if (grid != null && !grid.power.pending.isEmpty()) grid.power.settle(event.level);
     }
 
     @SubscribeEvent
@@ -61,7 +72,11 @@ public final class SteamRoutes {
         if (!(e instanceof ChunkEvent.Load || e instanceof ChunkEvent.Unload)) return;
         if (e.getLevel() instanceof Level w && !w.isClientSide && w.getServer().isSameThread()) {
             SteamRoutes g = grids.get(w);
-            if (g != null) g.invalidate(e.getChunk().getPos().toLong());
+            if (g != null) {
+                long key = e.getChunk().getPos().toLong();
+                g.invalidate(key);
+                g.power.chunk(key);
+            }
         }
     }
 
@@ -115,7 +130,9 @@ public final class SteamRoutes {
                 if (!w.hasChunkAt(q)) continue;
                 BlockState state = w.getBlockState(q);
                 Block b = state.getBlock();
-                if (b instanceof LineBlock pipe && pipe.fluid == fluid
+                if (b instanceof LineBlock pipe
+                                && !(pipe instanceof PowerGrid.Cable)
+                                && pipe.fluid == fluid
                         || fluid
                                 && b instanceof LineBlock.Valve
                                 && state.getValue(LineBlock.Valve.OPEN)) {
