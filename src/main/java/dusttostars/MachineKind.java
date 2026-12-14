@@ -38,6 +38,11 @@ enum MachineKind {
     }
 
     static {
+        CRUSHER.recipes.put("minecraft:quartz", new Product("silica_dust", 1));
+        WASHER.recipes.put("dusttostars:raw_silicon", new Product("purified_silicon", 1));
+        WASHER.recipes.put("dusttostars:sulfur_ore", new Product("sulfur", 3));
+        ROLLER.recipes.put("dusttostars:silicon_ingot", new Product("silicon_wafer", 4));
+        CUTTER.recipes.put("dusttostars:silicon_wafer", new Product("primitive_silicon_die", 1));
         MIXER.recipes.put("dusttostars:copper_dust", new Product("bronze_dust", 4));
         COMPRESSOR.recipes.put("dusttostars:iron_plate", new Product("dense_iron_plate", 1));
         COMPRESSOR.recipes.put("dusttostars:steel_plate", new Product("dense_steel_plate", 1));

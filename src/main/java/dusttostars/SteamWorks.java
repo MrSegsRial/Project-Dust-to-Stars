@@ -269,6 +269,20 @@ final class SteamWorks {
         block("bronze_valve", LineBlock.Valve::new);
         block("primitive_cable", () -> new LineBlock.Cable(400));
         block("industrial_cable", () -> new LineBlock.Cable(4800));
+        for (String id :
+                List.of(
+                        "silica_dust",
+                        "raw_silicon",
+                        "purified_silicon",
+                        "silicon_ingot",
+                        "primitive_silicon_die",
+                        "sulfur",
+                        "copper_contact",
+                        "etched_die",
+                        "industrial_alloy",
+                        "insulated_coil")) part(id);
+        part("rubber");
+        part("data_connector");
         ProcessFluid.register();
         OilField.register();
         for (String key :

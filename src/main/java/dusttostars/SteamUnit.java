@@ -227,10 +227,17 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         return BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
     }
 
+    private String electricProduct(ItemStack s) {
+        if (kind != ELECTRIC_FURNACE) return null;
+        if (s.is(item("silica_dust"))) return "raw_silicon";
+        if (s.is(item("purified_silicon"))) return "silicon_ingot";
+        return null;
+    }
+
     boolean valid(int i, ItemStack s) {
         if (s.isEmpty()) return false;
         if (plant != null) return plant.valid(i, s);
-        if (kind == ASSEMBLY) return i < 3 && s.is(job.input(i));
+        if (kind == ASSEMBLY) return i < job.costs.length && s.is(job.input(i));
         if (kind.frontier()) return Fabrication.accepts(kind, i, s);
         if (kind == CRATE || kind == BELT) return true;
         if (kind == BOILER) return i < 3 && fuel(s) > 0;
@@ -239,6 +246,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         if (kind.kiln()) return i == 0 && s.is(Items.IRON_INGOT) || i == 1 && s.is(item("coke"));
         if (kind == MIXER && i == 1) return s.is(item("tin_dust"));
         if (i != 0 || kind.machine == null) return false;
+        if (electricProduct(s) != null) return true;
         if (kind.machine == MachineKind.FURNACE)
             return level != null
                     && level.getRecipeManager()
@@ -589,7 +597,9 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                     || !cycle.input.equals(name)) cycle.progress = 0;
             lastInput = in.copyWithCount(1);
             cycle.input = name;
-            if (kind.machine == MachineKind.FURNACE) {
+            String special = electricProduct(in);
+            if (special != null) product = new ItemStack(item(special));
+            else if (kind.machine == MachineKind.FURNACE) {
                 SmeltingRecipe smelt =
                         level.getRecipeManager()
                                 .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(in), level)
@@ -694,7 +704,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     public void load(CompoundTag n) {
         super.load(n);
         if (plant != null) plant.load(n);
-        if (kind == ASSEMBLY) job = Assembly.JOBS[Math.floorMod(n.getInt("Job"), 4)];
+        if (kind == ASSEMBLY)
+            job = Assembly.JOBS[Math.floorMod(n.getInt("Job"), Assembly.JOBS.length)];
         if (quarry != null) quarry.load(n);
         if (kind == PHOTO) density = Math.max(1, Math.min(4, n.getInt("Density")));
         if (kind.fab()) {

@@ -87,7 +87,19 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                                 .bounds(leftPos + 14, topPos + 96, 62, 17)
                                 .build());
         }
-        if (kind == PHOTO || kind == ASSEMBLY)
+        if (kind == ASSEMBLY)
+            for (int i = 0; i < 2; i++) {
+                int button = i;
+                addRenderableWidget(
+                        Button.builder(
+                                        Component.literal(i == 0 ? ">" : "<"),
+                                        b ->
+                                                minecraft.gameMode.handleInventoryButtonClick(
+                                                        menu.containerId, button))
+                                .bounds(leftPos + (i == 0 ? 164 : 113), topPos + 67, 18, 17)
+                                .build());
+            }
+        if (kind == PHOTO)
             addRenderableWidget(
                     Button.builder(
                                     Component.literal("Density"),
@@ -122,9 +134,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 ((Button) renderables.get(i)).setMessage(Component.literal(names[i]));
         }
         if (kind == ASSEMBLY) {
-            Button b = (Button) renderables.get(0);
-            b.setMessage(Component.literal(Assembly.JOBS[data.get(14)].label));
-            b.active = data.get(3) == 0;
+            for (int i = 0; i < 2; i++) ((Button) renderables.get(i)).active = data.get(3) == 0;
         }
         if (kind == PHOTO) {
             Button button = (Button) renderables.get(0);
@@ -175,6 +185,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 && !hoveredSlot.hasItem()) {
             Assembly recipe = Assembly.JOBS[data.get(14)];
             int i = hoveredSlot.index;
+            if (i >= recipe.costs.length) return;
             g.renderTooltip(
                     font,
                     Component.literal(recipe.costs[i] + " x ")
@@ -347,6 +358,18 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 return;
             }
             if (kind.fab() || kind == ASSEMBLY) {
+                if (kind == ASSEMBLY) {
+                    Assembly recipe = Assembly.JOBS[data.get(14)];
+                    text(
+                            g,
+                            recipe.amount
+                                    + " x "
+                                    + DustToStars.item(recipe.product).getDescription().getString(),
+                            13,
+                            33,
+                            LIGHT);
+                    text(g, Integer.toString(1 + data.get(14)), 139, 71, GOLD);
+                }
                 meter(g, 73, 49, 31, data.get(3), kind == ASSEMBLY ? 100 : 99 + data.get(14), BLUE);
                 text(g, energy + " / " + cap + " J", 14, 69, LIGHT);
                 meter(g, 14, 81, 94, energy, cap, BLUE);

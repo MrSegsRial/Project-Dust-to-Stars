@@ -210,5 +210,17 @@
   "fluid.dusttostars.performance_diesel_fuel": "Performance Diesel Fuel",
   "fluid.dusttostars.hydrogen": "Hydrogen",
   "fluid.dusttostars.oxygen": "Oxygen",
-  "block.dusttostars.oil_deposit": "Crude Oil Deposit"
+  "block.dusttostars.oil_deposit": "Crude Oil Deposit",
+  "item.dusttostars.silica_dust": "Silica Dust",
+  "item.dusttostars.raw_silicon": "Raw Silicon",
+  "item.dusttostars.purified_silicon": "Purified Silicon",
+  "item.dusttostars.silicon_ingot": "Silicon Ingot",
+  "item.dusttostars.primitive_silicon_die": "Primitive Silicon Die",
+  "item.dusttostars.sulfur": "Sulfur",
+  "item.dusttostars.copper_contact": "Copper Contact",
+  "item.dusttostars.etched_die": "Etched Die",
+  "item.dusttostars.industrial_alloy": "Industrial Alloy",
+  "item.dusttostars.insulated_coil": "Insulated Coil",
+  "item.dusttostars.rubber": "Rubber",
+  "item.dusttostars.data_connector": "Data Connector"
 }

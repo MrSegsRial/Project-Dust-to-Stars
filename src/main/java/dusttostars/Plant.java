@@ -24,6 +24,7 @@ final class Plant implements IFluidHandler {
     int mode;
     long credit, nextTransfer;
     OilField field;
+    int nextCell;
 
     Plant(SteamUnit owner) {
         unit = owner;
@@ -205,7 +206,9 @@ final class Plant implements IFluidHandler {
 
     void export() {
         int budget = 1000;
-        for (int i = firstOutput; i < cells.length && budget > 0; i++)
+        int count = cells.length - firstOutput;
+        for (int offset = 0; offset < count && budget > 0; offset++) {
+            int i = firstOutput + (offset + nextCell) % count;
             if (!cells[i].isEmpty()) {
                 int sent = send(cells[i], Math.min(amount(i), budget), FluidAction.EXECUTE);
                 if (sent > 0) {
@@ -214,6 +217,8 @@ final class Plant implements IFluidHandler {
                     unit.setChanged();
                 }
             }
+        }
+        if (count > 1) nextCell = (nextCell + 1) % count;
     }
 
     boolean valid(int slot, ItemStack s) {
@@ -228,7 +233,13 @@ final class Plant implements IFluidHandler {
         if (kind.engine() && unit.power.energy > 0 && unit.status != 1) return 0;
         if (unit.status == 1) return 1;
         if (kind.engine() && unit.status == 2) return 0;
-        if ((unit.status == 0 || unit.status == 17) && total() == 0 && kind != EXTRACTOR) return 0;
+        if (unit.status == 0
+                || unit.status == 17
+                || unit.status == 19
+                || unit.status == 3 && (kind == POLYMER || kind == CHEM)) {
+            for (int i = firstOutput; i < cells.length; i++) if (!cells[i].isEmpty()) return 10;
+            return 0;
+        }
         return 10;
     }
 

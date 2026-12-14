@@ -114,7 +114,7 @@ public class FrontierTest {
         var u = put(t, P, ASSEMBLY);
         for (var recipe : Assembly.JOBS) {
             u.job = recipe;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < recipe.costs.length; i++)
                 u.ports.insertItem(i, new ItemStack(recipe.input(i), recipe.costs[i]), false);
             cycle(u, 100);
             var stack = u.ports.extractItem(3, 64, false);

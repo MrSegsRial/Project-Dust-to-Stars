@@ -75,6 +75,51 @@ public class PlantTest {
     }
 
     @GameTest(template = "empty")
+    public static void silicon(GameTestHelper t) {
+        var crusher = put(t, P, ELECTRIC_CRUSHER);
+        var furnace = put(t, P.east(), ELECTRIC_FURNACE);
+        var washer = put(t, P.east(2), WASHER);
+        var roller = put(t, P.east(3), ROLLER);
+        crusher.ports.insertItem(0, new ItemStack(Items.QUARTZ), false);
+        FrontierTest.cycle(crusher, 40);
+        furnace.ports.insertItem(0, crusher.ports.extractItem(2, 1, false), false);
+        FrontierTest.cycle(furnace, 60);
+        washer.ports.insertItem(0, furnace.ports.extractItem(2, 1, false), false);
+        washer.fillWater(250, false);
+        washer.fillSteam(400, false);
+        for (int i = 0; i < 80; i++) washer.work();
+        furnace.ports.insertItem(0, washer.ports.extractItem(2, 1, false), false);
+        FrontierTest.cycle(furnace, 60);
+        roller.ports.insertItem(0, furnace.ports.extractItem(2, 1, false), false);
+        roller.fillSteam(200, false);
+        for (int i = 0; i < 40; i++) roller.work();
+        t.assertTrue(
+                roller.stack(2).is(item("silicon_wafer"))
+                        && roller.stack(2).getCount() == 4
+                        && washer.boiler.water == 0,
+                "Silicon line");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fieldFeature(GameTestHelper t) {
+        var w = t.getLevel();
+        var registry =
+                w.registryAccess()
+                        .registryOrThrow(
+                                net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
+        var feature = registry.get(id("oil_deposit"));
+        t.assertTrue(
+                feature != null
+                        && feature.place(
+                                w, w.getChunkSource().getGenerator(), w.random, t.absolutePos(P)),
+                "Oil feature");
+        var f = OilField.find(w, t.absolutePos(P.above()), 0);
+        t.assertTrue(f != null && f.debit() && f.remaining == 999500, "Field not indexed");
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void universalStorage(GameTestHelper t) {
         var u = put(t, P, VAULT);
         var a = new FluidStack(Fluids.WATER, 1000000);

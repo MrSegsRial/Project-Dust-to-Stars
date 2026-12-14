@@ -1,6 +1,6 @@
 # Project Dust to Stars · The Great Port
 
-**0.3.0D · Industrial Frontier source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
+**0.3.0E · Petroleum and materials source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
 
 Use a fresh test world. This branch has survival progression through the first turbine-powered furnace and crusher. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
 
@@ -14,7 +14,7 @@ This checkpoint is source-only. The previous 0.3.0A artifact predates both steam
 4. Sneak and right-click a vanilla anvil with an ingot. Left-click with the hammer. Stone takes eight hits at least 14 ticks apart, iron takes six at 10 ticks and diamond takes three at six ticks. Left-click without a hammer to retrieve the unfinished ingot. The anvil holds one job per position in each dimension.
 5. Surround a bronze plate with four ingots in a cross for a gear. Put plates above and below an empty center with ingots on both sides for two bearings. For a piston put three plates across the top, an ingot in the middle and a bearing below. Finally place a gear above the piston, bearings left and right and a plate underneath. Eight plates around an empty center make a bronze machine casing.
 
-Tin, lead, tungsten and sulfur use biome modifiers in new Overworld stone. Veins start at Y 5–48, 5–32, 5–16 and 8–48 respectively. Copper uses vanilla placement. Tin and lead ore can be smelted. Tungsten and sulfur are reserved for their later machines.
+Tin, lead, tungsten and sulfur use biome modifiers in new Overworld stone. Veins start at Y 5–48, 5–32, 5–16 and 8–48 respectively. Copper uses vanilla placement. Tin and lead ore can be smelted. Sulfur ore goes into the Ore Washer. Tungsten processing is pending.
 
 ## Building the first steam line
 
@@ -64,9 +64,41 @@ Use bronze pipes, copper coils and primitive cables in these recipes. The turbin
 
 The Coal Generator, Industrial Cable and Industrial Energy Storage are available for creative testing. Their survival recipes await the researched assembly system. Coal gives 15 seconds at 600 W and coke gives 30 seconds. Industrial storage holds 600,000 J. Its transfer limit and the industrial cable limit are 4,800 W.
 
-## 0.3.0D · Fabrication and quarry testing
+## 0.3.0E · Petroleum and materials
 
-Use Creative to obtain late-game machines, power infrastructure, material inputs and model prints for this checkpoint. Survival progression still ends at the early electric machines. The Computer currently serves as a quarry controller. The full computing stack, research gates and upstream supply chains are pending.
+Use Creative for machines, survey tools and the first industrial power network. This checkpoint uses single-block processing machines. Research progression and the survival recipes for these machines are still pending.
+
+### From a surface survey to plastic
+
+1. In newly generated Overworld terrain, right-click the Oil Reserve Sensor. It checks loaded chunks within 64 horizontal blocks for underground fields and reports X, Z, depth and remaining volume. The simpler Oil Detector gives direction and distance. Both have a three-second cooldown. A field starts with 1,000,000 mB. Generation attempts one placement in roughly twelve chunks between Y −24 and 24, in stone or deepslate.
+2. Put the Oil Extractor on the surface directly over the indicated column. Feed the machines with industrial power cables. Join their fluid ports with Steel Fluid Pipes or place them against one another. Each well debits 500 mB per completed operation.
+3. Connect the Heating Tower, Oil Refinery and Primitive Chemical Processor. Give the refinery storage for both fuels. Producers send to machines before tanks. They try to export up to 1,000 mB every ten ticks. A backed-up output pauses the refinery.
+4. The Industrial Fluid Tank has ten independent 32,000 mB compartments. The Massive Fluid Tank shares 1,024,000 mB across ten compartments. The Page button switches between groups of five. Receive accepts deliveries. Send supplies consumers or another receiving tank. A compartment holds one Forge fluid and tag combination.
+5. Select Plastic or Rubber on the primitive processor. Use item extraction on its output. Use separate processors for simultaneous production. The mode button locks during a job.
+
+| Machine | One operation | Power | Time |
+|---|---|---:|---:|
+| Oil Extractor | 500 mB crude oil | 320 W | 2 s |
+| Heating Tower | 1,000 mB crude → 1,000 mB heated crude | 700 W | 5 s |
+| Oil Refinery | 1,000 mB heated crude → 400 mB gasoline + 350 mB diesel + 250 mB feedstock | 800 W | 5 s |
+| Primitive Chemical Processor | 200 mB feedstock → 4 plastic or synthetic rubber | 320 W | 2 s |
+| Chemical Processor | 200 mB feedstock + catalyst + plastic or synthetic rubber → 2 Aether-G or Flux-D additives | 320 W | 2 s |
+| Chemical Mixer | 900 mB matching fuel + 100 mB feedstock + 1 additive → 1,000 mB performance fuel | 640 W | 10 s |
+| Electrolysis Plant | 1,000 mB water → 2,000 mB hydrogen + 1,000 mB oxygen | 2,400 W | 30 s |
+
+Craft Fuel Catalyst with two coke residue, one coal dust and one copper dust. Aether-G works with gasoline and Flux-D with diesel. These are fictional game recipes. Set the engines to Premium only to reserve incoming standard fuel for blending. Previously accepted fuel remains available. The S.T.G-01A holds 8,000 mB and supplies 1,200 W at 60,000 or 90,000 J per bucket. The S.T.G-01B holds 12,000 mB and supplies 1,800 W at 150,000 or 225,000 J per bucket.
+
+Place the Industrial Pump above a water source and join it to the steel network. It uses 160 W while supplying up to 4,000 mB/s. Both electrolysis outputs must have room before a job can advance.
+
+### Preparing wafers and parts
+
+Crush Nether quartz into silica dust. Use the Electric Furnace for raw silicon, the Ore Washer with 250 mB water for purified silicon, then the Electric Furnace again for a silicon ingot. Steam rolling yields four wafers. The Steam Wire Cutter converts each wafer to a primitive silicon die. The Ore Washer also converts a sulfur ore into three sulfur.
+
+The Industrial Assembly Machine has 29 selections. Use the arrows, then hover over empty input slots for ingredients and counts. It makes contacts, connectors, cables, alloy, mechanical parts, insulated coils, etched dies, photoresist, chip casings, fictional sulfuric acid and all twelve reusable prints. Early rubber uses a clay ball and green dye. Industrial cable uses that early rubber to avoid depending on petroleum for the first cable.
+
+## Fabrication and quarry testing
+
+Use Creative to obtain late-game machines and hardware for this checkpoint. The Computer currently serves as a quarry controller. The full computing stack, research gates and upstream supply chains are pending.
 
 ### Making your first P16
 
@@ -88,7 +120,7 @@ Each wafer gets a persistent lot at exposure. Dicing draws an independent result
 
 ### Automated mining
 
-Select Drills on the Industrial Assembly Machine. Insert one diamond, two hardened shafts and one precision bearing for two drills. Select the quarry model and load matching quantities of diamond drills, industrial casings and precision bearings. Each assembly takes five seconds at 640 W.
+Select Diamond Drill on the Industrial Assembly Machine. Insert one diamond, two hardened shafts and one precision bearing for two drills. Select the quarry model and load matching quantities of diamond drills, industrial casings and precision bearings. Each assembly takes five seconds at 640 W.
 
 | Model | Each part | Width × length | Power | Time per block |
 |---|---:|---|---:|---:|
@@ -113,8 +145,8 @@ For visual checks, run `./gradlew runClient -x jar -x reobfJar`. Check machine f
 
 ## Remaining migration
 
-* **Industrial** — petroleum, heavy machinery, industrial fluid storage, fabrication and research-gated power recipes.
-* **Fabrication** — upstream production of substrates, chemicals and masks, additional assembly recipes and survival unlocks.
+* **Industrial** — surface seeps, heavy multiblocks, industrial steam, tungsten and research-gated power recipes.
+* **Fabrication** — upstream production of substrates and boards, additional assembly recipes and survival unlocks.
 * **Computing** — 4-bit and 8-bit parts, full server networks, research, Atlas progression and JEI integration.
 * **Integration** — port the relevant regressions, exercise a dedicated server and client, and verify interfaces at several GUI scales.
 

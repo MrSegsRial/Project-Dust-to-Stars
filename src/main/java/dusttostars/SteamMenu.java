@@ -197,8 +197,11 @@ final class SteamMenu extends AbstractContainerMenu {
             broadcastChanges();
             return true;
         }
-        if (unit.kind == ASSEMBLY && id == 0 && unit.cycle.progress == 0) {
-            unit.job = Assembly.JOBS[(unit.job.ordinal() + 1) % 4];
+        if (unit.kind == ASSEMBLY && (id == 0 || id == 1) && unit.cycle.progress == 0) {
+            unit.job =
+                    Assembly.JOBS[
+                            Math.floorMod(
+                                    unit.job.ordinal() + (id == 0 ? 1 : -1), Assembly.JOBS.length)];
             unit.setChanged();
             unit.wake();
             broadcastChanges();
