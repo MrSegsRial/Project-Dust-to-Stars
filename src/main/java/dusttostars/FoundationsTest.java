@@ -24,7 +24,7 @@ public class FoundationsTest {
         return new ItemStack(item(name));
     }
 
-    private static CraftingContainer grid(ItemStack... stacks) {
+    static CraftingContainer grid(ItemStack... stacks) {
         CraftingContainer grid =
                 new TransientCraftingContainer(
                         new AbstractContainerMenu(null, 0) {

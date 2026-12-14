@@ -36,3 +36,5 @@ The GameTest suite exercises actual recipe lookup, hammer loot, normal pickaxe d
 * **Integration** — port the relevant regressions, exercise a dedicated server and client, then benchmark the combined system.
 
 The [legacy sources and handbook](legacy/1.12.2/) are reference material excluded from the Java 17 build. No Tier 3 content is included.
+
+[Forge GameTests and stress results](PORT-TESTS.md)

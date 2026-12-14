@@ -9,7 +9,7 @@ with zipfile.ZipFile(sys.argv[1]) as jar:
     assert jar.testzip() is None
     assert "dusttostars/DustToStars.class" in names
     assert "META-INF/mods.toml" in names
-    assert not any("FoundationsTest" in n or "empty.nbt" in n or n.startswith("legacy/") for n in names)
+    assert not any("FoundationsStress" in n or "FoundationsTest" in n or "empty.nbt" in n or n.startswith("legacy/") for n in names)
     root = "assets/dusttostars/"
     data = "data/dusttostars/"
     objects = {n: json.loads(jar.read(n)) for n in names if n.endswith(".json")}
