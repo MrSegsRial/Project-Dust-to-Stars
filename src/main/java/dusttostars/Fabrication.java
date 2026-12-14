@@ -119,20 +119,6 @@ final class Fabrication {
     }
 
     static int tick(SteamUnit u) {
-        if (u.kind == HOST) {
-            if (!equipped(u)) {
-                u.online = Long.MIN_VALUE;
-                return 0;
-            }
-            if (!u.charged()) {
-                u.online = Long.MIN_VALUE;
-                return 10;
-            }
-            u.power.energy -= u.power.limit;
-            u.online = u.getLevel().getGameTime();
-            u.setChanged();
-            return 1;
-        }
         boolean photo = u.kind == PHOTO, dice = u.kind == DICE;
         int count = dice ? 2 : 3;
         for (int i = 0; i < count; i++) {

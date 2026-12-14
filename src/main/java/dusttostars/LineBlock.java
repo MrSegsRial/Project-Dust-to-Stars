@@ -126,7 +126,10 @@ class LineBlock extends Block {
         boolean connects(BlockState s) {
             return s.getBlock() instanceof Data
                     || s.getBlock() instanceof SteamBlock b
-                            && (b.kind.quarry() || b.kind == SteamWorks.Kind.HOST);
+                            && (b.kind.quarry()
+                                    || b.kind == SteamWorks.Kind.HOST
+                                    || b.kind == SteamWorks.Kind.SERVER
+                                    || b.kind == SteamWorks.Kind.LAB);
         }
     }
 

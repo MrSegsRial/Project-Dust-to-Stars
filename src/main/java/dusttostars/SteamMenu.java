@@ -9,13 +9,18 @@ import net.minecraftforge.items.SlotItemHandler;
 
 final class SteamMenu extends AbstractContainerMenu {
     final SteamUnit unit;
-    final SimpleContainerData data = new SimpleContainerData(47);
+    final SimpleContainerData data = new SimpleContainerData(66);
     final int count, base;
 
     SteamMenu(int id, Inventory inv, SteamUnit u) {
         super(SteamWorks.menu.get(), id);
         unit = u;
-        base = u.plant != null ? 142 : u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
+        base =
+                u.console != null || u.computer != null
+                        ? 148
+                        : u.plant != null
+                                ? 142
+                                : u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
         switch (u.kind) {
             case EXTRACTOR,
                     HEATER,
@@ -56,8 +61,19 @@ final class SteamMenu extends AbstractContainerMenu {
             case O1, K1, S1 -> {
                 for (int i = 0; i < 20; i++) machine(i, 18 + (i % 7) * 18, 56 + (i / 7) * 18);
             }
-            case HOST -> {
-                for (int i = 0; i < 4; i++) machine(i, 24 + 41 * i, 46);
+            case HOST, SERVER -> {
+                for (int i = 0; i < 6; i++) machine(i, 19 + 28 * i, 39);
+                for (int i = 6; i < u.slots.getSlots(); i++) machine(i, 19 + 28 * (i - 6), 77);
+            }
+            case BENCH -> {
+                for (int i = 0; i < 8; i++) machine(i, 17 + i * 18, 72);
+                machine(8, 162, 103);
+            }
+            case LAB -> {
+                for (int i = 0; i < 4; i++) {
+                    machine(i, 12 + 18 * i, 78);
+                    machine(i + 4, 112 + 18 * i, 78);
+                }
             }
             case ASSEMBLY, PHOTO, ION, DICE -> {
                 for (int i = 0; i < (u.kind == DICE ? 2 : 3); i++) machine(i, 12 + 19 * i, 43);
@@ -87,6 +103,7 @@ final class SteamMenu extends AbstractContainerMenu {
     public void setData(int index, int value) {
         super.setData(index, value);
         if (index == 14 && unit.plant != null) unit.plant.mode = value;
+        if (index == 14 && unit.console != null) unit.console.selected = value;
         if (index == 14 && unit.kind == ASSEMBLY && value >= 0 && value < Assembly.JOBS.length)
             unit.job = Assembly.JOBS[value];
     }
@@ -114,6 +131,39 @@ final class SteamMenu extends AbstractContainerMenu {
             data.set(2, unit.boiler.heat);
             data.set(3, unit.kind.kiln() ? unit.kiln.progress : unit.cycle.progress);
             data.set(4, unit.status);
+            if (unit.computer != null) {
+                var c = unit.computer;
+                int i = 47;
+                for (int v : new int[] {c.arch, c.cpu, c.gpu, c.ram, c.space, c.read, c.watts}) {
+                    data.set(i++, v & 65535);
+                    data.set(i++, v >>> 16);
+                }
+            }
+            if (unit.console != null) {
+                var c = unit.console;
+                data.set(14, c.selected);
+                data.set(47, c.step & 65535);
+                data.set(48, c.step >>> 16);
+                if (unit.kind == LAB) {
+                    for (int i = 0; i < 3; i++) {
+                        int v = c.points(unit, i);
+                        data.set(49 + i * 2, v & 65535);
+                        data.set(50 + i * 2, v >>> 16);
+                    }
+                    data.set(55, c.running);
+                    data.set(56, c.percent);
+                    for (int i = 0; i < 8; i++)
+                        data.set(57 + i, i < c.queue.size() ? c.queue.get(i) : -1);
+                    data.set(
+                            65,
+                            Research.world(unit).known.contains(Research.projects[c.selected].id())
+                                    ? 1
+                                    : 0);
+                } else
+                    data.set(
+                            65,
+                            Research.unlocked(unit, Research.recipes[c.selected].output()) ? 1 : 0);
+            }
             if (unit.plant != null) {
                 var plant = unit.plant;
                 data.set(14, plant.mode);
@@ -190,6 +240,11 @@ final class SteamMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player p, int id) {
         if (!stillValid(p) || p.level().isClientSide) return false;
+        if (unit.console != null) {
+            boolean ok = unit.console.button(unit, id);
+            broadcastChanges();
+            return ok;
+        }
         if (unit.plant != null && unit.plant.modes() > 1 && id == 0 && unit.cycle.progress == 0) {
             unit.plant.mode = 1 - unit.plant.mode;
             unit.setChanged();

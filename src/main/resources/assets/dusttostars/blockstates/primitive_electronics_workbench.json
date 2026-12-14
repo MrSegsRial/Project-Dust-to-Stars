@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 0,
+      "y": 0
+    },
+    "facing=south": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 0,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 0,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 0,
+      "y": 270
+    },
+    "facing=up": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 270,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "dusttostars:block/primitive_electronics_workbench",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

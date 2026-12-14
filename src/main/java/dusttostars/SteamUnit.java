@@ -33,6 +33,9 @@ import java.util.*;
 final class SteamUnit extends BlockEntity implements MenuProvider {
     final SteamWorks.Kind kind;
     final PowerGrid.Port power;
+    final Computing computer;
+    final Research.Console console;
+    boolean survival;
     final Plant plant;
     final Quarry quarry;
     int density = 1;
@@ -92,6 +95,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     SteamUnit(BlockPos p, BlockState s) {
         super(SteamWorks.type.get(), p, s);
         kind = ((SteamBlock) s.getBlock()).kind;
+        computer = kind == HOST || kind == SERVER ? new Computing() : null;
+        console = kind == LAB || kind == BENCH ? new Research.Console() : null;
         plant = kind.steel() ? new Plant(this) : null;
         quarry = kind.quarry() ? new Quarry() : null;
         power =
@@ -101,13 +106,21 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                         : null;
         slots =
                 new ItemStackHandler(
-                        kind.quarry()
-                                ? 20
-                                : kind.fab()
-                                        ? 7
-                                        : kind == CRATE
-                                                ? 54
-                                                : kind.endpoint() || kind == BELT ? 1 : 4) {
+                        switch (kind) {
+                            case BENCH -> 9;
+                            case SERVER -> 12;
+                            case HOST, LAB -> 8;
+                            case O1, K1, S1 -> 20;
+                            case PHOTO, ION, DICE -> 7;
+                            case CRATE -> 54;
+                            case EXTRACT, INSERT, FILTER, BELT -> 1;
+                            default -> 4;
+                        }) {
+                    @Override
+                    public int getSlotLimit(int i) {
+                        return computer != null || kind == LAB && i >= 4 ? 1 : 64;
+                    }
+
                     @Override
                     public boolean isItemValid(int i, ItemStack stack) {
                         return valid(i, stack);
@@ -115,6 +128,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
 
                     @Override
                     protected void onContentsChanged(int i) {
+                        if (computer != null) computer.dirty = true;
                         if (level == null || level.isClientSide) return;
                         setChanged();
                         if (!processing
@@ -211,6 +225,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean output(int i) {
+        if (kind == BENCH) return i == 8;
         if (kind.chemistry()) return kind != BLENDER && i == 2;
         if (kind.frontier()) return kind.quarry() || (kind.fab() || kind == ASSEMBLY) && i >= 3;
         return kind == BOILER
@@ -236,6 +251,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
 
     boolean valid(int i, ItemStack s) {
         if (s.isEmpty()) return false;
+        if (console != null) return console.valid(this, i, s);
+        if (computer != null) return Computing.accepts(i, s);
         if (plant != null) return plant.valid(i, s);
         if (kind == ASSEMBLY) return i < job.costs.length && s.is(job.input(i));
         if (kind.frontier()) return Fabrication.accepts(kind, i, s);
@@ -387,7 +404,14 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (plant != null) {
+            if (computer != null || kind == LAB) {
+                status = computer != null ? computer.tick(this) : console.tick(this);
+                active = status == 1;
+                delay = active ? 1 : status == 25 || computer != null && status != 10 ? 0 : 10;
+            } else if (kind == ASSEMBLY && survival && !Research.unlocked(this, job.product)) {
+                status = 23;
+                delay = 20;
+            } else if (plant != null) {
                 status = plant.tick((ServerLevel) level);
                 active = status == 1;
                 delay = plant.delay();
@@ -674,6 +698,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag n) {
         super.saveAdditional(n);
+        if (console != null) console.save(n);
+        n.putBoolean("Survival", survival);
         if (plant != null) plant.save(n);
         if (kind == ASSEMBLY) n.putInt("Job", job.ordinal());
         if (quarry != null) quarry.save(n);
@@ -703,6 +729,9 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
+        if (console != null) console.load(n, kind == BENCH);
+        if (computer != null) computer.dirty = true;
+        survival = n.getBoolean("Survival");
         if (plant != null) plant.load(n);
         if (kind == ASSEMBLY)
             job = Assembly.JOBS[Math.floorMod(n.getInt("Job"), Assembly.JOBS.length)];

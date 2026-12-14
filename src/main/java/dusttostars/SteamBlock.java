@@ -106,7 +106,11 @@ final class SteamBlock extends BaseEntityBlock {
             ItemStack stack) {
         if (!w.isClientSide
                 && owner instanceof Player player
-                && w.getBlockEntity(p) instanceof SteamUnit unit) unit.operate(player);
+                && w.getBlockEntity(p) instanceof SteamUnit unit) {
+            unit.survival = !player.isCreative();
+            unit.operate(player);
+            unit.setChanged();
+        }
     }
 
     @Override

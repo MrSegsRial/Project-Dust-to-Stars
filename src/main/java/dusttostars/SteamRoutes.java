@@ -114,7 +114,7 @@ public final class SteamRoutes {
         if (known != null) return known;
         g.builds++;
         boolean fluid = source.kind.fluid(),
-                data = source.kind.quarry(),
+                data = source.kind.quarry() || source.kind == LAB,
                 steel = source.kind.steel();
         Set<Long> chunks = new HashSet<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -145,7 +145,8 @@ public final class SteamRoutes {
                 } else if (steel
                         ? b instanceof SteamBlock machine && machine.kind.steel()
                         : data
-                                ? b instanceof SteamBlock host && host.kind == HOST
+                                ? b instanceof SteamBlock host
+                                        && host.kind == (source.kind == LAB ? SERVER : HOST)
                                 : fluid
                                         ? b instanceof SteamBlock s && s.kind.fluid()
                                         : state.hasBlockEntity() || wall(b)) {

@@ -1,0 +1,790 @@
+[
+  {
+    "id": "iron",
+    "title": "Iron structure",
+    "samples": {
+      "minecraft:iron_ingot": 2
+    },
+    "sd": [
+      48,
+      0,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 6
+  },
+  {
+    "id": "steel",
+    "title": "Steel microstructure",
+    "samples": {
+      "steel_ingot": 2
+    },
+    "sd": [
+      120,
+      24,
+      0
+    ],
+    "seconds": 360,
+    "cpu": 90,
+    "ram": 32,
+    "previous": 10
+  },
+  {
+    "id": "bronze",
+    "title": "Bronze gearing",
+    "samples": {
+      "bronze_gear": 1
+    },
+    "sd": [
+      12,
+      60,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 8
+  },
+  {
+    "id": "coil",
+    "title": "Coil inductance",
+    "samples": {
+      "copper_coil": 1,
+      "iron_rod": 1
+    },
+    "sd": [
+      0,
+      108,
+      0
+    ],
+    "seconds": 360,
+    "cpu": 90,
+    "ram": 64,
+    "previous": 10
+  },
+  {
+    "id": "wafer",
+    "title": "Wafer geometry",
+    "samples": {
+      "silicon_wafer": 2
+    },
+    "sd": [
+      0,
+      0,
+      48
+    ],
+    "seconds": 330,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 8
+  },
+  {
+    "id": "transistor",
+    "title": "Transistor response",
+    "samples": {
+      "transistor": 2,
+      "diode": 1
+    },
+    "sd": [
+      0,
+      24,
+      120
+    ],
+    "seconds": 420,
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "previous": 12
+  },
+  {
+    "id": "board",
+    "title": "Circuit diagnostics",
+    "samples": {
+      "primitive_circuit_board": 1,
+      "capacitor": 2,
+      "resistor": 2,
+      "copper_contact": 4
+    },
+    "sd": [
+      0,
+      72,
+      240
+    ],
+    "seconds": 480,
+    "cpu": 180,
+    "gpu": 100,
+    "ram": 128,
+    "latency": 1100,
+    "previous": 16
+  },
+  {
+    "id": "metals",
+    "title": "Advanced Metallurgy",
+    "icon": "steel_ingot",
+    "sd": [
+      32,
+      0,
+      0
+    ],
+    "seconds": 300,
+    "cpu": 60,
+    "ram": 32,
+    "previous": 40,
+    "legacy": true
+  },
+  {
+    "id": "power",
+    "title": "Electrical Engineering",
+    "icon": "copper_coil",
+    "sd": [
+      8,
+      30,
+      0
+    ],
+    "seconds": 330,
+    "cpu": 80,
+    "ram": 32,
+    "previous": 50,
+    "legacy": true
+  },
+  {
+    "id": "silicon",
+    "title": "Semiconductor Engineering",
+    "icon": "silicon_wafer",
+    "requires": [
+      "metals",
+      "power"
+    ],
+    "sd": [
+      30,
+      16,
+      16
+    ],
+    "seconds": 420,
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "previous": 70,
+    "legacy": true
+  },
+  {
+    "id": "theory",
+    "title": "Computational Theory",
+    "icon": "p4_200",
+    "requires": [
+      "power"
+    ],
+    "sd": [
+      0,
+      20,
+      32
+    ],
+    "seconds": 420,
+    "cpu": 140,
+    "gpu": 80,
+    "ram": 96,
+    "latency": 1250,
+    "previous": 80,
+    "legacy": true
+  },
+  {
+    "id": "circuits",
+    "title": "Advanced Circuit Design",
+    "icon": "primitive_circuit_board",
+    "requires": [
+      "silicon",
+      "theory"
+    ],
+    "sd": [
+      20,
+      40,
+      56
+    ],
+    "seconds": 480,
+    "cpu": 220,
+    "gpu": 160,
+    "ram": 128,
+    "latency": 1050,
+    "previous": 110,
+    "legacy": true
+  },
+  {
+    "id": "eight",
+    "title": "Foundations of 8-bit Computing",
+    "icon": "g4_500",
+    "requires": [
+      "circuits"
+    ],
+    "sd": [
+      32,
+      60,
+      96
+    ],
+    "seconds": 540,
+    "cpu": 350,
+    "gpu": 300,
+    "ram": 256,
+    "latency": 900,
+    "previous": 150,
+    "legacy": true
+  },
+  {
+    "id": "alloy_test",
+    "title": "Alloy fatigue",
+    "samples": {
+      "industrial_alloy": 2
+    },
+    "sd": [
+      180,
+      72,
+      0
+    ],
+    "cpu": 150,
+    "gpu": 60,
+    "ram": 64,
+    "seconds": 420
+  },
+  {
+    "id": "polymer_test",
+    "title": "Polymer stress",
+    "samples": {
+      "plastic": 3
+    },
+    "sd": [
+      120,
+      180,
+      0
+    ],
+    "cpu": 200,
+    "gpu": 90,
+    "ram": 96,
+    "seconds": 450
+  },
+  {
+    "id": "bearing_test",
+    "title": "Bearing endurance",
+    "samples": {
+      "precision_bearing": 1
+    },
+    "sd": [
+      40,
+      220,
+      0
+    ],
+    "cpu": 240,
+    "gpu": 120,
+    "ram": 128,
+    "seconds": 480
+  },
+  {
+    "id": "logic_test",
+    "title": "Logic validation",
+    "samples": {
+      "logic_board": 1
+    },
+    "sd": [
+      0,
+      80,
+      260
+    ],
+    "cpu": 300,
+    "gpu": 210,
+    "ram": 192,
+    "seconds": 540
+  },
+  {
+    "id": "die_test",
+    "title": "Die inspection",
+    "samples": {
+      "etched_die": 2
+    },
+    "sd": [
+      60,
+      40,
+      400
+    ],
+    "cpu": 380,
+    "gpu": 300,
+    "ram": 256,
+    "seconds": 600
+  },
+  {
+    "id": "petroleum",
+    "title": "Petroleum Science",
+    "icon": "steel_fluid_pipe",
+    "requires": [
+      "metals"
+    ],
+    "sd": [
+      40,
+      20,
+      0
+    ],
+    "cpu": 100,
+    "gpu": 0,
+    "ram": 64,
+    "seconds": 360,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "industry",
+    "title": "Industrial Manufacturing",
+    "icon": "electric_press",
+    "requires": [
+      "metals",
+      "power"
+    ],
+    "sd": [
+      60,
+      60,
+      8
+    ],
+    "cpu": 120,
+    "gpu": 60,
+    "ram": 64,
+    "seconds": 390,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "oil",
+    "title": "Oil Extraction and Processing",
+    "icon": "oil_extractor",
+    "requires": [
+      "petroleum",
+      "industry"
+    ],
+    "sd": [
+      40,
+      80,
+      20
+    ],
+    "cpu": 160,
+    "gpu": 80,
+    "ram": 96,
+    "seconds": 420,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "synthetic",
+    "title": "Synthetic Materials",
+    "icon": "plastic",
+    "requires": [
+      "oil"
+    ],
+    "sd": [
+      80,
+      60,
+      30
+    ],
+    "cpu": 200,
+    "gpu": 100,
+    "ram": 128,
+    "seconds": 450,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "precision",
+    "title": "Precision Engineering",
+    "icon": "precision_bearing",
+    "requires": [
+      "industry",
+      "silicon"
+    ],
+    "sd": [
+      60,
+      100,
+      40
+    ],
+    "cpu": 220,
+    "gpu": 120,
+    "ram": 128,
+    "seconds": 450,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "advanced_power",
+    "title": "Advanced Power Systems",
+    "icon": "industrial_steam_turbine",
+    "requires": [
+      "precision",
+      "synthetic"
+    ],
+    "sd": [
+      100,
+      120,
+      50
+    ],
+    "cpu": 300,
+    "gpu": 150,
+    "ram": 192,
+    "seconds": 480,
+    "latency": 950,
+    "legacy": true
+  },
+  {
+    "id": "automation",
+    "title": "Automated Electronics",
+    "icon": "component_fabricator",
+    "requires": [
+      "precision",
+      "synthetic",
+      "circuits"
+    ],
+    "sd": [
+      80,
+      140,
+      160
+    ],
+    "cpu": 330,
+    "gpu": 240,
+    "ram": 256,
+    "seconds": 540,
+    "latency": 950,
+    "legacy": true
+  },
+  {
+    "id": "manufacturing8",
+    "title": "8-bit Hardware Manufacturing",
+    "icon": "p8_1000",
+    "requires": [
+      "eight",
+      "automation",
+      "advanced_power"
+    ],
+    "sd": [
+      100,
+      160,
+      300
+    ],
+    "cpu": 400,
+    "gpu": 320,
+    "ram": 256,
+    "seconds": 600,
+    "latency": 950,
+    "legacy": true
+  },
+  {
+    "id": "survey",
+    "title": "Underground Oil Surveying",
+    "icon": "oil_reserve_sensor",
+    "requires": [
+      "petroleum"
+    ],
+    "sd": [
+      50,
+      70,
+      20
+    ],
+    "cpu": 160,
+    "gpu": 80,
+    "ram": 96,
+    "seconds": 360,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "tungsten",
+    "title": "Tungsten Metallurgy",
+    "icon": "pebf_01",
+    "requires": [
+      "manufacturing8"
+    ],
+    "sd": [
+      180,
+      200,
+      300
+    ],
+    "cpu": 1000,
+    "gpu": 700,
+    "ram": 512,
+    "seconds": 600,
+    "latency": 850,
+    "legacy": true,
+    "bits": 8
+  },
+  {
+    "id": "thermal",
+    "title": "Advanced Steam Engineering",
+    "icon": "industrial_boiler",
+    "requires": [
+      "industry",
+      "oil"
+    ],
+    "sd": [
+      60,
+      80,
+      40
+    ],
+    "cpu": 180,
+    "gpu": 110,
+    "ram": 128,
+    "seconds": 420,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "flow",
+    "title": "Industrial Fluid Handling",
+    "icon": "industrial_pump",
+    "requires": [
+      "thermal"
+    ],
+    "sd": [
+      75,
+      100,
+      56
+    ],
+    "cpu": 220,
+    "gpu": 145,
+    "ram": 128,
+    "seconds": 456,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "refining",
+    "title": "Petroleum Refinement",
+    "icon": "oil_refinery",
+    "requires": [
+      "flow",
+      "synthetic",
+      "circuits"
+    ],
+    "sd": [
+      90,
+      120,
+      72
+    ],
+    "cpu": 260,
+    "gpu": 180,
+    "ram": 256,
+    "seconds": 492,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "ignition",
+    "title": "Compression Ignition Technology",
+    "icon": "diesel_generator",
+    "requires": [
+      "refining",
+      "precision"
+    ],
+    "sd": [
+      105,
+      140,
+      88
+    ],
+    "cpu": 300,
+    "gpu": 215,
+    "ram": 256,
+    "seconds": 528,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "advanced_chem",
+    "title": "Advanced Chemical Processing",
+    "icon": "chemical_mixer",
+    "requires": [
+      "refining",
+      "precision"
+    ],
+    "sd": [
+      120,
+      160,
+      104
+    ],
+    "cpu": 340,
+    "gpu": 250,
+    "ram": 256,
+    "seconds": 564,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "performance",
+    "title": "High-Performance Fuels",
+    "icon": "fuel_catalyst",
+    "requires": [
+      "advanced_chem",
+      "ignition",
+      "advanced_power"
+    ],
+    "sd": [
+      135,
+      180,
+      120
+    ],
+    "cpu": 380,
+    "gpu": 285,
+    "ram": 256,
+    "seconds": 600,
+    "latency": 0,
+    "legacy": true
+  },
+  {
+    "id": "fab",
+    "title": "Advanced Semiconductor Manufacturing",
+    "requires": [
+      "manufacturing8",
+      "advanced_chem"
+    ],
+    "icon": "primitive_photolithography_machine",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "word",
+    "title": "16-bit Computing",
+    "requires": [
+      "fab"
+    ],
+    "icon": "p16_100",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "dram",
+    "title": "Dynamic Memory Technology",
+    "requires": [
+      "word"
+    ],
+    "icon": "m16_16384",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "transmission",
+    "title": "Advanced Electrical Transmission",
+    "requires": [
+      "tungsten"
+    ],
+    "icon": "advanced_industrial_cable",
+    "bits": 8,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 1000,
+    "gpu": 800,
+    "ram": 4096,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "quarry",
+    "title": "Automated Mineral Extraction",
+    "requires": [
+      "dram",
+      "transmission"
+    ],
+    "icon": "star_quarry_o1",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "electrolysis",
+    "title": "Electrolysis",
+    "requires": [
+      "dram",
+      "flow"
+    ],
+    "icon": "electrolysis_plant",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "reservoirs",
+    "title": "Large-Scale Fluid Storage",
+    "requires": [
+      "electrolysis"
+    ],
+    "icon": "massive_fluid_tank",
+    "bits": 16,
+    "sd": [
+      80,
+      100,
+      90
+    ],
+    "cpu": 4000,
+    "gpu": 3000,
+    "ram": 16384,
+    "seconds": 540,
+    "latency": 0
+  },
+  {
+    "id": "apex",
+    "title": "Industrial Apex",
+    "icon": "industrial_apex_assembly",
+    "requires": [
+      "quarry",
+      "reservoirs",
+      "performance"
+    ],
+    "bits": 16,
+    "sd": [
+      120,
+      120,
+      120
+    ],
+    "cpu": 4800,
+    "gpu": 4000,
+    "ram": 16384,
+    "seconds": 600,
+    "latency": 0
+  }
+]

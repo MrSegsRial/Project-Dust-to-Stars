@@ -61,7 +61,10 @@ final class SteamWorks {
         PHOTO("primitive_photolithography_machine", PowerGrid.Role.LOAD, 2400, 2400, null),
         ION("primitive_ion_implanter", PowerGrid.Role.LOAD, 1800, 1800, null),
         DICE("wafer_dicer", PowerGrid.Role.LOAD, 960, 960, null),
-        HOST("primitive_computer", PowerGrid.Role.LOAD, 240, 240, null),
+        HOST("primitive_computer", PowerGrid.Role.LOAD, 720, 720, null),
+        SERVER("primitive_server", PowerGrid.Role.LOAD, 720, 720, null),
+        LAB("central_research_station", PowerGrid.Role.LOAD, 40, 40, null),
+        BENCH("primitive_electronics_workbench"),
         O1("star_quarry_o1", PowerGrid.Role.LOAD, 2400, 2400, null),
         K1("star_quarry_k1", PowerGrid.Role.LOAD, 3200, 3200, null),
         S1("star_quarry_s1", PowerGrid.Role.LOAD, 4800, 4800, null);
@@ -105,7 +108,13 @@ final class SteamWorks {
         }
 
         boolean frontier() {
-            return this == ASSEMBLY || quarry() || fab() || this == HOST;
+            return this == LAB
+                    || this == SERVER
+                    || this == BENCH
+                    || this == ASSEMBLY
+                    || quarry()
+                    || fab()
+                    || this == HOST;
         }
 
         int width() {
@@ -171,7 +180,8 @@ final class SteamWorks {
         }
 
         boolean passive() {
-            return battery()
+            return this == BENCH
+                    || battery()
                     || this == CRATE
                     || this == INSERT
                     || this == TANK
@@ -290,6 +300,7 @@ final class SteamWorks {
             part(key);
         block("steel_fluid_pipe", LineBlock.Steel::new);
         Fabrication.register();
+        Computing.register();
         block("primitive_data_cable", LineBlock.Data::new);
         for (Kind kind : Kind.values()) units.put(kind, block(kind.id, () -> new SteamBlock(kind)));
         types.register(bus);

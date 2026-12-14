@@ -1,8 +1,8 @@
 # Project Dust to Stars · The Great Port
 
-**0.3.0E · Petroleum and materials source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
+**0.3.0F · Computing and research source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
 
-Use a fresh test world. This branch has survival progression through the first turbine-powered furnace and crusher. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
+Use a fresh test world. Start with steam and electricity, then build a small research network to unlock industrial machinery. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
 
 ## First test run
 
@@ -62,11 +62,20 @@ Run a bronze pipe from the boiler to a Primitive Steam Turbine. Connect the turb
 
 Use bronze pipes, copper coils and primitive cables in these recipes. The turbine converts 100 mB/s of steam to 200 W. A furnace uses 160 W for three seconds per item. A crusher uses 160 W for two seconds. Both support item pipes and pause when the output is blocked. A single turbine can run one continuously and bank 40 W. Basic storage holds 60,000 J. Each primitive cable shares 400 W across all transfers in a tick. A short route through a narrow cable can still throttle a network with a wider parallel route.
 
-The Coal Generator, Industrial Cable and Industrial Energy Storage are available for creative testing. Their survival recipes await the researched assembly system. Coal gives 15 seconds at 600 W and coke gives 30 seconds. Industrial storage holds 600,000 J. Its transfer limit and the industrial cable limit are 4,800 W.
+Electrical Engineering unlocks the Coal Generator, Industrial Cable and Industrial Energy Storage at the electronics workbench. Coal gives 15 seconds at 600 W and coke gives 30 seconds. Industrial storage holds 600,000 J. Its transfer limit and the industrial cable limit are 4,800 W.
 
-## 0.3.0E · Petroleum and materials
+## First research network
 
-Use Creative for machines, survey tools and the first industrial power network. This checkpoint uses single-block processing machines. Research progression and the survival recipes for these machines are still pending.
+1. Craft the electronics workbench. Across the top put copper wire, copper plate and copper wire. Put a crafting table between steel plates in the middle and an iron rod in each bottom corner.
+2. Type part of an item name and press Enter. The arrows cycle through matching recipes. Clear the search to browse all 104 entries. Hover over empty slots for exact counts, load ingredients in order, then click Assemble once per step. Changing recipes resets unfinished work. The bench also handles 8-bit assembly in this checkpoint.
+3. Make a Server and a Central Research Station. Connect them with Primitive Data Cable and give both their own electrical connections. The station draws 40 W while researching. The Server draws power according to its installed hardware.
+4. Start with a primitive motherboard, P4-100, M4-32, primitive power supply and FH-01 in the Server. Install a second FH-01 in the station. A Server needs free disk space for scratch data. Station disks hold the actual Scientific Data at one byte per point. Computers have two drive bays, Servers six and stations four.
+5. Select **Bronze gearing**, place a bronze gear in the first sample slot and click Queue. Add **Electrical Engineering** next. The analysis yields 12 materials and 60 electrical points. The unlock spends 8 and 30 respectively. The station commits samples or data on completion. Unlocks apply across the world.
+6. Hover over the project name to see costs and queue order. Select a queued project to move it up or remove it. Removing the running project discards its progress. Up to eight distinct jobs can wait. Unplugging the data cable pauses work. Reconnect to resume. Add compatible Servers for up to 3× speed.
+
+## Petroleum and materials
+
+Use the electronics workbench for survey tools and processing machines. Industrial processing uses single blocks in this checkpoint.
 
 ### From a surface survey to plastic
 
@@ -98,7 +107,7 @@ The Industrial Assembly Machine has 29 selections. Use the arrows, then hover ov
 
 ## Fabrication and quarry testing
 
-Use Creative to obtain late-game machines and hardware for this checkpoint. The Computer currently serves as a quarry controller. The full computing stack, research gates and upstream supply chains are pending.
+The Computer controls quarries. Research uses Servers. Use the workbench for machine recipes and the powered assembly machine for supported components. For a quick Creative test, fabricate a genuine processor before connecting the quarry.
 
 ### Making your first P16
 
@@ -145,10 +154,10 @@ For visual checks, run `./gradlew runClient -x jar -x reobfJar`. Check machine f
 
 ## Remaining migration
 
-* **Industrial** — surface seeps, heavy multiblocks, industrial steam, tungsten and research-gated power recipes.
-* **Fabrication** — upstream production of substrates and boards, additional assembly recipes and survival unlocks.
-* **Computing** — 4-bit and 8-bit parts, full server networks, research, Atlas progression and JEI integration.
-* **Integration** — port the relevant regressions, exercise a dedicated server and client, and verify interfaces at several GUI scales.
+* **Industrial** — surface seeps, heavy multiblocks, industrial steam and tungsten.
+* **Fabrication** — dedicated automated electronics production and additional assembly recipes.
+* **Computing** — Atlas screens, JEI integration and further research balancing.
+* **Integration** — verify a full survival playthrough, multiplayer and interfaces at several GUI scales. The dependency checker assumes early materials, repeatable analyses and enough compatible Servers. It does not simulate sustained power or throughput.
 
 The [legacy sources and handbook](legacy/1.12.2/) are reference material excluded from the Java 17 build. No Tier 3 content is included.
 

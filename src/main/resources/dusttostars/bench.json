@@ -1,0 +1,1203 @@
+[
+  {
+    "output": "copper_contact",
+    "count": 8,
+    "inputs": {
+      "copper_sheet": 1,
+      "copper_wire": 2
+    },
+    "clicks": 2
+  },
+  {
+    "output": "resistor",
+    "count": 4,
+    "inputs": {
+      "copper_wire": 2,
+      "coal_dust": 1,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "capacitor",
+    "count": 4,
+    "inputs": {
+      "tin_sheet": 1,
+      "copper_wire": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "diode",
+    "count": 4,
+    "inputs": {
+      "silicon_wafer": 1,
+      "copper_contact": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "transistor",
+    "count": 4,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "copper_contact": 3,
+      "copper_wire": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "circuit_substrate",
+    "count": 2,
+    "inputs": {
+      "copper_plate": 1,
+      "rubber": 2,
+      "minecraft:paper": 2
+    },
+    "clicks": 2
+  },
+  {
+    "output": "chip_casing",
+    "count": 2,
+    "inputs": {
+      "steel_sheet": 1,
+      "copper_contact": 2,
+      "rubber": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "primitive_circuit_board",
+    "count": 1,
+    "inputs": {
+      "circuit_substrate": 1,
+      "copper_contact": 4,
+      "resistor": 2,
+      "capacitor": 2,
+      "diode": 2,
+      "transistor": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "p4_100",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 4,
+      "resistor": 2,
+      "capacitor": 2,
+      "diode": 1,
+      "copper_contact": 4,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "p4_200",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 8,
+      "resistor": 4,
+      "capacitor": 4,
+      "diode": 2,
+      "copper_contact": 8,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "p4_400",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 16,
+      "resistor": 8,
+      "capacitor": 8,
+      "diode": 4,
+      "copper_contact": 16,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g4_100",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 6,
+      "resistor": 2,
+      "capacitor": 3,
+      "diode": 2,
+      "copper_contact": 6,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "m4_32",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 1,
+      "transistor": 2,
+      "capacitor": 4,
+      "copper_contact": 4,
+      "circuit_substrate": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "g4_250",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "transistor": 12,
+      "resistor": 4,
+      "capacitor": 6,
+      "diode": 4,
+      "copper_contact": 12,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "m4_64",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "transistor": 4,
+      "capacitor": 8,
+      "copper_contact": 8,
+      "circuit_substrate": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "g4_500",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 4,
+      "transistor": 24,
+      "resistor": 8,
+      "capacitor": 12,
+      "diode": 8,
+      "copper_contact": 24,
+      "circuit_substrate": 1,
+      "chip_casing": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m4_128",
+    "count": 1,
+    "inputs": {
+      "primitive_silicon_die": 4,
+      "transistor": 8,
+      "capacitor": 16,
+      "copper_contact": 16,
+      "circuit_substrate": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_motherboard",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 2,
+      "copper_contact": 8,
+      "capacitor": 4,
+      "resistor": 4,
+      "diode": 2,
+      "copper_wire": 4,
+      "circuit_substrate": 2,
+      "steel_plate": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_power_supply",
+    "count": 1,
+    "inputs": {
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "capacitor": 4,
+      "diode": 2,
+      "steel_plate": 2,
+      "rubber": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "improved_primitive_motherboard",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 4,
+      "copper_contact": 16,
+      "capacitor": 8,
+      "resistor": 8,
+      "diode": 4,
+      "copper_wire": 8,
+      "circuit_substrate": 2,
+      "steel_plate": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "improved_primitive_power_supply",
+    "count": 1,
+    "inputs": {
+      "copper_coil": 4,
+      "primitive_circuit_board": 2,
+      "capacitor": 8,
+      "diode": 4,
+      "steel_plate": 4,
+      "rubber": 4
+    },
+    "clicks": 5
+  },
+  {
+    "output": "heatsink",
+    "count": 1,
+    "inputs": {
+      "copper_sheet": 4,
+      "copper_plate": 1
+    },
+    "clicks": 2
+  },
+  {
+    "output": "cooling_fan",
+    "count": 1,
+    "inputs": {
+      "heatsink": 1,
+      "copper_coil": 1,
+      "iron_bearing": 1,
+      "steel_sheet": 2,
+      "copper_wire": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "data_connector",
+    "count": 4,
+    "inputs": {
+      "copper_contact": 4,
+      "gold_wire": 1,
+      "rubber": 2
+    },
+    "clicks": 2
+  },
+  {
+    "output": "fh_01",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 1,
+      "iron_bearing": 1,
+      "copper_coil": 1,
+      "primitive_circuit_board": 1,
+      "data_connector": 1,
+      "copper_contact": 4,
+      "rubber": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "fh_02",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 2,
+      "iron_bearing": 1,
+      "copper_coil": 2,
+      "primitive_circuit_board": 2,
+      "data_connector": 1,
+      "copper_contact": 8,
+      "rubber": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "fh_03",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 2,
+      "steel_sheet": 4,
+      "iron_bearing": 1,
+      "copper_coil": 4,
+      "primitive_circuit_board": 4,
+      "data_connector": 1,
+      "copper_contact": 16,
+      "rubber": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "coal_generator",
+    "count": 1,
+    "inputs": {
+      "minecraft:furnace": 1,
+      "steel_plate": 4,
+      "copper_coil": 2,
+      "steel_rotor": 1,
+      "primitive_cable": 2
+    },
+    "clicks": 5
+  },
+  {
+    "output": "industrial_cable",
+    "count": 6,
+    "inputs": {
+      "copper_wire": 6,
+      "rubber": 3,
+      "gold_wire": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_energy_storage",
+    "count": 1,
+    "inputs": {
+      "basic_energy_storage": 3,
+      "lead_plate": 4,
+      "copper_coil": 2,
+      "industrial_cable": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "steel_fluid_pipe",
+    "count": 8,
+    "inputs": {
+      "steel_plate": 4,
+      "steel_rod": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_fluid_tank",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 6,
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "oil_extractor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "bronze_pump": 1,
+      "steel_gear": 2,
+      "steel_fluid_pipe": 2,
+      "industrial_cable": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "primitive_chemical_processor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 4,
+      "copper_coil": 2,
+      "industrial_cable": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "crude_oil_generator",
+    "count": 1,
+    "inputs": {
+      "coal_generator": 1,
+      "steel_fluid_pipe": 3,
+      "steel_gear": 2,
+      "copper_coil": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "chemical_processor",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "steel_fluid_pipe": 4,
+      "minecraft:glass": 2,
+      "copper_coil": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_alloy",
+    "count": 4,
+    "inputs": {
+      "steel_dust": 3,
+      "bronze_dust": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "hardened_shaft",
+    "count": 2,
+    "inputs": {
+      "industrial_alloy": 1,
+      "steel_rod": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "precision_bearing",
+    "count": 2,
+    "inputs": {
+      "mechanical_bearing": 1,
+      "hardened_shaft": 1,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "industrial_casing",
+    "count": 1,
+    "inputs": {
+      "reinforced_casing": 1,
+      "industrial_alloy": 4,
+      "steel_sheet": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "insulated_coil",
+    "count": 2,
+    "inputs": {
+      "synthetic_rubber": 2,
+      "copper_coil": 2,
+      "plastic": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "etched_die",
+    "count": 2,
+    "inputs": {
+      "primitive_silicon_die": 2,
+      "gold_wire": 1,
+      "copper_contact": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "logic_gate",
+    "count": 2,
+    "inputs": {
+      "transistor": 4,
+      "diode": 2,
+      "etched_die": 1
+    },
+    "clicks": 3
+  },
+  {
+    "output": "logic_board",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 1,
+      "logic_gate": 4,
+      "gold_wire": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "octal_substrate",
+    "count": 1,
+    "inputs": {
+      "circuit_substrate": 2,
+      "logic_board": 1,
+      "etched_die": 2,
+      "plastic": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_psu",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "capacitor": 8
+    },
+    "clicks": 3
+  },
+  {
+    "output": "heavy_psu",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "capacitor": 16,
+      "logic_board": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "tower_cooler",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "heatsink": 2
+    },
+    "clicks": 3
+  },
+  {
+    "output": "dual_cooler",
+    "count": 1,
+    "inputs": {
+      "insulated_coil": 2,
+      "industrial_alloy": 2,
+      "cooling_fan": 2,
+      "precision_bearing": 1
+    },
+    "clicks": 4
+  },
+  {
+    "output": "oil_detector",
+    "count": 1,
+    "inputs": {
+      "primitive_circuit_board": 1,
+      "copper_coil": 2,
+      "steel_plate": 2,
+      "minecraft:compass": 1,
+      "minecraft:redstone": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_assembly_machine",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "precision_bearing": 2,
+      "steel_assembly": 2,
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "industrial_cable": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_hdd",
+    "count": 1,
+    "inputs": {
+      "steel_plate": 4,
+      "precision_bearing": 1,
+      "copper_coil": 2,
+      "primitive_circuit_board": 1,
+      "copper_contact": 4
+    },
+    "clicks": 4
+  },
+  {
+    "output": "advanced_hdd",
+    "count": 1,
+    "inputs": {
+      "industrial_alloy": 4,
+      "precision_bearing": 2,
+      "insulated_coil": 2,
+      "logic_board": 1,
+      "copper_contact": 8
+    },
+    "clicks": 4
+  },
+  {
+    "output": "oil_reserve_sensor",
+    "count": 1,
+    "inputs": {
+      "oil_detector": 1,
+      "copper_coil": 2,
+      "data_connector": 1,
+      "steel_plate": 2
+    },
+    "clicks": 4
+  },
+  {
+    "output": "industrial_pump",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "bronze_pump": 2,
+      "steel_rotor": 1,
+      "copper_coil": 4,
+      "industrial_cable": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "heating_tower",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 2,
+      "steel_fluid_pipe": 6,
+      "copper_coil": 4,
+      "electric_furnace": 1,
+      "logic_board": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "oil_refinery",
+    "count": 1,
+    "inputs": {
+      "primitive_chemical_processor": 1,
+      "industrial_casing": 3,
+      "steel_fluid_pipe": 8,
+      "copper_coil": 4,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "diesel_generator",
+    "count": 1,
+    "inputs": {
+      "crude_oil_generator": 1,
+      "industrial_casing": 2,
+      "precision_bearing": 4,
+      "hardened_shaft": 2,
+      "insulated_coil": 4,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "chemical_mixer",
+    "count": 1,
+    "inputs": {
+      "steam_mixer": 1,
+      "industrial_casing": 2,
+      "steel_fluid_pipe": 6,
+      "precision_bearing": 2,
+      "logic_board": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "fuel_catalyst",
+    "count": 1,
+    "inputs": {
+      "coke_residue": 2,
+      "coal_dust": 1,
+      "copper_dust": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "diamond_drill",
+    "count": 2,
+    "inputs": {
+      "minecraft:diamond": 1,
+      "hardened_shaft": 2,
+      "precision_bearing": 1
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_o1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 10,
+      "industrial_casing": 10,
+      "precision_bearing": 10
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_k1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 12,
+      "industrial_casing": 12,
+      "precision_bearing": 12
+    },
+    "clicks": 10
+  },
+  {
+    "output": "star_quarry_s1",
+    "count": 1,
+    "inputs": {
+      "diamond_drill": 15,
+      "industrial_casing": 15,
+      "precision_bearing": 15
+    },
+    "clicks": 10
+  },
+  {
+    "output": "primitive_photolithography_machine",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "etched_die": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "primitive_ion_implanter",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "insulated_coil": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "wafer_dicer",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "precision_bearing": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "electrolysis_plant",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "copper_coil": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "massive_fluid_tank",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "logic_board": 2,
+      "steel_fluid_pipe": 4,
+      "industrial_fluid_tank": 3,
+      "minecraft:glass": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "photoresist_chemical",
+    "count": 4,
+    "inputs": {
+      "plastic": 1,
+      "minecraft:black_dye": 1,
+      "coal_dust": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "sulfuric_acid",
+    "count": 4,
+    "inputs": {
+      "silica_dust": 1,
+      "minecraft:glowstone_dust": 1,
+      "sulfur": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_100",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_100",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_16384",
+    "count": 1,
+    "inputs": {
+      "etched_die": 1,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_200",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_200",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_32768",
+    "count": 1,
+    "inputs": {
+      "etched_die": 2,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_300",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_300",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_65536",
+    "count": 1,
+    "inputs": {
+      "etched_die": 3,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_p16_400",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_g16_400",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "print_m16_131072",
+    "count": 1,
+    "inputs": {
+      "etched_die": 4,
+      "gold_wire": 2,
+      "minecraft:paper": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "p8_1000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1,
+      "gold_wire": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "p8_2000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "p8_3300",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1,
+      "gold_wire": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_1000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1,
+      "gold_wire": 1
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_2000",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "g8_3300",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1,
+      "gold_wire": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m8_512",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 2,
+      "transistor": 8,
+      "capacitor": 4,
+      "logic_gate": 2,
+      "copper_contact": 8,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "m8_2048",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 4,
+      "transistor": 16,
+      "capacitor": 8,
+      "logic_gate": 4,
+      "copper_contact": 16,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "m8_4096",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "etched_die": 8,
+      "transistor": 32,
+      "capacitor": 16,
+      "logic_gate": 8,
+      "copper_contact": 32,
+      "chip_casing": 1
+    },
+    "clicks": 7
+  },
+  {
+    "output": "octal_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 1,
+      "logic_board": 2,
+      "capacitor": 6,
+      "insulated_coil": 1,
+      "copper_contact": 16,
+      "plastic": 1
+    },
+    "clicks": 6
+  },
+  {
+    "output": "expanded_octal_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "capacitor": 12,
+      "insulated_coil": 2,
+      "copper_contact": 32,
+      "plastic": 2
+    },
+    "clicks": 6
+  },
+  {
+    "output": "m16_16384",
+    "count": 1,
+    "inputs": {
+      "die_m16_16384": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_32768",
+    "count": 1,
+    "inputs": {
+      "die_m16_32768": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_65536",
+    "count": 1,
+    "inputs": {
+      "die_m16_65536": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "m16_131072",
+    "count": 1,
+    "inputs": {
+      "die_m16_131072": 4,
+      "octal_substrate": 1,
+      "gold_wire": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "word_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "transistor": 12,
+      "etched_die": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "expanded_word_motherboard",
+    "count": 1,
+    "inputs": {
+      "octal_substrate": 2,
+      "logic_board": 4,
+      "transistor": 12,
+      "etched_die": 4
+    },
+    "clicks": 8
+  },
+  {
+    "output": "frontier_psu",
+    "count": 1,
+    "inputs": {
+      "heavy_psu": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "liquid_cooler",
+    "count": 1,
+    "inputs": {
+      "dual_cooler": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "fh_06",
+    "count": 1,
+    "inputs": {
+      "precision_bearing": 2,
+      "gold_plate": 2,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "fh_07",
+    "count": 1,
+    "inputs": {
+      "precision_bearing": 4,
+      "gold_plate": 4,
+      "industrial_alloy": 2,
+      "logic_board": 2
+    },
+    "clicks": 8
+  }
+]

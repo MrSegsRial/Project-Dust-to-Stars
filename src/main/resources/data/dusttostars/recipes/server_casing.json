@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "RHR",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "dusttostars:steel_plate"
+    },
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    },
+    "R": {
+      "item": "dusttostars:steel_rod"
+    }
+  },
+  "result": {
+    "item": "dusttostars:server_casing"
+  }
+}

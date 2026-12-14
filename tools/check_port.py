@@ -74,6 +74,8 @@ for path, model in objects.items():
             if texture.startswith("dusttostars:"):
                 png = root + "textures/" + texture.split(":")[1] + ".png"
                 size = 32 if Path(png).stem in {
+                    "primitive_server", "primitive_server_on", "central_research_station",
+                    "central_research_station_on", "research_side", "research_top",
                     "obsidian_side", "obsidian_top", "primitive_computer", "primitive_computer_on"
                 } else 16
                 assert struct.unpack(">II", read(png)[16:24]) == (size, size), png
@@ -89,3 +91,69 @@ for path, model in objects.items():
                 assert key.split(":")[1] in models, (path, key)
 
 print(f"Checked {len(models)} inventory models and {len(objects)} JSON resources")
+
+# Check reachability from the early electrical checkpoint. Repeatable analyses
+# supply SD. Server pools may scale horizontally within each architecture.
+jobs = objects["dusttostars/bench.json"]
+projects = objects["dusttostars/research.json"]
+locks = objects["dusttostars/unlocks.json"]
+assert len(jobs) <= 118  # menu packet uses signed byte values starting at 10
+assert len({j["output"] for j in jobs}) == len(jobs)
+assert len({p["id"] for p in projects}) == len(projects)
+for job in jobs:
+    assert job["output"] in models and 0 < len(job["inputs"]) <= 8
+    assert all(k in models or k.startswith("minecraft:") for k in job["inputs"])
+    assert all(0 < n <= 64 for n in job["inputs"].values())
+parts = set(models) - {j["output"] for j in jobs} - {"plastic", "synthetic_rubber"}
+parts -= {k for k in models if k.startswith(("p16_", "g16_", "die_m16_"))}
+bootstrap = {"primitive_server", "server_casing", "central_research_station",
+             "primitive_data_cable", "primitive_computer", "computer_casing"}
+parts -= bootstrap
+platform = {4: {"primitive_motherboard", "primitive_power_supply"},
+            8: {"octal_motherboard", "industrial_psu"},
+            16: {"word_motherboard", "frontier_psu"}}
+tech, sd = set(), set()
+while True:
+    size = len(parts) + len(tech) + len(sd)
+    for job in jobs:
+        key = job["output"]
+        if key in locks and locks[key] not in tech:
+            continue
+        if all(i.startswith("minecraft:") or i in parts for i in job["inputs"]):
+            parts.add(key)
+    if {"oil_extractor", "heating_tower", "oil_refinery", "primitive_chemical_processor"} <= parts:
+        parts.update(("plastic", "synthetic_rubber"))
+    if {"primitive_photolithography_machine", "primitive_ion_implanter", "wafer_dicer",
+            "photoresist_chemical", "sulfuric_acid", "chip_casing"} <= parts:
+        for mask in list(parts):
+            if mask.startswith("print_"):
+                parts.add(("die_" if "m16_" in mask else "") + mask[6:])
+    for device in bootstrap:
+        recipe = objects[data + "recipes/" + device + ".json"]
+        if all(i["item"].removeprefix("dusttostars:") in parts or i["item"].startswith("minecraft:")
+               for i in recipe["key"].values()):
+            parts.add(device)
+    for project in projects:
+        if not set(project.get("requires", [])) <= tech:
+            continue
+        bits = project.get("bits", 4)
+        if not (platform[bits] | {"primitive_server", "central_research_station",
+                                  "primitive_data_cable", "fh_01"}) <= parts:
+            continue
+        if not any(i.startswith(f"p{bits}_") for i in parts):
+            continue
+        if project.get("gpu") and not any(i.startswith(f"g{bits}_") for i in parts):
+            continue
+        if not any(i.startswith(f"m{bits}_") for i in parts):
+            continue
+        if "samples" in project:
+            if all(i.startswith("minecraft:") or i in parts for i in project["samples"]):
+                sd.update(i for i,n in enumerate(project["sd"]) if n)
+        elif all(not n or i in sd for i,n in enumerate(project["sd"])):
+            tech.add(project["id"])
+    if size == len(parts) + len(tech) + len(sd):
+        break
+assert bootstrap <= parts, bootstrap - parts
+assert not {p["id"] for p in projects if "samples" not in p} - tech, tech
+assert not {j["output"] for j in jobs} - parts, {j["output"] for j in jobs} - parts
+print(f"Dependency check reached {len(tech)} technologies and {len(jobs)} bench recipes")
