@@ -1,0 +1,11 @@
+{
+  "type": "dusttostars:hammer_crushing",
+  "conditions": [
+    {
+      "condition": "minecraft:match_tool",
+      "predicate": {
+        "tag": "dusttostars:hammers"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "dusttostars:tin_ore",
+    "dusttostars:lead_ore",
+    "dusttostars:tungsten_ore",
+    "dusttostars:sulfur_ore"
+  ],
+  "step": "underground_ores"
+}

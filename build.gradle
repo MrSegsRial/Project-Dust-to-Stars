@@ -24,6 +24,7 @@ dependencies {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar {
+    exclude "dusttostars/FoundationsTest*.class", "data/dusttostars/structures/empty.nbt"
     manifest.attributes('Implementation-Version': project.version)
     finalizedBy 'reobfJar'
 }

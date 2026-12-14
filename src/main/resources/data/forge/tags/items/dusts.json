@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "dusttostars:copper_dust",
+    "dusttostars:tin_dust",
+    "dusttostars:bronze_dust"
+  ]
+}

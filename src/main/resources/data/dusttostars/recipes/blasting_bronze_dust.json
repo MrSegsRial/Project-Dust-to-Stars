@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "dusttostars:bronze_dust"
+  },
+  "result": "dusttostars:bronze_ingot",
+  "experience": 0.5,
+  "cookingtime": 100
+}

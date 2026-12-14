@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "dusttostars:copper_dust"
+    },
+    {
+      "item": "dusttostars:copper_dust"
+    },
+    {
+      "item": "dusttostars:copper_dust"
+    },
+    {
+      "item": "dusttostars:tin_dust"
+    }
+  ],
+  "result": {
+    "item": "dusttostars:bronze_dust",
+    "count": 4
+  }
+}

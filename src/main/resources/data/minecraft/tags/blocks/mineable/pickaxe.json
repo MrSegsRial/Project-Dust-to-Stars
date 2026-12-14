@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "dusttostars:tin_ore",
+    "dusttostars:lead_ore",
+    "dusttostars:tungsten_ore",
+    "dusttostars:sulfur_ore",
+    "dusttostars:bronze_machine_casing"
+  ]
+}

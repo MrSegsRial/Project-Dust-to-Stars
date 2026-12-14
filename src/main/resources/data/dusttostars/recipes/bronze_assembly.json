@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "RPR",
+    " B "
+  ],
+  "key": {
+    "G": {
+      "item": "dusttostars:bronze_gear"
+    },
+    "R": {
+      "item": "dusttostars:bronze_bearing"
+    },
+    "P": {
+      "item": "dusttostars:bronze_piston"
+    },
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:bronze_assembly",
+    "count": 1
+  }
+}
