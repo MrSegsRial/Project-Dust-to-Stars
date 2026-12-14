@@ -105,6 +105,18 @@ class LineBlock extends Block {
         if (!next.is(this)) changed(l, p);
     }
 
+    static final class Steel extends LineBlock {
+        Steel() {
+            super(false);
+        }
+
+        @Override
+        boolean connects(BlockState s) {
+            return s.getBlock() instanceof Steel
+                    || s.getBlock() instanceof SteamBlock b && b.kind.steel();
+        }
+    }
+
     static final class Data extends LineBlock {
         Data() {
             super(false);

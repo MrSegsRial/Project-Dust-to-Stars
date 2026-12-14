@@ -46,6 +46,18 @@ final class SteamWorks {
         COAL("coal_generator", PowerGrid.Role.SOURCE, 600, 6000, null),
         INDUSTRIAL_STORAGE("industrial_energy_storage", PowerGrid.Role.STORAGE, 4800, 600000, null),
         ASSEMBLY("industrial_assembly_machine", PowerGrid.Role.LOAD, 640, 640, null),
+        EXTRACTOR("oil_extractor", PowerGrid.Role.LOAD, 320, 320, null),
+        HEATER("heating_tower", PowerGrid.Role.LOAD, 700, 700, null),
+        REFINERY("oil_refinery", PowerGrid.Role.LOAD, 800, 800, null),
+        POLYMER("primitive_chemical_processor", PowerGrid.Role.LOAD, 320, 320, null),
+        CHEM("chemical_processor", PowerGrid.Role.LOAD, 320, 320, null),
+        BLENDER("chemical_mixer", PowerGrid.Role.LOAD, 640, 640, null),
+        PETROL("crude_oil_generator", PowerGrid.Role.SOURCE, 1200, 12000, null),
+        DIESEL_ENGINE("diesel_generator", PowerGrid.Role.SOURCE, 1800, 18000, null),
+        PUMP_E("industrial_pump", PowerGrid.Role.LOAD, 160, 160, null),
+        SPLITTER("electrolysis_plant", PowerGrid.Role.LOAD, 2400, 2400, null),
+        BANK("industrial_fluid_tank"),
+        VAULT("massive_fluid_tank"),
         PHOTO("primitive_photolithography_machine", PowerGrid.Role.LOAD, 2400, 2400, null),
         ION("primitive_ion_implanter", PowerGrid.Role.LOAD, 1800, 1800, null),
         DICE("wafer_dicer", PowerGrid.Role.LOAD, 960, 960, null),
@@ -53,6 +65,36 @@ final class SteamWorks {
         O1("star_quarry_o1", PowerGrid.Role.LOAD, 2400, 2400, null),
         K1("star_quarry_k1", PowerGrid.Role.LOAD, 3200, 3200, null),
         S1("star_quarry_s1", PowerGrid.Role.LOAD, 4800, 4800, null);
+
+        boolean steel() {
+            return switch (this) {
+                case EXTRACTOR,
+                        HEATER,
+                        REFINERY,
+                        POLYMER,
+                        CHEM,
+                        BLENDER,
+                        PETROL,
+                        DIESEL_ENGINE,
+                        PUMP_E,
+                        SPLITTER,
+                        BANK,
+                        VAULT -> true;
+                default -> false;
+            };
+        }
+
+        boolean engine() {
+            return this == PETROL || this == DIESEL_ENGINE;
+        }
+
+        boolean reservoir() {
+            return this == BANK || this == VAULT;
+        }
+
+        boolean chemistry() {
+            return this == CHEM || this == POLYMER || this == BLENDER;
+        }
 
         boolean quarry() {
             return this == O1 || this == K1 || this == S1;
@@ -227,6 +269,12 @@ final class SteamWorks {
         block("bronze_valve", LineBlock.Valve::new);
         block("primitive_cable", () -> new LineBlock.Cable(400));
         block("industrial_cable", () -> new LineBlock.Cable(4800));
+        ProcessFluid.register();
+        OilField.register();
+        for (String key :
+                List.of("aether_g", "flux_d", "fuel_catalyst", "plastic", "synthetic_rubber"))
+            part(key);
+        block("steel_fluid_pipe", LineBlock.Steel::new);
         Fabrication.register();
         block("primitive_data_cable", LineBlock.Data::new);
         for (Kind kind : Kind.values()) units.put(kind, block(kind.id, () -> new SteamBlock(kind)));

@@ -47,8 +47,12 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         "Chunk asleep",
         "Blocked",
         "Scanning",
-        "Finished"
+        "Finished",
+        "Need fluid",
+        "Storage",
+        "No field"
     };
+    int page;
     final SteamWorks.Kind kind;
     final SimpleContainerData data;
 
@@ -68,6 +72,21 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
     @Override
     protected void init() {
         super.init();
+        if (menu.unit.plant != null && menu.unit.plant.modes() > 1) {
+            addRenderableWidget(
+                    Button.builder(
+                                    Component.empty(),
+                                    b ->
+                                            minecraft.gameMode.handleInventoryButtonClick(
+                                                    menu.containerId, 0))
+                            .bounds(leftPos + 82, topPos + 96, 101, 17)
+                            .build());
+            if (kind.reservoir())
+                addRenderableWidget(
+                        Button.builder(Component.literal("Page"), b -> page = 1 - page)
+                                .bounds(leftPos + 14, topPos + 96, 62, 17)
+                                .build());
+        }
         if (kind == PHOTO || kind == ASSEMBLY)
             addRenderableWidget(
                     Button.builder(
@@ -114,6 +133,20 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                     data.get(3) == 0
                             && !(menu.unit.stack(1).getItem() instanceof Fabrication.Part part
                                     && part.memory());
+        }
+        if (menu.unit.plant != null && menu.unit.plant.modes() > 1) {
+            boolean second = data.get(14) == 1;
+            String label =
+                    switch (kind) {
+                        case POLYMER -> second ? "Rubber" : "Plastic";
+                        case CHEM -> second ? "Flux-D" : "Aether-G";
+                        case BLENDER -> second ? "Diesel blend" : "Gas blend";
+                        case BANK, VAULT -> second ? "Send" : "Receive";
+                        default -> second ? "Premium only" : "All grades";
+                    };
+            Button button = (Button) renderables.get(0);
+            button.active = data.get(3) == 0;
+            button.setMessage(Component.literal(label));
         }
         renderBackground(g);
         super.render(g, x, y, t);
@@ -189,6 +222,67 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         text(g, "Inventory", 17, menu.base - 12, LIGHT);
         if (kind == FILTER) {
             text(g, "Click a stack to copy its item", 17, 22, JADE);
+            return;
+        }
+        if (menu.unit.plant != null) {
+            var plant = menu.unit.plant;
+            int state = data.get(4);
+            text(g, STATES[state], 13, 22, state == 1 ? JADE : GOLD);
+            if (kind.electric()) text(g, kind.spec.watts() + " W rated", 104, 22, BLUE);
+            else text(g, "Cells " + (1 + 5 * page) + "-" + (5 + 5 * page), 112, 22, BLUE);
+            int total = 0;
+            for (int i = 0; i < plant.cells.length; i++) {
+                int offset = 17 + i * 3,
+                        amount = (data.get(offset + 1) & 65535) | (data.get(offset + 2) << 16);
+                total += amount;
+                if (i / 5 != page) continue;
+                int y0 = 34 + i % 5 * 12;
+                Fluid f =
+                        data.get(offset) < 0
+                                ? null
+                                : BuiltInRegistries.FLUID.byId(data.get(offset));
+                String name = "Empty";
+                if (f != null && amount > 0) {
+                    var ext = IClientFluidTypeExtensions.of(f);
+                    var sprite = ext.getStillTexture();
+                    if (sprite != null) {
+                        int tint = ext.getTintColor();
+                        g.setColor(
+                                ((tint >> 16) & 255) / 255f,
+                                ((tint >> 8) & 255) / 255f,
+                                (tint & 255) / 255f,
+                                1);
+                        g.blit(
+                                12,
+                                y0,
+                                0,
+                                9,
+                                9,
+                                minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(sprite));
+                        g.setColor(1, 1, 1, 1);
+                    }
+                    name = f.getFluidType().getDescription().getString();
+                }
+                String value = amount + " mB";
+                int right = 183 - font.width(value);
+                text(
+                        g,
+                        font.plainSubstrByWidth(name, right - 28),
+                        24,
+                        y0,
+                        i >= plant.firstOutput ? JADE : LIGHT);
+                text(g, value, right, y0, BLUE);
+            }
+            if (kind.reservoir())
+                text(g, total + " / " + (kind == VAULT ? 1024000 : 320000) + " mB", 14, 116, LIGHT);
+            else {
+                int joules = (data.get(9) & 65535) | (data.get(10) << 16);
+                text(g, joules + " / " + kind.spec.joules() + " J", 14, 116, BLUE);
+                if (!kind.engine() && kind != PUMP_E) {
+                    meter(g, 14, 86, 168, data.get(3), plant.duration(), GOLD);
+                    text(g, data.get(3) * 100 / plant.duration() + "%", 147, 116, GOLD);
+                }
+            }
             return;
         }
         if (kind == TANK) {

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "dusttostars:coke_residue"
+    },
+    {
+      "item": "dusttostars:coke_residue"
+    },
+    {
+      "item": "dusttostars:coal_dust"
+    },
+    {
+      "item": "dusttostars:copper_dust"
+    }
+  ],
+  "result": {
+    "item": "dusttostars:fuel_catalyst"
+  }
+}

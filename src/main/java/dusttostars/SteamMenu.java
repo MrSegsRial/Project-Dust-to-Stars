@@ -9,14 +9,28 @@ import net.minecraftforge.items.SlotItemHandler;
 
 final class SteamMenu extends AbstractContainerMenu {
     final SteamUnit unit;
-    final SimpleContainerData data = new SimpleContainerData(17);
+    final SimpleContainerData data = new SimpleContainerData(47);
     final int count, base;
 
     SteamMenu(int id, Inventory inv, SteamUnit u) {
         super(SteamWorks.menu.get(), id);
         unit = u;
-        base = u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
+        base = u.plant != null ? 142 : u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
         switch (u.kind) {
+            case EXTRACTOR,
+                    HEATER,
+                    REFINERY,
+                    PETROL,
+                    DIESEL_ENGINE,
+                    PUMP_E,
+                    SPLITTER,
+                    BANK,
+                    VAULT -> {}
+            case CHEM, POLYMER, BLENDER -> {
+                if (u.kind != POLYMER) machine(0, 14, 96);
+                if (u.kind == CHEM) machine(1, 34, 96);
+                if (u.kind != BLENDER) machine(2, 60, 96);
+            }
             case BOILER -> {
                 for (int n = 0; n < 3; n++) machine(n, 38 + n * 20, 64);
                 machine(3, 135, 64);
@@ -72,6 +86,7 @@ final class SteamMenu extends AbstractContainerMenu {
     @Override
     public void setData(int index, int value) {
         super.setData(index, value);
+        if (index == 14 && unit.plant != null) unit.plant.mode = value;
         if (index == 14 && unit.kind == ASSEMBLY && value >= 0 && value < Assembly.JOBS.length)
             unit.job = Assembly.JOBS[value];
     }
@@ -99,6 +114,22 @@ final class SteamMenu extends AbstractContainerMenu {
             data.set(2, unit.boiler.heat);
             data.set(3, unit.kind.kiln() ? unit.kiln.progress : unit.cycle.progress);
             data.set(4, unit.status);
+            if (unit.plant != null) {
+                var plant = unit.plant;
+                data.set(14, plant.mode);
+                for (int i = 0; i < plant.cells.length; i++) {
+                    var fluid = plant.cells[i];
+                    int n = fluid.getAmount(), offset = 17 + i * 3;
+                    data.set(
+                            offset,
+                            fluid.isEmpty()
+                                    ? -1
+                                    : net.minecraft.core.registries.BuiltInRegistries.FLUID.getId(
+                                            fluid.getFluid()));
+                    data.set(offset + 1, n & 65535);
+                    data.set(offset + 2, n >>> 16);
+                }
+            }
             if (unit.kind == ASSEMBLY) data.set(14, unit.job.ordinal());
             if (unit.kind.fab()) data.set(14, Fabrication.density(unit));
             if (unit.quarry != null) {
@@ -159,6 +190,13 @@ final class SteamMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player p, int id) {
         if (!stillValid(p) || p.level().isClientSide) return false;
+        if (unit.plant != null && unit.plant.modes() > 1 && id == 0 && unit.cycle.progress == 0) {
+            unit.plant.mode = 1 - unit.plant.mode;
+            unit.setChanged();
+            unit.wake();
+            broadcastChanges();
+            return true;
+        }
         if (unit.kind == ASSEMBLY && id == 0 && unit.cycle.progress == 0) {
             unit.job = Assembly.JOBS[(unit.job.ordinal() + 1) % 4];
             unit.setChanged();

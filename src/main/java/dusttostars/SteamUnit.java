@@ -33,6 +33,7 @@ import java.util.*;
 final class SteamUnit extends BlockEntity implements MenuProvider {
     final SteamWorks.Kind kind;
     final PowerGrid.Port power;
+    final Plant plant;
     final Quarry quarry;
     int density = 1;
     Assembly job = Assembly.DRILLS;
@@ -91,6 +92,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     SteamUnit(BlockPos p, BlockState s) {
         super(SteamWorks.type.get(), p, s);
         kind = ((SteamBlock) s.getBlock()).kind;
+        plant = kind.steel() ? new Plant(this) : null;
         quarry = kind.quarry() ? new Quarry() : null;
         power =
                 kind.electric()
@@ -116,7 +118,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                         if (level == null || level.isClientSide) return;
                         setChanged();
                         if (!processing
-                                && (kind.frontier()
+                                && (kind.chemistry()
+                                        || kind.frontier()
                                         || kind.machine != null
                                         || kind.kiln()
                                         || kind == COAL
@@ -136,7 +139,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
 
     private void resetCaps() {
         items = LazyOptional.of(() -> kind == IN || kind == OUT ? new HatchPort(this) : ports);
-        liquids = LazyOptional.of(() -> new SteamFluids(this));
+        liquids = LazyOptional.of(() -> plant == null ? new SteamFluids(this) : plant);
     }
 
     @Override
@@ -155,7 +158,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction face) {
         if (cap == ForgeCapabilities.ITEM_HANDLER
-                && (kind.frontier()
+                && (kind.chemistry()
+                        || kind.frontier()
                         || kind.machine != null
                         || kind == BOILER
                         || kind.kiln()
@@ -163,8 +167,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                         || kind == CRATE
                         || kind == IN
                         || kind == OUT)) return items.cast();
-        if (cap == ForgeCapabilities.FLUID_HANDLER && (kind.fluid() && kind != PUMP))
-            return liquids.cast();
+        if (cap == ForgeCapabilities.FLUID_HANDLER
+                && (plant != null || kind.fluid() && kind != PUMP)) return liquids.cast();
         return super.getCapability(cap, face);
     }
 
@@ -207,6 +211,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean output(int i) {
+        if (kind.chemistry()) return kind != BLENDER && i == 2;
         if (kind.frontier()) return kind.quarry() || (kind.fab() || kind == ASSEMBLY) && i >= 3;
         return kind == BOILER
                 ? i == 3
@@ -224,6 +229,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
 
     boolean valid(int i, ItemStack s) {
         if (s.isEmpty()) return false;
+        if (plant != null) return plant.valid(i, s);
         if (kind == ASSEMBLY) return i < 3 && s.is(job.input(i));
         if (kind.frontier()) return Fabrication.accepts(kind, i, s);
         if (kind == CRATE || kind == BELT) return true;
@@ -373,7 +379,11 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (kind.frontier()) {
+            if (plant != null) {
+                status = plant.tick((ServerLevel) level);
+                active = status == 1;
+                delay = plant.delay();
+            } else if (kind.frontier()) {
                 status =
                         kind == ASSEMBLY
                                 ? job.tick(this)
@@ -469,7 +479,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean charged() {
-        if (kind.frontier())
+        if (kind.frontier() || plant != null)
             return power.energy >= power.limit
                     || PowerGrid.grid(level)
                             .supply(level, worldPosition, power, power.limit - power.energy);
@@ -654,6 +664,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag n) {
         super.saveAdditional(n);
+        if (plant != null) plant.save(n);
         if (kind == ASSEMBLY) n.putInt("Job", job.ordinal());
         if (quarry != null) quarry.save(n);
         if (kind == PHOTO) n.putInt("Density", density);
@@ -682,6 +693,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
+        if (plant != null) plant.load(n);
         if (kind == ASSEMBLY) job = Assembly.JOBS[Math.floorMod(n.getInt("Job"), 4)];
         if (quarry != null) quarry.load(n);
         if (kind == PHOTO) density = Math.max(1, Math.min(4, n.getInt("Density")));

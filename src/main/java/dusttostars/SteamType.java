@@ -7,8 +7,15 @@ import net.minecraftforge.fluids.FluidType;
 import java.util.function.Consumer;
 
 final class SteamType extends FluidType {
+    final int color;
+
     SteamType() {
-        super(Properties.create().density(-100).descriptionId("fluid.dusttostars.steam"));
+        this("steam", 0xffe1f6ff, -100);
+    }
+
+    SteamType(String key, int tint, int density) {
+        super(Properties.create().density(density).descriptionId("fluid.dusttostars." + key));
+        color = tint;
     }
 
     @Override
@@ -24,7 +31,7 @@ final class SteamType extends FluidType {
                     }
 
                     public int getTintColor() {
-                        return 0xffe1f6ff;
+                        return color;
                     }
                 });
     }

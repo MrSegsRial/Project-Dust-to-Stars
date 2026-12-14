@@ -310,8 +310,10 @@ final class PowerGrid {
             if (tile == null || tile.power == null) continue;
             if (!pull
                     && other == Role.LOAD
-                    && (tile.kind.frontier() || tile.stack(0).isEmpty() || tile.status == 3))
-                continue;
+                    && (tile.kind.steel()
+                            || tile.kind.frontier()
+                            || tile.stack(0).isEmpty()
+                            || tile.status == 3)) continue;
             Port peer = tile.power;
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;
             Port src = pull ? peer : own, dst = pull ? own : peer;
