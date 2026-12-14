@@ -273,5 +273,21 @@
   "item.dusttostars.expanded_octal_motherboard": "Expanded 8-bit Motherboard",
   "item.dusttostars.liquid_cooler": "Liquid Cooler",
   "item.dusttostars.fh_06": "FH-06 HDD",
-  "item.dusttostars.fh_07": "FH-07 HDD"
+  "item.dusttostars.fh_07": "FH-07 HDD",
+  "block.dusttostars.electric_press": "Electric Press",
+  "block.dusttostars.electric_roller": "Electric Roller",
+  "block.dusttostars.electric_wire_cutter": "Electric Wire Cutter",
+  "block.dusttostars.electric_mixer": "Electric Mixer",
+  "block.dusttostars.electric_compressor": "Electric Compressor",
+  "block.dusttostars.electric_ore_washer": "Electric Ore Washer",
+  "block.dusttostars.pebf_01": "P.E.B.F-01",
+  "block.dusttostars.component_fabricator": "Component Fabricator",
+  "block.dusttostars.electronics_assembler": "Electronics Assembler",
+  "block.dusttostars.advanced_industrial_cable": "Advanced Industrial Cable",
+  "item.dusttostars.tungsten_ingot": "Tungsten Ingot",
+  "item.dusttostars.tungsten_plate": "Tungsten Plate",
+  "item.dusttostars.tungsten_rod": "Tungsten Rod",
+  "item.dusttostars.tungsten_wire": "Tungsten Wire",
+  "item.dusttostars.tungsten_sheet": "Tungsten Sheet",
+  "item.dusttostars.tungsten_gear": "Tungsten Gear"
 }

@@ -43,6 +43,15 @@ final class SteamWorks {
         BATTERY("basic_energy_storage", PowerGrid.Role.STORAGE, 400, 60000, null),
         ELECTRIC_FURNACE("electric_furnace", PowerGrid.Role.LOAD, 160, 960, MachineKind.FURNACE),
         ELECTRIC_CRUSHER("electric_crusher", PowerGrid.Role.LOAD, 160, 960, MachineKind.CRUSHER),
+        E_PRESS("electric_press", PowerGrid.Role.LOAD, 320, 320, MachineKind.PRESS),
+        E_ROLLER("electric_roller", PowerGrid.Role.LOAD, 320, 320, MachineKind.ROLLER),
+        E_CUTTER("electric_wire_cutter", PowerGrid.Role.LOAD, 320, 320, MachineKind.CUTTER),
+        E_MIXER("electric_mixer", PowerGrid.Role.LOAD, 320, 320, MachineKind.MIXER),
+        E_COMPRESSOR("electric_compressor", PowerGrid.Role.LOAD, 320, 320, MachineKind.COMPRESSOR),
+        E_WASHER("electric_ore_washer", PowerGrid.Role.LOAD, 320, 320, MachineKind.WASHER),
+        PEBF("pebf_01", PowerGrid.Role.LOAD, 3200, 3200, MachineKind.BLAST),
+        PARTS("component_fabricator", PowerGrid.Role.LOAD, 320, 320, null),
+        CHIPS("electronics_assembler", PowerGrid.Role.LOAD, 320, 320, null),
         COAL("coal_generator", PowerGrid.Role.SOURCE, 600, 6000, null),
         INDUSTRIAL_STORAGE("industrial_energy_storage", PowerGrid.Role.STORAGE, 4800, 600000, null),
         ASSEMBLY("industrial_assembly_machine", PowerGrid.Role.LOAD, 640, 640, null),
@@ -107,8 +116,13 @@ final class SteamWorks {
             return this == PHOTO || this == ION || this == DICE;
         }
 
+        boolean automated() {
+            return this == PARTS || this == CHIPS;
+        }
+
         boolean frontier() {
-            return this == LAB
+            return automated()
+                    || this == LAB
                     || this == SERVER
                     || this == BENCH
                     || this == ASSEMBLY
@@ -144,7 +158,16 @@ final class SteamWorks {
         }
 
         int duration() {
-            return this == ELECTRIC_FURNACE ? 60 : this == ELECTRIC_CRUSHER ? 40 : machine.ticks;
+            return switch (this) {
+                case ELECTRIC_FURNACE -> 60;
+                case ELECTRIC_CRUSHER, E_COMPRESSOR -> 40;
+                case E_PRESS, E_ROLLER -> 16;
+                case E_CUTTER -> 8;
+                case E_MIXER, E_WASHER -> 32;
+                case PARTS -> 30;
+                case CHIPS -> 100;
+                default -> machine.ticks;
+            };
         }
 
         final String id;
@@ -171,11 +194,11 @@ final class SteamWorks {
         }
 
         boolean water() {
-            return this == BOILER || this == WASHER;
+            return this == BOILER || this == WASHER || this == E_WASHER;
         }
 
         boolean fluid() {
-            if (electric()) return this == TURBINE;
+            if (electric()) return this == TURBINE || this == E_WASHER;
             return this == PUMP || this == TANK || this == BOILER || machine != null;
         }
 
@@ -291,6 +314,9 @@ final class SteamWorks {
                         "etched_die",
                         "industrial_alloy",
                         "insulated_coil")) part(id);
+        for (String form : List.of("ingot", "plate", "rod", "sheet", "wire", "gear"))
+            part("tungsten_" + form);
+        block("advanced_industrial_cable", () -> new LineBlock.Cable(12000));
         part("rubber");
         part("data_connector");
         ProcessFluid.register();

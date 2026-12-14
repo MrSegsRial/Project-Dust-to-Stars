@@ -64,6 +64,16 @@
     "dusttostars:storage_crate",
     "dusttostars:sulfur_ore",
     "dusttostars:tin_ore",
-    "dusttostars:wafer_dicer"
+    "dusttostars:wafer_dicer",
+    "dusttostars:electric_press",
+    "dusttostars:electric_roller",
+    "dusttostars:electric_wire_cutter",
+    "dusttostars:electric_mixer",
+    "dusttostars:electric_compressor",
+    "dusttostars:electric_ore_washer",
+    "dusttostars:pebf_01",
+    "dusttostars:component_fabricator",
+    "dusttostars:electronics_assembler",
+    "dusttostars:advanced_industrial_cable"
   ]
 }

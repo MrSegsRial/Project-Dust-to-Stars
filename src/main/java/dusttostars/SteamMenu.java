@@ -20,7 +20,9 @@ final class SteamMenu extends AbstractContainerMenu {
                         ? 148
                         : u.plant != null
                                 ? 142
-                                : u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
+                                : u.kind == CRATE
+                                        ? 135
+                                        : u.kind.quarry() || u.kind == PEBF ? 130 : 106;
         switch (u.kind) {
             case EXTRACTOR,
                     HEATER,
@@ -65,7 +67,7 @@ final class SteamMenu extends AbstractContainerMenu {
                 for (int i = 0; i < 6; i++) machine(i, 19 + 28 * i, 39);
                 for (int i = 6; i < u.slots.getSlots(); i++) machine(i, 19 + 28 * (i - 6), 77);
             }
-            case BENCH -> {
+            case BENCH, PARTS, CHIPS -> {
                 for (int i = 0; i < 8; i++) machine(i, 17 + i * 18, 72);
                 machine(8, 162, 103);
             }
@@ -83,7 +85,8 @@ final class SteamMenu extends AbstractContainerMenu {
             case COAL -> machine(0, 18, 44);
             default -> {
                 machine(0, 44, 44);
-                if (u.kind == MIXER || u.kind == STEEL || u.kind == ADVANCED) machine(1, 64, 44);
+                if (u.kind.machine == MachineKind.MIXER || u.kind == STEEL || u.kind == ADVANCED)
+                    machine(1, 64, 44);
                 machine(2, 133, 44);
                 if (u.kind == COKE) machine(3, 153, 44);
             }
@@ -160,9 +163,7 @@ final class SteamMenu extends AbstractContainerMenu {
                                     ? 1
                                     : 0);
                 } else
-                    data.set(
-                            65,
-                            Research.unlocked(unit, Research.recipes[c.selected].output()) ? 1 : 0);
+                    data.set(65, Research.unlocked(unit, c.recipes[c.selected].output()) ? 1 : 0);
             }
             if (unit.plant != null) {
                 var plant = unit.plant;
@@ -191,6 +192,11 @@ final class SteamMenu extends AbstractContainerMenu {
                 int joules = (int) (unit.power.energy / 20);
                 data.set(9, joules & 65535);
                 data.set(10, joules >>> 16);
+            }
+            if (unit.kind == PEBF) {
+                unit.structure();
+                for (int row = 0; row < 4; row++)
+                    data.set(17 + row, BlastShell.layer(unit.casingMask, row));
             }
             if (unit.kind == TANK) {
                 data.set(8, unit.structure());

@@ -1,0 +1,6 @@
+{
+  "parent": "dusttostars:block/electric_furnace_on",
+  "textures": {
+    "front": "dusttostars:block/component_fabricator_on"
+  }
+}

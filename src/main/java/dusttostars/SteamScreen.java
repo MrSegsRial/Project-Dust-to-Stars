@@ -59,7 +59,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         "Queue empty",
         "Need servers"
     };
-    int page;
+    int page, layer;
     net.minecraft.client.gui.components.EditBox search;
 
     int value(int i) {
@@ -73,18 +73,20 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                                     Research.Project::id, Research.Project::title));
 
     private String requirement(int id) {
-        Object key = Research.locks.get(Research.recipes[id].output());
+        Object key = Research.locks.get(menu.unit.console.recipes[id].output());
         return key == null ? "" : "Requires " + PROJECT_NAMES.get(key);
     }
 
     String entry(int i) {
-        return kind == BENCH
-                ? DustToStars.item(Research.recipes[i].output()).getDescription().getString()
+        return kind != LAB
+                ? DustToStars.item(menu.unit.console.recipes[i].output())
+                        .getDescription()
+                        .getString()
                 : Research.projects[i].title();
     }
 
     void select(int delta) {
-        int n = kind == BENCH ? Research.recipes.length : Research.projects.length;
+        int n = kind != LAB ? menu.unit.console.recipes.length : Research.projects.length;
         String q = search.getValue().toLowerCase(java.util.Locale.ROOT);
         for (int i = 1; i <= n; i++) {
             int index = Math.floorMod(data.get(14) + delta * i, n);
@@ -138,6 +140,15 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
     @Override
     protected void init() {
         super.init();
+        if (kind == PEBF) {
+            for (int n = 0; n < 4; n++) {
+                int index = n;
+                addRenderableWidget(
+                        Button.builder(Component.literal("" + (n + 1)), b -> layer = index)
+                                .bounds(leftPos + 14 + index * 22, topPos + 95, 20, 16)
+                                .build());
+            }
+        }
         if (menu.unit.console != null) {
             search =
                     new net.minecraft.client.gui.components.EditBox(
@@ -147,7 +158,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             control("<", 11, 20, 20, -1);
             control(">", 165, 20, 20, -2);
             if (kind == BENCH) control("Assemble", 12, 103, 72, 0);
-            else {
+            else if (kind == LAB) {
                 control("Queue", 11, 98, 52, 0);
                 control("Move up", 66, 98, 58, 2);
                 control("Remove", 127, 98, 58, 1);
@@ -243,6 +254,22 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         renderBackground(g);
         super.render(g, x, y, t);
         renderTooltip(g, x, y);
+        if (kind == PEBF
+                && x - leftPos >= 128
+                && x - leftPos < 179
+                && y - topPos >= 65
+                && y - topPos < 116) {
+            int cell = (x - leftPos - 128) / 17 + 3 * ((y - topPos - 65) / 17);
+            g.renderComponentTooltip(
+                    font,
+                    java.util.List.of(
+                            Component.literal(
+                                    layer == 0 && cell == 7 ? "Controller" : "Reinforced casing"),
+                            Component.literal("Solid 3 x 4 x 3 • Front at bottom"),
+                            Component.literal("Red = missing or unloaded")),
+                    x,
+                    y);
+        }
         if (menu.unit.computer != null
                 && hoveredSlot != null
                 && hoveredSlot.index < menu.count
@@ -263,8 +290,8 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             int id = data.get(14);
             if (hoveredSlot != null && hoveredSlot.index < menu.count && !hoveredSlot.hasItem()) {
                 var inputs =
-                        kind == BENCH
-                                ? Research.recipes[id].inputs()
+                        kind != LAB
+                                ? menu.unit.console.recipes[id].inputs()
                                 : Research.projects[id].samples();
                 int j = hoveredSlot.index;
                 if (inputs != null && j < inputs.size()) {
@@ -278,7 +305,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 } else if (kind == LAB && j >= 4)
                     g.renderTooltip(font, Component.literal("Scientific Data drive"), x, y);
             }
-            if (kind == BENCH && data.get(65) == 0 && y - topPos >= 38 && y - topPos < 63)
+            if (kind != LAB && data.get(65) == 0 && y - topPos >= 38 && y - topPos < 63)
                 g.renderTooltip(font, Component.literal(requirement(id)), x, y);
             if (kind == LAB && y - topPos >= 38 && y - topPos < 63) {
                 var p = Research.projects[id];
@@ -368,7 +395,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int x, int y) {
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         text(
                 g,
                 kind == BENCH ? "Electronics Workbench" : title.getString(),
@@ -396,8 +423,8 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         if (menu.unit.console != null) {
             int id = data.get(14);
             text(g, entry(id), 12, 40, JADE);
-            if (kind == BENCH) {
-                var recipe = Research.recipes[id];
+            if (kind != LAB) {
+                var recipe = menu.unit.console.recipes[id];
                 text(
                         g,
                         data.get(65) == 0
@@ -405,14 +432,22 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                                 : "Output x"
                                         + recipe.count()
                                         + "   "
-                                        + value(47)
-                                        + " / "
-                                        + recipe.clicks()
-                                        + " steps",
+                                        + (kind.automated()
+                                                ? value(47) * 100 / kind.duration() + "%"
+                                                : value(47) + " / " + recipe.clicks() + " steps"),
                         12,
                         53,
                         GOLD);
-                text(g, STATES[data.get(4)], 90, 107, BLUE);
+                text(g, STATES[data.get(4)], kind.automated() ? 12 : 90, 107, BLUE);
+                if (kind.automated()) {
+                    meter(g, 12, 94, 140, value(47), kind.duration(), JADE);
+                    text(
+                            g,
+                            kind.spec.watts() + " W  " + (kind.duration() / 20.0) + " s",
+                            12,
+                            120,
+                            LIGHT);
+                }
             } else {
                 int running = data.get(55);
                 text(
@@ -549,6 +584,32 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             int cap = kind.spec.joules();
             text(g, kind.battery() ? "Storage" : STATES[status], 14, 23, JADE);
             text(g, kind.spec.watts() + " W rated", 105, 23, BLUE);
+            if (kind == PEBF) {
+                int mask = data.get(17 + layer);
+                for (int i = 0; i < 9; i++) {
+                    int x = 128 + 17 * (i % 3), y = 65 + 17 * (i / 3);
+                    int color =
+                            layer == 0 && i == 7
+                                    ? GOLD
+                                    : (mask & (1 << i)) != 0 ? JADE : 0xffbb5146;
+                    g.fill(x, y, x + 15, y + 15, color);
+                    g.fill(x + 2, y + 2, x + 13, y + 13, 0xff263141);
+                    if (layer == 0 && i == 7) text(g, "C", x + 5, y + 4, GOLD);
+                }
+                text(g, "Layer " + (layer + 1) + " / 4", 14, 66, LIGHT);
+                text(
+                        g,
+                        "Casing "
+                                + (Integer.bitCount(mask) - (layer == 0 ? 1 : 0))
+                                + " / "
+                                + (layer == 0 ? 8 : 9),
+                        14,
+                        79,
+                        JADE);
+                meter(g, 68, 49, 55, data.get(3), kind.duration(), GOLD);
+                text(g, data.get(3) * 100 / 600 + "%  30 s", 68, 36, LIGHT);
+                return;
+            }
             if (kind.quarry()) {
                 int cursor = (data.get(15) & 65535) | (data.get(16) << 16), w = kind.width();
                 text(
@@ -604,7 +665,11 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             } else if (kind == COAL)
                 text(g, "Burn left  " + (data.get(5) + 19) / 20 + " s", 44, 48, LIGHT);
             else if (kind.battery()) text(g, "Charge   " + energy * 100 / cap + "%", 14, 48, JADE);
-            else meter(g, 68, 49, 55, data.get(3), kind.duration(), GOLD);
+            else {
+                meter(g, 86, 49, 39, data.get(3), kind.duration(), GOLD);
+                text(g, (kind.duration() / 20.0) + " s", 86, 36, LIGHT);
+                if (kind == E_WASHER) text(g, data.get(0) + " mB", 126, 68, BLUE);
+            }
             text(g, energy + " / " + cap + " J", 14, 68, LIGHT);
             meter(g, 14, 80, 166, energy, cap, BLUE);
             return;

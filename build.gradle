@@ -1,7 +1,7 @@
 plugins {
     id 'net.minecraftforge.gradle' version '6.0.36'
 }
-version = '0.3.0F'
+version = '0.3.0G'
 group = 'dusttostars'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 if (project.hasProperty("foundationsStress")) sourceSets.main.java.srcDir("src/stress/java")

@@ -15,13 +15,13 @@ final class SteamFluids implements IFluidHandler {
 
     @Override
     public int getTanks() {
-        return unit.kind.water() ? 2 : 1;
+        return unit.kind.water() && unit.kind != E_WASHER ? 2 : 1;
     }
 
     @Override
     public FluidStack getFluidInTank(int i) {
         if (unit.kind == TANK) return unit.tank.getFluid().copy();
-        return i == 1
+        return i == 1 || unit.kind == E_WASHER
                 ? new FluidStack(Fluids.WATER, unit.boiler.water)
                 : new FluidStack(SteamWorks.steam.get(), unit.cycle.steam);
     }
@@ -29,14 +29,14 @@ final class SteamFluids implements IFluidHandler {
     @Override
     public int getTankCapacity(int i) {
         if (unit.kind == TANK) return unit.structure() > 0 ? unit.tank.getCapacity() : 0;
-        return i == 1 ? unit.waterCapacity() : unit.capacity();
+        return i == 1 || unit.kind == E_WASHER ? unit.waterCapacity() : unit.capacity();
     }
 
     @Override
     public boolean isFluidValid(int i, FluidStack s) {
         if (unit.kind == TANK) return unit.tank.isEmpty() || unit.tank.getFluid().isFluidEqual(s);
         return !s.hasTag()
-                && (i == 1
+                && (i == 1 || unit.kind == E_WASHER
                         ? unit.kind.water() && s.getFluid() == Fluids.WATER
                         : s.getFluid() == SteamWorks.steam.get());
     }

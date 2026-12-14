@@ -680,7 +680,7 @@
     "output": "chemical_mixer",
     "count": 1,
     "inputs": {
-      "steam_mixer": 1,
+      "electric_mixer": 1,
       "industrial_casing": 2,
       "steel_fluid_pipe": 6,
       "precision_bearing": 2,
@@ -1199,5 +1199,134 @@
       "logic_board": 2
     },
     "clicks": 8
+  },
+  {
+    "output": "electric_press",
+    "count": 1,
+    "inputs": {
+      "steam_press": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_roller",
+    "count": 1,
+    "inputs": {
+      "steam_roller": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_wire_cutter",
+    "count": 1,
+    "inputs": {
+      "steam_wire_cutter": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_mixer",
+    "count": 1,
+    "inputs": {
+      "steam_mixer": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_compressor",
+    "count": 1,
+    "inputs": {
+      "steam_compressor": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electric_ore_washer",
+    "count": 1,
+    "inputs": {
+      "ore_washer": 1,
+      "industrial_casing": 1,
+      "industrial_cable": 2,
+      "copper_coil": 2,
+      "hardened_shaft": 1
+    },
+    "clicks": 5
+  },
+  {
+    "output": "component_fabricator",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "precision_bearing": 2,
+      "logic_board": 2,
+      "insulated_coil": 2,
+      "plastic": 4
+    },
+    "clicks": 5
+  },
+  {
+    "output": "electronics_assembler",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 1,
+      "precision_bearing": 4,
+      "logic_board": 4,
+      "insulated_coil": 4,
+      "synthetic_rubber": 6
+    },
+    "clicks": 5
+  },
+  {
+    "output": "pebf_01",
+    "count": 1,
+    "inputs": {
+      "industrial_casing": 4,
+      "precision_bearing": 4,
+      "insulated_coil": 4,
+      "logic_board": 4,
+      "industrial_cable": 4,
+      "dense_steel_plate": 8,
+      "electric_furnace": 2
+    },
+    "clicks": 12
+  },
+  {
+    "output": "advanced_industrial_cable",
+    "count": 3,
+    "inputs": {
+      "tungsten_wire": 3,
+      "industrial_cable": 3,
+      "synthetic_rubber": 2
+    },
+    "clicks": 8
+  },
+  {
+    "output": "tungsten_gear",
+    "count": 1,
+    "inputs": {
+      "tungsten_plate": 1,
+      "tungsten_ingot": 4
+    },
+    "clicks": 5
   }
 ]

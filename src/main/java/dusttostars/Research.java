@@ -62,7 +62,33 @@ final class Research extends SavedData {
                 : item(name);
     }
 
+    private static final Recipe[] components =
+            Arrays.stream(recipes)
+                    .filter(
+                            r ->
+                                    r.output.matches(
+                                            "resistor|capacitor|diode|transistor|copper_contact|circuit_substrate|chip_casing|primitive_circuit_board|logic_gate|logic_board|octal_substrate|etched_die"))
+                    .toArray(Recipe[]::new);
+    private static final Recipe[] electronics =
+            Arrays.stream(recipes)
+                    .filter(
+                            r ->
+                                    r.output.matches(
+                                            "[pgm][48]_.*|.*motherboard|m16_.*|.*power_supply|.*_psu|fh_.*|.*_hdd"))
+                    .toArray(Recipe[]::new);
+
     static final class Console {
+        final Recipe[] recipes;
+
+        Console(SteamWorks.Kind kind) {
+            recipes =
+                    switch (kind) {
+                        case PARTS -> components;
+                        case CHIPS -> electronics;
+                        default -> Research.recipes;
+                    };
+        }
+
         int selected, step, percent, cpu, gpu, ram, read;
         final List<Integer> queue = new ArrayList<>();
         int running = -1;
@@ -96,7 +122,7 @@ final class Research extends SavedData {
         }
 
         boolean valid(SteamUnit u, int i, ItemStack s) {
-            boolean bench = u.kind == BENCH;
+            boolean bench = u.kind != LAB;
             if (!bench && i >= 4)
                 return s.getItem() instanceof Computing.Part
                         && Computing.disks.containsKey(Computing.key(s));
@@ -121,6 +147,28 @@ final class Research extends SavedData {
             for (int count : inputs.values()) u.slots.extractItem(i++, count, false);
         }
 
+        int produce(SteamUnit u) {
+            Recipe r = recipes[selected];
+            if (!matches(u, r.inputs)) return 0;
+            if (!unlocked(u, r.output)) return 23;
+            ItemStack out = u.stack(8);
+            if (!out.isEmpty()
+                    && (!out.is(item(r.output))
+                            || out.hasTag()
+                            || out.getCount() + r.count > out.getMaxStackSize())) return 3;
+            if (!u.charged()) return 10;
+            u.power.energy -= u.power.limit;
+            if (++step >= u.kind.duration()) {
+                ItemStack result = new ItemStack(item(r.output), r.count);
+                Computing.rate(result, u.getLevel());
+                spend(u, r.inputs);
+                u.add(8, result);
+                step = 0;
+            }
+            u.setChanged();
+            return 1;
+        }
+
         int craft(SteamUnit u) {
             var r = recipes[selected];
             if (!unlocked(u, r.output)) return 23;
@@ -137,11 +185,16 @@ final class Research extends SavedData {
         }
 
         boolean button(SteamUnit u, int id) {
-            boolean bench = u.kind == BENCH;
+            boolean bench = u.kind != LAB;
             if (id >= 10 && id < 10 + (bench ? recipes.length : projects.length)) {
-                if (id - 10 != selected && bench) step = 0;
+                if (id - 10 != selected && bench) {
+                    if (u.kind.automated() && step > 0 && matches(u, recipes[selected].inputs))
+                        return false;
+                    step = 0;
+                }
                 selected = id - 10;
             } else if (id == 0) {
+                if (u.kind.automated()) return false;
                 if (bench) u.status = craft(u);
                 else if (queue.size() < 8
                         && !queue.contains(selected)
@@ -156,7 +209,7 @@ final class Research extends SavedData {
                 Collections.swap(queue, queue.indexOf(selected), queue.indexOf(selected) - 1);
             else return false;
             u.setChanged();
-            if (!bench) u.wake();
+            if (u.kind != BENCH) u.wake();
             return true;
         }
 

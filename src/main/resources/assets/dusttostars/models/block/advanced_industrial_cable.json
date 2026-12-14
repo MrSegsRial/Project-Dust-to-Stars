@@ -1,0 +1,43 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "jacket": "dusttostars:block/advanced_industrial_cable",
+    "rim": "dusttostars:block/cable_copper",
+    "light": "dusttostars:block/cable_band",
+    "particle": "#jacket"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#jacket"
+        },
+        "east": {
+          "texture": "#jacket"
+        },
+        "down": {
+          "texture": "#jacket"
+        },
+        "up": {
+          "texture": "#jacket"
+        },
+        "north": {
+          "texture": "#jacket"
+        },
+        "south": {
+          "texture": "#jacket"
+        }
+      }
+    }
+  ]
+}

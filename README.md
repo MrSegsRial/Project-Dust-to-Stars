@@ -1,6 +1,6 @@
 # Project Dust to Stars · The Great Port
 
-**0.3.0F · Computing and research source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
+**0.3.0G · Industrial machinery source checkpoint** · Minecraft 1.20.1 · Forge 47.3.0 · Java 17
 
 Use a fresh test world. Start with steam and electricity, then build a small research network to unlock industrial machinery. For the complete 1.12.2 game, use [Industrial Apex](https://github.com/MrSegsRial/Project-Dust-to-Stars/tree/e3a20e2627dd23b9b1d4549f738b3b13dfac4214). Keep 1.12.2 saves separate. There is no save conversion.
 
@@ -14,7 +14,7 @@ This checkpoint is source-only. The previous 0.3.0A artifact predates both steam
 4. Sneak and right-click a vanilla anvil with an ingot. Left-click with the hammer. Stone takes eight hits at least 14 ticks apart, iron takes six at 10 ticks and diamond takes three at six ticks. Left-click without a hammer to retrieve the unfinished ingot. The anvil holds one job per position in each dimension.
 5. Surround a bronze plate with four ingots in a cross for a gear. Put plates above and below an empty center with ingots on both sides for two bearings. For a piston put three plates across the top, an ingot in the middle and a bearing below. Finally place a gear above the piston, bearings left and right and a plate underneath. Eight plates around an empty center make a bronze machine casing.
 
-Tin, lead, tungsten and sulfur use biome modifiers in new Overworld stone. Veins start at Y 5–48, 5–32, 5–16 and 8–48 respectively. Copper uses vanilla placement. Tin and lead ore can be smelted. Sulfur ore goes into the Ore Washer. Tungsten processing is pending.
+Tin, lead, tungsten and sulfur use biome modifiers in new Overworld stone. Veins start at Y 5–48, 5–32, 5–16 and 8–48 respectively. Copper uses vanilla placement. Tin and lead ore can be smelted. Sulfur ore goes into the Ore Washer. Keep tungsten ore for the P.E.B.F-01.
 
 ## Building the first steam line
 
@@ -67,11 +67,40 @@ Electrical Engineering unlocks the Coal Generator, Industrial Cable and Industri
 ## First research network
 
 1. Craft the electronics workbench. Across the top put copper wire, copper plate and copper wire. Put a crafting table between steel plates in the middle and an iron rod in each bottom corner.
-2. Type part of an item name and press Enter. The arrows cycle through matching recipes. Clear the search to browse all 104 entries. Hover over empty slots for exact counts, load ingredients in order, then click Assemble once per step. Changing recipes resets unfinished work. The bench also handles 8-bit assembly in this checkpoint.
+2. Type part of an item name and press Enter. The arrows cycle through matching recipes. Clear the search to browse all 115 entries. Hover over empty slots for exact counts, load ingredients in order, then click Assemble once per step. Changing recipes resets unfinished work. The bench retains manual 8-bit assembly alongside powered production.
 3. Make a Server and a Central Research Station. Connect them with Primitive Data Cable and give both their own electrical connections. The station draws 40 W while researching. The Server draws power according to its installed hardware.
 4. Start with a primitive motherboard, P4-100, M4-32, primitive power supply and FH-01 in the Server. Install a second FH-01 in the station. A Server needs free disk space for scratch data. Station disks hold the actual Scientific Data at one byte per point. Computers have two drive bays, Servers six and stations four.
 5. Select **Bronze gearing**, place a bronze gear in the first sample slot and click Queue. Add **Electrical Engineering** next. The analysis yields 12 materials and 60 electrical points. The unlock spends 8 and 30 respectively. The station commits samples or data on completion. Unlocks apply across the world.
 6. Hover over the project name to see costs and queue order. Select a queued project to move it up or remove it. Removing the running project discards its progress. Up to eight distinct jobs can wait. Unplugging the data cable pauses work. Reconnect to resume. Add compatible Servers for up to 3× speed.
+
+## Industrial machinery
+
+Research **Industrial Manufacturing** to upgrade the matching steam machines at the electronics workbench. Each upgrade also requires an industrial casing, two industrial cables, two copper coils and a hardened shaft. All six draw 320 W while working.
+
+| Machine | Cycle | Example |
+|---|---:|---|
+| Electric Press | 0.8 s | Ingot → plate |
+| Electric Roller | 0.8 s | Ingot → two rods or plate → sheet |
+| Electric Wire Cutter | 0.4 s | Rod → two wires |
+| Electric Mixer | 1.6 s | Three copper dust and one tin dust → four bronze dust |
+| Electric Compressor | 2 s | Four matching iron or steel plates → dense plate |
+| Electric Ore Washer | 1.6 s | Sulfur ore and 250 mB water → three sulfur |
+
+Supply the washer through a bronze pump and bronze pipes, a water bucket or a Forge fluid input. It holds 2,000 mB of water. The Chemical Mixer now uses an Electric Mixer in its workbench recipe.
+
+### Automated Electronics
+
+Unlock **Automated Electronics** and build the Component Fabricator for parts such as transistors and boards, or the Electronics Assembler for hardware such as 4-bit and 8-bit processors, drives and memory. The machines draw 320 W for 1.5 and 5 seconds per batch respectively. Select a recipe with search and Enter. Hover over the input slots to check the order and quantities. Feed inputs and clear the right-hand output with item pipes. A machine with a complete batch in progress retains its recipe. Removing ingredients pauses it. Selecting another recipe after removing inputs discards partial work.
+
+Both machines share workbench ingredient counts and research locks. CPU and GPU batches receive quality ratings. Fabricated 16-bit processors still require the wafer line.
+
+### Tungsten and power distribution
+
+1. Research **Tungsten Metallurgy** with an 8-bit server network. Make the P.E.B.F-01 controller at the electronics workbench.
+2. Place the controller at the front center of a 3 × 3 base. Fill the rest with eight reinforced casings and add three solid layers of nine casings each. The complete 3 × 4 × 3 furnace uses 35 reinforced casings. Keep all its chunks loaded.
+3. Use buttons 1–4 in the controller menu to inspect each layer from above. The front is at the bottom. Gold marks the controller, green marks a casing and red marks a missing or unloaded cell.
+4. Run industrial cable and item pipes to the controller. One tungsten ore yields one ingot in 30 seconds at 3,200 W. Use the electric press, roller and wire cutter for tungsten. The steam versions cannot shape it. Combine four ingots and one plate at the bench for a gear.
+5. Unlock **Advanced Electrical Transmission**. Three tungsten wires, three industrial cables and two synthetic rubber produce three Advanced Industrial Cables. Each carries up to 12,000 W. Existing cable segments and storage ports keep their own limits.
 
 ## Petroleum and materials
 
@@ -141,6 +170,17 @@ Install a Word or Expanded Word motherboard, a functioning fabricated P16, a 16-
 
 The pit starts one block down and one block behind the controller. The menu shows a plan of the layer and the head position. Mining snakes across rows down to 64 layers or the world floor. There is no in-world frame renderer. Keep the working area loaded. Unloaded target neighborhoods, a disconnected host or inadequate power pause the job. Empty the 20 slots by hand or with an extraction pipe. If the drops cannot fit, the block stays in place and the saved drops wait for space.
 
+## 0.3.0G verification
+
+Java 17 compilation, resource validation and standalone processing checks passed. The checks cover each missing furnace casing, the layer masks, tungsten processing and selected earlier recipes. Forge GameTests, client rendering, live item and fluid routing, chunk unloading and a full survival run remain unverified for this checkpoint.
+
+```sh
+./gradlew classes -x downloadAssets -x jar -x reobfJar
+python3 tools/check_port.py src/main/resources
+javac -d build/industrial-checks src/main/java/dusttostars/MachineKind.java src/main/java/dusttostars/BlastShell.java tools/IndustrialChecks.java
+java -ea -cp build/industrial-checks dusttostars.IndustrialChecks
+```
+
 ## Verify without packaging
 
 Use a Java 17 JDK and Python 3.9+. On Windows use gradlew.bat. The headless server and source checks do not package a mod JAR.
@@ -154,8 +194,8 @@ For visual checks, run `./gradlew runClient -x jar -x reobfJar`. Check machine f
 
 ## Remaining migration
 
-* **Industrial** — surface seeps, heavy multiblocks, industrial steam and tungsten.
-* **Fabrication** — dedicated automated electronics production and additional assembly recipes.
+* **Industrial** — surface seeps, larger petroleum structures and industrial steam.
+* **Fabrication** — additional powered assembly recipes and line balancing.
 * **Computing** — Atlas screens, JEI integration and further research balancing.
 * **Integration** — verify a full survival playthrough, multiplayer and interfaces at several GUI scales. The dependency checker assumes early materials, repeatable analyses and enough compatible Servers. It does not simulate sustained power or throughput.
 

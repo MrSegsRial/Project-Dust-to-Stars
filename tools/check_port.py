@@ -33,7 +33,9 @@ for grade in range(1, 5):
         assert all(prefix + chip in models for prefix in ("print_", "printed_", "functional_", ""))
     ingredients = objects[data + "recipes/" + ram + ".json"]["ingredients"]
     assert ingredients.count({"item": "dusttostars:die_" + ram}) == 4
-for key in ("star_quarry_o1", "star_quarry_k1", "star_quarry_s1", "primitive_computer",
+for key in ("electric_press", "electric_wire_cutter", "electric_roller", "electric_compressor",
+            "electric_ore_washer", "electric_mixer", "component_fabricator", "electronics_assembler",
+            "pebf_01", "star_quarry_o1", "star_quarry_k1", "star_quarry_s1", "primitive_computer",
             "industrial_assembly_machine", "primitive_photolithography_machine",
             "primitive_ion_implanter", "wafer_dicer"):
     variants = objects[root + "blockstates/" + key + ".json"]["variants"]
@@ -108,6 +110,9 @@ for job in jobs:
     assert all(k in models or k.startswith("minecraft:") for k in job["inputs"])
     assert all(0 < n <= 64 for n in job["inputs"].values())
 parts = set(models) - {j["output"] for j in jobs} - {"plastic", "synthetic_rubber"}
+for form in ("ingot", "rod", "plate", "sheet", "wire", "gear"):
+    parts.discard("tungsten_" + form)
+    assert "dusttostars:tungsten_" + form in objects[f"data/forge/tags/items/{form}s/tungsten.json"]["values"]
 parts -= {k for k in models if k.startswith(("p16_", "g16_", "die_m16_"))}
 bootstrap = {"primitive_server", "server_casing", "central_research_station",
              "primitive_data_cable", "primitive_computer", "computer_casing"}
@@ -124,6 +129,13 @@ while True:
             continue
         if all(i.startswith("minecraft:") or i in parts for i in job["inputs"]):
             parts.add(key)
+    for machine, material, result in (
+        ("pebf_01", "ore", "ingot"), ("electric_press", "ingot", "plate"),
+        ("electric_roller", "ingot", "rod"), ("electric_roller", "plate", "sheet"),
+        ("electric_wire_cutter", "rod", "wire"),
+    ):
+        if {machine, "tungsten_" + material} <= parts:
+            parts.add("tungsten_" + result)
     if {"oil_extractor", "heating_tower", "oil_refinery", "primitive_chemical_processor"} <= parts:
         parts.update(("plastic", "synthetic_rubber"))
     if {"primitive_photolithography_machine", "primitive_ion_implanter", "wafer_dicer",
@@ -156,6 +168,7 @@ while True:
             tech.add(project["id"])
     if size == len(parts) + len(tech) + len(sd):
         break
+assert {"tungsten_sheet", "advanced_industrial_cable", "tungsten_gear"} <= parts
 assert bootstrap <= parts, bootstrap - parts
 assert technology_ids <= tech, technology_ids - tech
 assert not {j["output"] for j in jobs} - parts, {j["output"] for j in jobs} - parts

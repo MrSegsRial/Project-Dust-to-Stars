@@ -96,7 +96,10 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         super(SteamWorks.type.get(), p, s);
         kind = ((SteamBlock) s.getBlock()).kind;
         computer = kind == HOST || kind == SERVER ? new Computing() : null;
-        console = kind == LAB || kind == BENCH ? new Research.Console() : null;
+        console =
+                kind == LAB || kind == BENCH || kind.automated()
+                        ? new Research.Console(kind)
+                        : null;
         plant = kind.steel() ? new Plant(this) : null;
         quarry = kind.quarry() ? new Quarry() : null;
         power =
@@ -107,7 +110,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         slots =
                 new ItemStackHandler(
                         switch (kind) {
-                            case BENCH -> 9;
+                            case BENCH, PARTS, CHIPS -> 9;
                             case SERVER -> 12;
                             case HOST, LAB -> 8;
                             case O1, K1, S1 -> 20;
@@ -225,7 +228,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean output(int i) {
-        if (kind == BENCH) return i == 8;
+        if (kind == BENCH || kind.automated()) return i == 8;
         if (kind.chemistry()) return kind != BLENDER && i == 2;
         if (kind.frontier()) return kind.quarry() || (kind.fab() || kind == ASSEMBLY) && i >= 3;
         return kind == BOILER
@@ -261,7 +264,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         if (kind == COAL) return i == 0 && (s.is(Items.COAL) || s.is(item("coke")));
         if (kind == COKE) return i == 0 && s.is(Items.COAL);
         if (kind.kiln()) return i == 0 && s.is(Items.IRON_INGOT) || i == 1 && s.is(item("coke"));
-        if (kind == MIXER && i == 1) return s.is(item("tin_dust"));
+        if (kind.machine == MachineKind.MIXER && i == 1) return s.is(item("tin_dust"));
         if (i != 0 || kind.machine == null) return false;
         if (electricProduct(s) != null) return true;
         if (kind.machine == MachineKind.FURNACE)
@@ -269,7 +272,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                     && level.getRecipeManager()
                             .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(s), level)
                             .isPresent();
-        return kind.machine.recipes.containsKey(key(s));
+        return kind.machine.product(key(s), kind.electric()) != null;
     }
 
     boolean fits(int i, ItemStack result) {
@@ -284,13 +287,15 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     int waterCapacity() {
-        return kind == BOILER ? 4000 : kind == WASHER ? 2000 : 0;
+        return kind == BOILER ? 4000 : kind.machine == MachineKind.WASHER ? 2000 : 0;
     }
 
     int capacity() {
         return kind == BOILER
                 ? 8000
-                : kind.fluid() && (kind.machine != null || kind == TURBINE) ? 2000 : 0;
+                : kind != E_WASHER && kind.fluid() && (kind.machine != null || kind == TURBINE)
+                        ? 2000
+                        : 0;
     }
 
     int fillWater(int requested, boolean simulate) {
@@ -348,6 +353,28 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         return target.ports;
     }
 
+    long casingMask;
+    private Direction checkedFace;
+
+    // Low nine bits are the base in top view. Cell 7 is the front controller.
+    private int furnaceShell() {
+        checkedFace = face();
+        if (checkedFace.getAxis().isVertical()) {
+            casingMask = 0;
+            return 0;
+        }
+        var right = checkedFace.getClockWise();
+        var back = checkedFace.getOpposite();
+        var casing = SteamWorks.block("reinforced_casing");
+        casingMask =
+                BlastShell.inspect(
+                        (x, y, z) -> {
+                            var p = worldPosition.above(y).relative(right, x).relative(back, z);
+                            return level.hasChunkAt(p) && level.getBlockState(p).is(casing);
+                        });
+        return casingMask == BlastShell.COMPLETE ? 4 : 0;
+    }
+
     int structure() {
         if (level == null || level.isClientSide) return 0;
         long time = level.getGameTime();
@@ -360,7 +387,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             chunks = set.stream().mapToLong(Long::longValue).toArray();
             versions = new long[chunks.length];
         }
-        boolean check = time >= shellExpiry;
+        boolean check = time >= shellExpiry || kind == PEBF && checkedFace != face();
         for (int i = 0; i < chunks.length; i++) {
             long version = g.revisions.computeIfAbsent(chunks[i], k -> 0L);
             if (version != versions[i]) check = true;
@@ -368,6 +395,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         }
         if (!check) return shell;
         shellExpiry = time + 40;
+        if (kind == PEBF) return shell = furnaceShell();
         if (kind == TANK) {
             shell =
                     TankShape.size(
@@ -404,7 +432,11 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (computer != null || kind == LAB) {
+            if (kind.automated()) {
+                status = console.produce(this);
+                active = status == 1;
+                delay = active ? 1 : status == 10 ? 10 : status == 23 ? 40 : 0;
+            } else if (computer != null || kind == LAB) {
                 status = computer != null ? computer.tick(this) : console.tick(this);
                 active = status == 1;
                 delay = active ? 1 : status == 25 || computer != null && status != 10 ? 0 : 10;
@@ -432,7 +464,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
             } else if (kind.electric()) {
                 if (kind.machine != null) {
                     active = process();
-                    delay = active ? 1 : status == 10 ? 10 : 0;
+                    delay = active ? 1 : status == 10 ? 10 : status == 7 ? 20 : 0;
                 } else {
                     active = generate(now);
                     // Buffered sources choose their next wake after this tick's transfers.
@@ -633,34 +665,49 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                                 ? ItemStack.EMPTY
                                 : smelt.assemble(new SimpleContainer(in), level.registryAccess());
             } else {
-                var recipe = m.recipes.get(name);
+                var recipe = m.product(name, kind.electric());
                 product =
                         recipe == null
                                 ? ItemStack.EMPTY
                                 : new ItemStack(item(recipe.name), recipe.count);
             }
         }
+        if (kind == PEBF) {
+            if (structure() == 0) {
+                status = 7;
+                return false;
+            }
+        }
         status =
                 product.isEmpty()
                         ? 8
-                        : in.getCount() < m.inputCount() || kind == MIXER && stack(1).isEmpty()
+                        : in.getCount() < m.inputCount()
+                                        || m == MachineKind.MIXER && !stack(1).is(item("tin_dust"))
                                 ? 9
                                 : !fits(2, product)
                                         ? 3
-                                        : kind == WASHER && boiler.water < 250
+                                        : m == MachineKind.WASHER && boiler.water < 250
                                                 ? 4
                                                 : kind.electric()
                                                         ? (charged() ? 1 : 10)
                                                         : cycle.steam < 5 ? 5 : 1;
         if (status != 1) return false;
+        if (kind == PEBF && cycle.progress + 1 >= kind.duration()) {
+            // Catch silent world edits before committing without polling a blocked output.
+            shellExpiry = 0;
+            if (structure() == 0) {
+                status = 7;
+                return false;
+            }
+        }
         if (cycle.progress % 20 == 0)
             sound(
                     switch (kind) {
-                        case PRESS -> SoundEvents.ANVIL_LAND;
+                        case PRESS, E_PRESS -> SoundEvents.ANVIL_LAND;
                         case ELECTRIC_CRUSHER, CRUSHER -> SoundEvents.STONE_BREAK;
-                        case CUTTER -> SoundEvents.SHEEP_SHEAR;
-                        case ELECTRIC_FURNACE, FURNACE -> SoundEvents.FURNACE_FIRE_CRACKLE;
-                        case WASHER -> SoundEvents.GENERIC_SPLASH;
+                        case CUTTER, E_CUTTER -> SoundEvents.SHEEP_SHEAR;
+                        case PEBF, ELECTRIC_FURNACE, FURNACE -> SoundEvents.FURNACE_FIRE_CRACKLE;
+                        case WASHER, E_WASHER -> SoundEvents.GENERIC_SPLASH;
                         default -> SoundEvents.PISTON_EXTEND;
                     },
                     kind == PRESS ? .9f : .35f);
@@ -672,8 +719,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         } else done = cycle.tick(m, cycle.input, true) == MachineCycle.State.FINISHED;
         if (done) {
             slots.extractItem(0, m.inputCount(), false);
-            if (kind == MIXER) slots.extractItem(1, 1, false);
-            if (kind == WASHER) boiler.water -= 250;
+            if (m == MachineKind.MIXER) slots.extractItem(1, 1, false);
+            if (m == MachineKind.WASHER) boiler.water -= 250;
             add(2, product);
             if (!kind.electric()) complete("end_of_manual_labor", 1);
             if (kind == PRESS) complete("from_dust", 2);
@@ -729,7 +776,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
-        if (console != null) console.load(n, kind == BENCH);
+        if (console != null) console.load(n, kind != LAB);
         if (computer != null) computer.dirty = true;
         survival = n.getBoolean("Survival");
         if (plant != null) plant.load(n);

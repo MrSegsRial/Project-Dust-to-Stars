@@ -11,7 +11,8 @@ enum MachineKind {
     MIXER("steam_mixer", 80),
     COMPRESSOR("steam_compressor", 100),
     FURNACE("steam_furnace", 100),
-    WASHER("ore_washer", 80);
+    WASHER("ore_washer", 80),
+    BLAST("pebf_01", 600);
 
     static final int STEAM_PER_TICK = 5;
     static final String[] METALS = {
@@ -38,6 +39,7 @@ enum MachineKind {
     }
 
     static {
+        BLAST.recipes.put("dusttostars:tungsten_ore", new Product("tungsten_ingot", 1));
         CRUSHER.recipes.put("minecraft:quartz", new Product("silica_dust", 1));
         WASHER.recipes.put("dusttostars:raw_silicon", new Product("purified_silicon", 1));
         WASHER.recipes.put("dusttostars:sulfur_ore", new Product("sulfur", 3));
@@ -71,6 +73,20 @@ enum MachineKind {
             ROLLER.recipes.put(part + "_plate", new Product(metal + "_sheet", 1));
             CUTTER.recipes.put(part + "_rod", new Product(metal + "_wire", 2));
         }
+    }
+
+    private final Map<String, Product> industrial = new LinkedHashMap<>();
+
+    static {
+        PRESS.industrial.put("dusttostars:tungsten_ingot", new Product("tungsten_plate", 1));
+        ROLLER.industrial.put("dusttostars:tungsten_ingot", new Product("tungsten_rod", 2));
+        ROLLER.industrial.put("dusttostars:tungsten_plate", new Product("tungsten_sheet", 1));
+        CUTTER.industrial.put("dusttostars:tungsten_rod", new Product("tungsten_wire", 2));
+    }
+
+    Product product(String name, boolean electric) {
+        var standard = recipes.get(name);
+        return standard == null && electric ? industrial.get(name) : standard;
     }
 
     static final class Product {

@@ -1,0 +1,6 @@
+{
+  "parent": "dusttostars:block/electric_furnace",
+  "textures": {
+    "front": "dusttostars:block/electric_wire_cutter"
+  }
+}
