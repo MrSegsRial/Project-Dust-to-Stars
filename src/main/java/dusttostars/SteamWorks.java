@@ -44,7 +44,35 @@ final class SteamWorks {
         ELECTRIC_FURNACE("electric_furnace", PowerGrid.Role.LOAD, 160, 960, MachineKind.FURNACE),
         ELECTRIC_CRUSHER("electric_crusher", PowerGrid.Role.LOAD, 160, 960, MachineKind.CRUSHER),
         COAL("coal_generator", PowerGrid.Role.SOURCE, 600, 6000, null),
-        INDUSTRIAL_STORAGE("industrial_energy_storage", PowerGrid.Role.STORAGE, 4800, 600000, null);
+        INDUSTRIAL_STORAGE("industrial_energy_storage", PowerGrid.Role.STORAGE, 4800, 600000, null),
+        ASSEMBLY("industrial_assembly_machine", PowerGrid.Role.LOAD, 640, 640, null),
+        PHOTO("primitive_photolithography_machine", PowerGrid.Role.LOAD, 2400, 2400, null),
+        ION("primitive_ion_implanter", PowerGrid.Role.LOAD, 1800, 1800, null),
+        DICE("wafer_dicer", PowerGrid.Role.LOAD, 960, 960, null),
+        HOST("primitive_computer", PowerGrid.Role.LOAD, 240, 240, null),
+        O1("star_quarry_o1", PowerGrid.Role.LOAD, 2400, 2400, null),
+        K1("star_quarry_k1", PowerGrid.Role.LOAD, 3200, 3200, null),
+        S1("star_quarry_s1", PowerGrid.Role.LOAD, 4800, 4800, null);
+
+        boolean quarry() {
+            return this == O1 || this == K1 || this == S1;
+        }
+
+        boolean fab() {
+            return this == PHOTO || this == ION || this == DICE;
+        }
+
+        boolean frontier() {
+            return this == ASSEMBLY || quarry() || fab() || this == HOST;
+        }
+
+        int width() {
+            return this == O1 ? 32 : this == K1 ? 24 : 16;
+        }
+
+        int interval() {
+            return this == O1 ? 80 : this == K1 ? 40 : 20;
+        }
 
         record Spec(PowerGrid.Role role, int watts, int joules) {}
 
@@ -199,6 +227,8 @@ final class SteamWorks {
         block("bronze_valve", LineBlock.Valve::new);
         block("primitive_cable", () -> new LineBlock.Cable(400));
         block("industrial_cable", () -> new LineBlock.Cable(4800));
+        Fabrication.register();
+        block("primitive_data_cable", LineBlock.Data::new);
         for (Kind kind : Kind.values()) units.put(kind, block(kind.id, () -> new SteamBlock(kind)));
         types.register(bus);
         fluids.register(bus);

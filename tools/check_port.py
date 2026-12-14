@@ -61,7 +61,10 @@ for path, model in objects.items():
         for texture in textures.values():
             if texture.startswith("dusttostars:"):
                 png = root + "textures/" + texture.split(":")[1] + ".png"
-                assert struct.unpack(">II", read(png)[16:24]) == (16, 16), png
+                size = 32 if Path(png).stem in {
+                    "obsidian_side", "obsidian_top", "primitive_computer", "primitive_computer_on"
+                } else 16
+                assert struct.unpack(">II", read(png)[16:24]) == (size, size), png
         for elem in model.get("elements", []):
             assert all(-16 <= a <= b <= 32 for a, b in zip(elem["from"], elem["to"])), path
             for face in elem["faces"].values():

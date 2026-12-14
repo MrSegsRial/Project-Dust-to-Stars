@@ -33,6 +33,13 @@ import java.util.*;
 final class SteamUnit extends BlockEntity implements MenuProvider {
     final SteamWorks.Kind kind;
     final PowerGrid.Port power;
+    final Quarry quarry;
+    int density = 1;
+    Assembly job = Assembly.DRILLS;
+    int jobDensity;
+    UUID lot;
+    long online = Long.MIN_VALUE;
+
     final BoilerCycle boiler = new BoilerCycle();
     final MachineCycle cycle = new MachineCycle();
     final KilnCycle kiln = new KilnCycle();
@@ -84,13 +91,21 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     SteamUnit(BlockPos p, BlockState s) {
         super(SteamWorks.type.get(), p, s);
         kind = ((SteamBlock) s.getBlock()).kind;
+        quarry = kind.quarry() ? new Quarry() : null;
         power =
                 kind.electric()
                         ? new PowerGrid.Port(
                                 1, kind.spec.role(), kind.spec.joules(), kind.spec.watts())
                         : null;
         slots =
-                new ItemStackHandler(kind == CRATE ? 54 : kind.endpoint() || kind == BELT ? 1 : 4) {
+                new ItemStackHandler(
+                        kind.quarry()
+                                ? 20
+                                : kind.fab()
+                                        ? 7
+                                        : kind == CRATE
+                                                ? 54
+                                                : kind.endpoint() || kind == BELT ? 1 : 4) {
                     @Override
                     public boolean isItemValid(int i, ItemStack stack) {
                         return valid(i, stack);
@@ -101,7 +116,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
                         if (level == null || level.isClientSide) return;
                         setChanged();
                         if (!processing
-                                && (kind.machine != null
+                                && (kind.frontier()
+                                        || kind.machine != null
                                         || kind.kiln()
                                         || kind == COAL
                                         || kind == BOILER)) wake();
@@ -139,7 +155,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction face) {
         if (cap == ForgeCapabilities.ITEM_HANDLER
-                && (kind.machine != null
+                && (kind.frontier()
+                        || kind.machine != null
                         || kind == BOILER
                         || kind.kiln()
                         || kind == COAL
@@ -190,6 +207,7 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean output(int i) {
+        if (kind.frontier()) return kind.quarry() || (kind.fab() || kind == ASSEMBLY) && i >= 3;
         return kind == BOILER
                 ? i == 3
                 : kind.machine != null ? i == 2 : kind.kiln() && (i == 2 || kind == COKE && i == 3);
@@ -206,6 +224,8 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
 
     boolean valid(int i, ItemStack s) {
         if (s.isEmpty()) return false;
+        if (kind == ASSEMBLY) return i < 3 && s.is(job.input(i));
+        if (kind.frontier()) return Fabrication.accepts(kind, i, s);
         if (kind == CRATE || kind == BELT) return true;
         if (kind == BOILER) return i < 3 && fuel(s) > 0;
         if (kind == COAL) return i == 0 && (s.is(Items.COAL) || s.is(item("coke")));
@@ -353,7 +373,21 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
         boolean active = false;
         try {
             long now = level.getGameTime();
-            if (kind.electric()) {
+            if (kind.frontier()) {
+                status =
+                        kind == ASSEMBLY
+                                ? job.tick(this)
+                                : quarry != null
+                                        ? quarry.tick(this, (ServerLevel) level)
+                                        : Fabrication.tick(this);
+                active = status == 1;
+                delay =
+                        active || status == 15
+                                ? 1
+                                : status == 0 || status == 3 || status == 8 || status == 16
+                                        ? 0
+                                        : 10;
+            } else if (kind.electric()) {
                 if (kind.machine != null) {
                     active = process();
                     delay = active ? 1 : status == 10 ? 10 : 0;
@@ -435,6 +469,10 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     }
 
     boolean charged() {
+        if (kind.frontier())
+            return power.energy >= power.limit
+                    || PowerGrid.grid(level)
+                            .supply(level, worldPosition, power, power.limit - power.energy);
         if (power.energy < power.limit) {
             var grid = PowerGrid.grid(level);
             long got =
@@ -616,6 +654,13 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag n) {
         super.saveAdditional(n);
+        if (kind == ASSEMBLY) n.putInt("Job", job.ordinal());
+        if (quarry != null) quarry.save(n);
+        if (kind == PHOTO) n.putInt("Density", density);
+        if (kind.fab()) {
+            n.putInt("JobDensity", jobDensity);
+            if (lot != null) n.putUUID("JobLot", lot);
+        }
         if (power != null) n.putLong("WattTicks", power.energy);
         if (operator != null) n.putUUID("Operator", operator);
         n.put("Inventory", slots.serializeNBT());
@@ -637,6 +682,13 @@ final class SteamUnit extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag n) {
         super.load(n);
+        if (kind == ASSEMBLY) job = Assembly.JOBS[Math.floorMod(n.getInt("Job"), 4)];
+        if (quarry != null) quarry.load(n);
+        if (kind == PHOTO) density = Math.max(1, Math.min(4, n.getInt("Density")));
+        if (kind.fab()) {
+            jobDensity = n.getInt("JobDensity");
+            lot = n.hasUUID("JobLot") ? n.getUUID("JobLot") : null;
+        }
         if (power != null)
             power.energy = Math.max(0, Math.min(power.capacity, n.getLong("WattTicks")));
         operator = n.hasUUID("Operator") ? n.getUUID("Operator") : null;

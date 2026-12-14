@@ -9,13 +9,13 @@ import net.minecraftforge.items.SlotItemHandler;
 
 final class SteamMenu extends AbstractContainerMenu {
     final SteamUnit unit;
-    final SimpleContainerData data = new SimpleContainerData(14);
+    final SimpleContainerData data = new SimpleContainerData(17);
     final int count, base;
 
     SteamMenu(int id, Inventory inv, SteamUnit u) {
         super(SteamWorks.menu.get(), id);
         unit = u;
-        base = u.kind == CRATE ? 135 : 106;
+        base = u.kind == CRATE ? 135 : u.kind.quarry() ? 130 : 106;
         switch (u.kind) {
             case BOILER -> {
                 for (int n = 0; n < 3; n++) machine(n, 38 + n * 20, 64);
@@ -39,6 +39,16 @@ final class SteamMenu extends AbstractContainerMenu {
                                 }
                             });
             }
+            case O1, K1, S1 -> {
+                for (int i = 0; i < 20; i++) machine(i, 18 + (i % 7) * 18, 56 + (i / 7) * 18);
+            }
+            case HOST -> {
+                for (int i = 0; i < 4; i++) machine(i, 24 + 41 * i, 46);
+            }
+            case ASSEMBLY, PHOTO, ION, DICE -> {
+                for (int i = 0; i < (u.kind == DICE ? 2 : 3); i++) machine(i, 12 + 19 * i, 43);
+                for (int i = 0; i < (u.kind == DICE ? 4 : 1); i++) machine(3 + i, 111 + i * 19, 43);
+            }
             case TANK, TURBINE, BATTERY, INDUSTRIAL_STORAGE -> {}
             case COAL -> machine(0, 18, 44);
             default -> {
@@ -58,6 +68,11 @@ final class SteamMenu extends AbstractContainerMenu {
                             base + (i < 27 ? i / 9 * 18 : 58)));
         addDataSlots(data);
     }
+
+    @Override public void setData(int index,int value){
+ super.setData(index,value);
+ if(index==14 && unit.kind==ASSEMBLY && value>=0 && value<Assembly.JOBS.length)unit.job=Assembly.JOBS[value];
+}
 
     private void machine(int i, int x, int y) {
         addSlot(new SlotItemHandler(unit.slots, i, x, y));
@@ -82,6 +97,12 @@ final class SteamMenu extends AbstractContainerMenu {
             data.set(2, unit.boiler.heat);
             data.set(3, unit.kind.kiln() ? unit.kiln.progress : unit.cycle.progress);
             data.set(4, unit.status);
+            if (unit.kind == ASSEMBLY) data.set(14, unit.job.ordinal());
+            if (unit.kind.fab()) data.set(14, Fabrication.density(unit));
+            if (unit.quarry != null) {
+                data.set(15, unit.quarry.cursor & 65535);
+                data.set(16, unit.quarry.cursor >>> 16);
+            }
             for (int i = 0; i < 3; i++) data.set(5 + i, Math.min(32767, unit.boiler.burn[i]));
             if (unit.power != null) {
                 int joules = (int) (unit.power.energy / 20);
@@ -135,7 +156,22 @@ final class SteamMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
-        if (unit.kind != FILTER || !stillValid(p) || p.level().isClientSide) return false;
+        if (!stillValid(p) || p.level().isClientSide) return false;
+        if (unit.kind == ASSEMBLY && id == 0 && unit.cycle.progress == 0) {
+            unit.job = Assembly.JOBS[(unit.job.ordinal() + 1) % 4];
+            unit.setChanged();
+            unit.wake();
+            broadcastChanges();
+            return true;
+        }
+        if (unit.kind == PHOTO && id == 0 && unit.cycle.progress == 0) {
+            unit.density = unit.density % 4 + 1;
+            unit.setChanged();
+            unit.wake();
+            broadcastChanges();
+            return true;
+        }
+        if (unit.kind != FILTER) return false;
         if (id == 0 && unit.stack(0).isEmpty()) unit.receiver = !unit.receiver;
         else if (id == 1) unit.deny = !unit.deny;
         else if (id == 2) for (int i = 0; i < 9; i++) unit.rules.setStackInSlot(i, ItemStack.EMPTY);

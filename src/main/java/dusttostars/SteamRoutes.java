@@ -113,7 +113,7 @@ public final class SteamRoutes {
         List<Port> known = g.paths.get(root);
         if (known != null) return known;
         g.builds++;
-        boolean fluid = source.kind.fluid();
+        boolean fluid = source.kind.fluid(), data = source.kind.quarry();
         Set<Long> chunks = new HashSet<>();
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -132,15 +132,18 @@ public final class SteamRoutes {
                 Block b = state.getBlock();
                 if (b instanceof LineBlock pipe
                                 && !(pipe instanceof PowerGrid.Cable)
+                                && (pipe instanceof LineBlock.Data) == data
                                 && pipe.fluid == fluid
                         || fluid
                                 && b instanceof LineBlock.Valve
                                 && state.getValue(LineBlock.Valve.OPEN)) {
                     seen.add(q);
                     queue.add(q);
-                } else if (fluid
-                        ? b instanceof SteamBlock s && s.kind.fluid()
-                        : state.hasBlockEntity() || wall(b)) {
+                } else if (data
+                        ? b instanceof SteamBlock host && host.kind == HOST
+                        : fluid
+                                ? b instanceof SteamBlock s && s.kind.fluid()
+                                : state.hasBlockEntity() || wall(b)) {
                     // An extractor's directly attached inventory is its source. Destination
                     // inventories need a span.
                     if (!fluid

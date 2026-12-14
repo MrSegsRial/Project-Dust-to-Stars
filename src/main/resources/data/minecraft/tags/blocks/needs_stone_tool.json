@@ -12,6 +12,7 @@
     "dusttostars:electric_furnace",
     "dusttostars:extraction_pipe",
     "dusttostars:improved_steel_smelter",
+    "dusttostars:industrial_assembly_machine",
     "dusttostars:industrial_cable",
     "dusttostars:industrial_energy_storage",
     "dusttostars:input_hatch",
@@ -23,10 +24,17 @@
     "dusttostars:ore_washer",
     "dusttostars:output_hatch",
     "dusttostars:primitive_cable",
+    "dusttostars:primitive_computer",
+    "dusttostars:primitive_data_cable",
+    "dusttostars:primitive_ion_implanter",
+    "dusttostars:primitive_photolithography_machine",
     "dusttostars:primitive_steam_boiler",
     "dusttostars:primitive_steam_turbine",
     "dusttostars:refractory_bricks",
     "dusttostars:reinforced_casing",
+    "dusttostars:star_quarry_k1",
+    "dusttostars:star_quarry_o1",
+    "dusttostars:star_quarry_s1",
     "dusttostars:steam_compressor",
     "dusttostars:steam_crusher",
     "dusttostars:steam_furnace",
@@ -39,6 +47,7 @@
     "dusttostars:steel_smelter",
     "dusttostars:storage_crate",
     "dusttostars:sulfur_ore",
-    "dusttostars:tin_ore"
+    "dusttostars:tin_ore",
+    "dusttostars:wafer_dicer"
   ]
 }

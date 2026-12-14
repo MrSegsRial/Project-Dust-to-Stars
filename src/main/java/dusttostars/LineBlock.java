@@ -105,6 +105,19 @@ class LineBlock extends Block {
         if (!next.is(this)) changed(l, p);
     }
 
+    static final class Data extends LineBlock {
+        Data() {
+            super(false);
+        }
+
+        @Override
+        boolean connects(BlockState s) {
+            return s.getBlock() instanceof Data
+                    || s.getBlock() instanceof SteamBlock b
+                            && (b.kind.quarry() || b.kind == SteamWorks.Kind.HOST);
+        }
+    }
+
     static final class Cable extends LineBlock implements PowerGrid.Cable {
         final long rating;
 

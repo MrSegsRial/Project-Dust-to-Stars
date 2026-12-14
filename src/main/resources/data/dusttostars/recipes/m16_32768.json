@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "dusttostars:die_m16_32768"
+    },
+    {
+      "item": "dusttostars:die_m16_32768"
+    },
+    {
+      "item": "dusttostars:die_m16_32768"
+    },
+    {
+      "item": "dusttostars:die_m16_32768"
+    },
+    {
+      "item": "dusttostars:octal_substrate"
+    },
+    {
+      "item": "dusttostars:gold_wire"
+    },
+    {
+      "item": "dusttostars:gold_wire"
+    }
+  ],
+  "result": {
+    "item": "dusttostars:m16_32768"
+  }
+}

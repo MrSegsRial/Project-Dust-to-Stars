@@ -1,0 +1,47 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bronze": "dusttostars:block/primitive_data_cable",
+    "rim": "block/dark_prismarine",
+    "plate": "block/coal_block",
+    "dark": "block/coal_block",
+    "light": "block/diamond_block",
+    "blue": "block/diamond_block",
+    "silver": "block/iron_block",
+    "particle": "#bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bronze"
+        },
+        "east": {
+          "texture": "#bronze"
+        },
+        "down": {
+          "texture": "#bronze"
+        },
+        "up": {
+          "texture": "#bronze"
+        },
+        "north": {
+          "texture": "#bronze"
+        },
+        "south": {
+          "texture": "#bronze"
+        }
+      }
+    }
+  ]
+}

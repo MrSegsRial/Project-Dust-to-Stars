@@ -239,6 +239,61 @@ final class PowerGrid {
         return wiring.byRole.getOrDefault(filter, Collections.emptyList());
     }
 
+    // Reserve a complete work tick. Release shared segment budgets on a shortfall.
+    private final List<Route> reserved = new ArrayList<>();
+    private final List<Port> suppliers = new ArrayList<>();
+    private long[] amounts = new long[4];
+
+    boolean supply(Level w, BlockPos start, Port load, long watts) {
+
+        long time = w.getGameTime(), left = watts;
+        if (watts <= 0 || load.remaining(time) < watts) return false;
+        for (int pass = 0; pass < 2 && left > 0; pass++) {
+            List<Route> links = find(w, start, load.tier, pass == 0 ? Role.SOURCE : Role.STORAGE);
+            for (Route r : links) {
+                SteamUnit tile = SteamRoutes.unit(w, r.target);
+                if (tile == null || tile.power == null) continue;
+                Port source = tile.power;
+                if (source.tier != load.tier
+                        || source.role != (pass == 0 ? Role.SOURCE : Role.STORAGE)) continue;
+                long n = Math.min(left, Math.min(source.energy, source.remaining(time)));
+                for (Path p = r.path; n > 0 && p.wire != null; p = p.previous)
+                    n = Math.min(n, p.wire.remaining(time));
+                if (n == 0) continue;
+                for (Path p = r.path; p.wire != null; p = p.previous) p.wire.used += n;
+                if (reserved.size() == amounts.length)
+                    amounts = Arrays.copyOf(amounts, amounts.length * 2);
+                amounts[reserved.size()] = n;
+                reserved.add(r);
+                suppliers.add(source);
+                left -= n;
+                if (left == 0) break;
+            }
+        }
+        for (int i = 0; i < reserved.size(); i++) {
+            Route r = reserved.get(i);
+            Port source = suppliers.get(i);
+            long amount = amounts[i];
+            if (left != 0) {
+                for (Path p = r.path; p.wire != null; p = p.previous) p.wire.used -= amount;
+                continue;
+            }
+            source.energy -= amount;
+
+            source.used += amount;
+            SteamUnit tile = SteamRoutes.unit(w, r.target);
+            if (source.role == Role.SOURCE) tile.wake();
+            tile.setChanged();
+        }
+        reserved.clear();
+        suppliers.clear();
+        if (left == 0) {
+            load.used += watts;
+            load.energy += watts;
+        }
+        return left == 0;
+    }
+
     // Consumers pull from generation first. Only the remaining surplus charges storage.
     long exchange(Level w, BlockPos start, Port own, Role other, long requested) {
         boolean pull = own.role == Role.LOAD;
@@ -253,7 +308,9 @@ final class PowerGrid {
         for (Route route : find(w, start, own.tier, other)) {
             SteamUnit tile = SteamRoutes.unit(w, route.target);
             if (tile == null || tile.power == null) continue;
-            if (!pull && other == Role.LOAD && (tile.stack(0).isEmpty() || tile.status == 3))
+            if (!pull
+                    && other == Role.LOAD
+                    && (tile.kind.frontier() || tile.stack(0).isEmpty() || tile.status == 3))
                 continue;
             Port peer = tile.power;
             if (peer.role != other || peer.tier != own.tier || peer == own) continue;

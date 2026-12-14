@@ -42,7 +42,12 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         "Invalid input",
         "More inputs",
         "Need power",
-        "Buffer full"
+        "Buffer full",
+        "Need host",
+        "Chunk asleep",
+        "Blocked",
+        "Scanning",
+        "Finished"
     };
     final SteamWorks.Kind kind;
     final SimpleContainerData data;
@@ -63,6 +68,15 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
     @Override
     protected void init() {
         super.init();
+        if (kind == PHOTO || kind == ASSEMBLY)
+            addRenderableWidget(
+                    Button.builder(
+                                    Component.literal("Density"),
+                                    b ->
+                                            minecraft.gameMode.handleInventoryButtonClick(
+                                                    menu.containerId, 0))
+                            .bounds(leftPos + 116, topPos + 67, 66, 17)
+                            .build());
         if (kind == FILTER)
             for (int i = 0; i < 3; i++) {
                 int id = i;
@@ -88,9 +102,45 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             for (int i = 0; i < 3; i++)
                 ((Button) renderables.get(i)).setMessage(Component.literal(names[i]));
         }
+        if (kind == ASSEMBLY) {
+            Button b = (Button) renderables.get(0);
+            b.setMessage(Component.literal(Assembly.JOBS[data.get(14)].label));
+            b.active = data.get(3) == 0;
+        }
+        if (kind == PHOTO) {
+            Button button = (Button) renderables.get(0);
+            button.setMessage(Component.literal("Dies: " + data.get(14)));
+            button.active =
+                    data.get(3) == 0
+                            && !(menu.unit.stack(1).getItem() instanceof Fabrication.Part part
+                                    && part.memory());
+        }
         renderBackground(g);
         super.render(g, x, y, t);
         renderTooltip(g, x, y);
+ if(kind.fab()&&hoveredSlot!=null&&hoveredSlot.index<menu.count&&!hoveredSlot.hasItem()){
+ String hint=switch(hoveredSlot.getSlotIndex()){
+ case 0->kind==PHOTO?"Silicon wafer":kind==ION?"Printed wafer":"Functional wafer";
+ case 1->kind==PHOTO?"Reusable model print":kind==ION?"Sulfuric acid":"One casing per die";
+ case 2->kind==PHOTO?"Photoresist":"Redstone";
+ default->"Output";
+ };
+ g.renderTooltip(font,Component.literal(hint),x,y);
+ }
+
+        if (kind == ASSEMBLY
+                && hoveredSlot != null
+                && hoveredSlot.index < 3
+                && !hoveredSlot.hasItem()) {
+            Assembly recipe = Assembly.JOBS[data.get(14)];
+            int i = hoveredSlot.index;
+            g.renderTooltip(
+                    font,
+                    Component.literal(recipe.costs[i] + " x ")
+                            .append(recipe.input(i).getDescription()),
+                    x,
+                    y);
+        }
     }
 
     @Override
@@ -165,7 +215,47 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
             int cap = kind.spec.joules();
             text(g, kind.battery() ? "Storage" : STATES[status], 14, 23, JADE);
             text(g, kind.spec.watts() + " W rated", 105, 23, BLUE);
-            if (kind == TURBINE) {
+            if (kind.quarry()) {
+                int cursor = (data.get(15) & 65535) | (data.get(16) << 16), w = kind.width();
+                text(
+                        g,
+                        w
+                                + "x"
+                                + w
+                                + "   Layer "
+                                + Math.min(64, 1 + cursor / (w * w))
+                                + "   "
+                                + energy
+                                + " J",
+                        14,
+                        35,
+                        LIGHT);
+                meter(g, 14, 46, 166, data.get(3), kind.interval(), BLUE);
+ // Local overhead plan. The controller is at the bottom looking into the pit.
+ int row=cursor/w%w, column=cursor%w;
+ if(row%2==1)column=w-1-column;
+ int dx=150+column*32/w,dy=90-row*32/w;
+ g.fill(148,58,184,94,RIM);
+ g.fill(150,60,182,92,0xff142432);
+ if(status!=16){
+ g.fill(150,dy,182,dy+1,BLUE);
+ g.fill(dx,dy-1,dx+2,dy+2,GOLD);
+ }
+ g.fill(163,93,169,96,JADE);
+                return;
+            }
+            if (kind.fab() || kind == ASSEMBLY) {
+                meter(g, 73, 49, 31, data.get(3), kind == ASSEMBLY ? 100 : 99 + data.get(14), BLUE);
+                text(g, energy + " / " + cap + " J", 14, 69, LIGHT);
+                meter(g, 14, 81, 94, energy, cap, BLUE);
+                if (kind != PHOTO && kind != ASSEMBLY)
+                    text(g, "Dies: " + data.get(14), 120, 69, JADE);
+                return;
+            }
+            if (kind == HOST) {
+                for (int i = 0; i < 4; i++)
+                    text(g, new String[] {"Board", "CPU", "RAM", "PSU"}[i], 19 + 41 * i, 35, LIGHT);
+            } else if (kind == TURBINE) {
                 text(g, "Steam   " + data.get(1) + " / 2000 mB", 14, 40, LIGHT);
                 meter(g, 14, 53, 166, data.get(1), 2000, JADE);
             } else if (kind == COAL)
