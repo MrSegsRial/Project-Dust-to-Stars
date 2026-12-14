@@ -66,6 +66,17 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         return (data.get(i) & 65535) | (data.get(i + 1) << 16);
     }
 
+    private static final java.util.Map<String, String> PROJECT_NAMES =
+            java.util.Arrays.stream(Research.projects)
+                    .collect(
+                            java.util.stream.Collectors.toUnmodifiableMap(
+                                    Research.Project::id, Research.Project::title));
+
+    private String requirement(int id) {
+        Object key = Research.locks.get(Research.recipes[id].output());
+        return key == null ? "" : "Requires " + PROJECT_NAMES.get(key);
+    }
+
     String entry(int i) {
         return kind == BENCH
                 ? DustToStars.item(Research.recipes[i].output()).getDescription().getString()
@@ -232,6 +243,22 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         renderBackground(g);
         super.render(g, x, y, t);
         renderTooltip(g, x, y);
+        if (menu.unit.computer != null
+                && hoveredSlot != null
+                && hoveredSlot.index < menu.count
+                && !hoveredSlot.hasItem()) {
+            String label =
+                    switch (hoveredSlot.index) {
+                        case 0 -> "Motherboard";
+                        case 1 -> "Processor";
+                        case 2 -> "Memory";
+                        case 3 -> "Power supply";
+                        case 4 -> "Graphics processor";
+                        case 5 -> "Cooling";
+                        default -> "Storage drive";
+                    };
+            g.renderTooltip(font, Component.literal(label), x, y);
+        }
         if (menu.unit.console != null) {
             int id = data.get(14);
             if (hoveredSlot != null && hoveredSlot.index < menu.count && !hoveredSlot.hasItem()) {
@@ -251,6 +278,8 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 } else if (kind == LAB && j >= 4)
                     g.renderTooltip(font, Component.literal("Scientific Data drive"), x, y);
             }
+            if (kind == BENCH && data.get(65) == 0 && y - topPos >= 38 && y - topPos < 63)
+                g.renderTooltip(font, Component.literal(requirement(id)), x, y);
             if (kind == LAB && y - topPos >= 38 && y - topPos < 63) {
                 var p = Research.projects[id];
                 var lines = new java.util.ArrayList<Component>();
@@ -265,7 +294,8 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                                         + (p.samples() == null ? "Costs " : "Awards ")
                                         + java.util.Arrays.toString(p.sd())));
                 if (p.requires() != null)
-                    lines.add(Component.literal("Requires " + String.join(", ", p.requires())));
+                    for (String key : p.requires())
+                        lines.add(Component.literal("Requires " + PROJECT_NAMES.get(key)));
                 for (int i = 57; i < 65 && data.get(i) >= 0; i++)
                     lines.add(Component.literal((i - 56) + ". " + entry(data.get(i))));
                 g.renderComponentTooltip(font, lines, x, y);
@@ -339,11 +369,19 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int x, int y) {
-        text(g, title.getString(), 14, 8, kind.electric() ? JADE : GOLD);
+        text(
+                g,
+                kind == BENCH ? "Electronics Workbench" : title.getString(),
+                14,
+                8,
+                kind.electric() ? JADE : GOLD);
         if (kind == CRATE) return;
+        if (menu.unit.console != null || menu.unit.computer != null)
+            text(g, "Inventory", 17, menu.base - 12, LIGHT);
         if (menu.unit.computer != null) {
             String[] labels = {"Board", "CPU", "RAM", "PSU", "GPU", "Fan"};
-            for (int i = 0; i < 6; i++) text(g, labels[i], 14 + i * 28, 26, BLUE);
+            for (int i = 0; i < 6; i++)
+                text(g, labels[i], 27 + i * 28 - font.width(labels[i]) / 2, 26, BLUE);
             text(g, "Storage", 14, 65, GOLD);
             text(g, STATES[data.get(4)] + "   " + value(59) + " W", 14, 99, JADE);
             text(
@@ -363,7 +401,7 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                 text(
                         g,
                         data.get(65) == 0
-                                ? "Requires " + Research.locks.get(recipe.output())
+                                ? requirement(id)
                                 : "Output x"
                                         + recipe.count()
                                         + "   "
@@ -381,7 +419,10 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                         g,
                         data.get(65) == 1
                                 ? "Completed"
-                                : STATES[data.get(4)] + "  " + (data.get(56) / 100.0) + "x",
+                                : STATES[data.get(4)]
+                                        + (data.get(4) == 1
+                                                ? "  " + (data.get(56) / 100.0) + "x"
+                                                : ""),
                         12,
                         51,
                         GOLD);
@@ -401,7 +442,11 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                             Research.projects[running].seconds() * 2000,
                             BLUE);
                     text(g, entry(running), 12, 123, LIGHT);
-                } else text(g, "Hover title for queue", 12, 120, LIGHT);
+                } else {
+                    int size = 0;
+                    while (size < 8 && data.get(57 + size) >= 0) size++;
+                    text(g, "Queue " + size + "/8   Hover project", 12, 120, LIGHT);
+                }
             }
             return;
         }

@@ -164,3 +164,5 @@ The [legacy sources and handbook](legacy/1.12.2/) are reference material exclude
 [Earlier Foundations GameTests and stress results](PORT-TESTS.md)
 
 [Steam Age test results and remaining client checks](STEAM-TESTS.md)
+
+[Computing GameTests and client screenshots](docs/0.3.0F/)

@@ -97,7 +97,10 @@ print(f"Checked {len(models)} inventory models and {len(objects)} JSON resources
 jobs = objects["dusttostars/bench.json"]
 projects = objects["dusttostars/research.json"]
 locks = objects["dusttostars/unlocks.json"]
-assert len(jobs) <= 118  # menu packet uses signed byte values starting at 10
+technology_ids = {p["id"] for p in projects if "samples" not in p}
+assert set(locks.values()) <= technology_ids, set(locks.values()) - technology_ids
+assert all(p["title"].strip() and set(p.get("requires", [])) <= technology_ids for p in projects)
+assert max(len(jobs), len(projects)) <= 118  # menu packet uses signed byte values starting at 10
 assert len({j["output"] for j in jobs}) == len(jobs)
 assert len({p["id"] for p in projects}) == len(projects)
 for job in jobs:
@@ -154,6 +157,6 @@ while True:
     if size == len(parts) + len(tech) + len(sd):
         break
 assert bootstrap <= parts, bootstrap - parts
-assert not {p["id"] for p in projects if "samples" not in p} - tech, tech
+assert technology_ids <= tech, technology_ids - tech
 assert not {j["output"] for j in jobs} - parts, {j["output"] for j in jobs} - parts
 print(f"Dependency check reached {len(tech)} technologies and {len(jobs)} bench recipes")
