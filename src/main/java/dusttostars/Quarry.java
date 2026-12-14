@@ -69,10 +69,16 @@ final class Quarry {
         u.cycle.progress = 0;
         target = null;
         drops = null;
-        u.setChanged();
     }
 
     int tick(SteamUnit u, ServerLevel w) {
+        int start = cursor;
+        int status = mine(u, w);
+        if (cursor != start) u.setChanged();
+        return status;
+    }
+
+    private int mine(SteamUnit u, ServerLevel w) {
         int width = u.kind.width(),
                 limit =
                         width

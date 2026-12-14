@@ -190,6 +190,45 @@ public class FrontierTest {
     }
 
     @GameTest(template = "empty")
+    public static void blockedPlan(GameTestHelper t) {
+        var q = put(t, P, K1);
+        q.quarry.cursor = 12;
+        var host = computer(t);
+        t.setBlock(P.east(), block("primitive_data_cable"));
+        var pos = P.south().below();
+        t.setBlock(pos, Blocks.STONE);
+        for (int i = 0; i < 20; i++) q.slots.setStackInSlot(i, new ItemStack(Items.DIRT, 64));
+        host.online = t.getLevel().getGameTime();
+        q.power.energy = 3200;
+        q.work();
+        t.assertTrue(q.status == 3 && q.power.energy == 3200, "Full quarry drew energy");
+        q.ports.extractItem(19, 1, false);
+        cycle(q, 39);
+        q.power.energy = 3200;
+        q.work();
+        t.assertTrue(
+                q.status == 3 && q.quarry.drops != null && q.power.energy == 0,
+                "Missing blocked plan");
+        t.assertBlockPresent(Blocks.STONE, pos);
+        var saved = q.saveWithoutMetadata();
+        q.quarry.drops = null;
+        q.load(saved);
+        t.assertTrue(
+                q.quarry.drops.size() == 1 && q.quarry.drops.get(0).is(Items.COBBLESTONE),
+                "Lost saved drops");
+        q.ports.extractItem(19, 64, false);
+        q.work();
+        t.assertTrue(
+                q.stack(19).is(Items.COBBLESTONE)
+                        && q.stack(19).getCount() == 1
+                        && q.quarry.cursor == 13
+                        && q.power.energy == 0,
+                "Pending drops were charged twice or lost");
+        t.assertBlockPresent(Blocks.AIR, pos);
+        t.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void bounds(GameTestHelper t) {
         for (Kind k : List.of(O1, K1, S1)) {
             int w = k.width();

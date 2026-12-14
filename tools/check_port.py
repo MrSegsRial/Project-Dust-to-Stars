@@ -27,6 +27,18 @@ translations = objects[root + "lang/en_us.json"]
 models = {Path(p).stem for p in objects if p.startswith(root + "models/item/")}
 assert {"bronze_assembly", "steam_revolution_assembly", "coal_generator",
         "industrial_cable", "industrial_energy_storage"} <= models
+for grade in range(1, 5):
+    ram = "m16_" + str(16384 << (grade - 1))
+    for chip in (ram, f"p16_{grade}00", f"g16_{grade}00"):
+        assert all(prefix + chip in models for prefix in ("print_", "printed_", "functional_", ""))
+    ingredients = objects[data + "recipes/" + ram + ".json"]["ingredients"]
+    assert ingredients.count({"item": "dusttostars:die_" + ram}) == 4
+for key in ("star_quarry_o1", "star_quarry_k1", "star_quarry_s1", "primitive_computer",
+            "industrial_assembly_machine", "primitive_photolithography_machine",
+            "primitive_ion_implanter", "wafer_dicer"):
+    variants = objects[root + "blockstates/" + key + ".json"]["variants"]
+    assert len(variants) == 12
+    assert variants["facing=north,lit=true"]["model"].endswith(key + "_on")
 for key in ("primitive_cable", "electric_furnace", "electric_crusher",
             "basic_energy_storage", "primitive_steam_turbine"):
     recipe = objects[data + "recipes/" + key + ".json"]

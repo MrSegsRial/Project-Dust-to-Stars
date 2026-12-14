@@ -118,15 +118,23 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
         renderBackground(g);
         super.render(g, x, y, t);
         renderTooltip(g, x, y);
- if(kind.fab()&&hoveredSlot!=null&&hoveredSlot.index<menu.count&&!hoveredSlot.hasItem()){
- String hint=switch(hoveredSlot.getSlotIndex()){
- case 0->kind==PHOTO?"Silicon wafer":kind==ION?"Printed wafer":"Functional wafer";
- case 1->kind==PHOTO?"Reusable model print":kind==ION?"Sulfuric acid":"One casing per die";
- case 2->kind==PHOTO?"Photoresist":"Redstone";
- default->"Output";
- };
- g.renderTooltip(font,Component.literal(hint),x,y);
- }
+        if (kind.fab()
+                && hoveredSlot != null
+                && hoveredSlot.index < menu.count
+                && !hoveredSlot.hasItem()) {
+            String hint =
+                    switch (hoveredSlot.getSlotIndex()) {
+                        case 0 -> kind == PHOTO
+                                ? "Silicon wafer"
+                                : kind == ION ? "Printed wafer" : "Functional wafer";
+                        case 1 -> kind == PHOTO
+                                ? "Reusable model print"
+                                : kind == ION ? "Sulfuric acid" : "One casing per die";
+                        case 2 -> kind == PHOTO ? "Photoresist" : "Redstone";
+                        default -> "Output";
+                    };
+            g.renderTooltip(font, Component.literal(hint), x, y);
+        }
 
         if (kind == ASSEMBLY
                 && hoveredSlot != null
@@ -231,17 +239,17 @@ public final class SteamScreen extends AbstractContainerScreen<SteamMenu> {
                         35,
                         LIGHT);
                 meter(g, 14, 46, 166, data.get(3), kind.interval(), BLUE);
- // Local overhead plan. The controller is at the bottom looking into the pit.
- int row=cursor/w%w, column=cursor%w;
- if(row%2==1)column=w-1-column;
- int dx=150+column*32/w,dy=90-row*32/w;
- g.fill(148,58,184,94,RIM);
- g.fill(150,60,182,92,0xff142432);
- if(status!=16){
- g.fill(150,dy,182,dy+1,BLUE);
- g.fill(dx,dy-1,dx+2,dy+2,GOLD);
- }
- g.fill(163,93,169,96,JADE);
+                // Local overhead plan. The controller is at the bottom looking into the pit.
+                int row = cursor / w % w, column = cursor % w;
+                if (row % 2 == 1) column = w - 1 - column;
+                int dx = 150 + column * 32 / w, dy = 90 - row * 32 / w;
+                g.fill(148, 58, 184, 94, RIM);
+                g.fill(150, 60, 182, 92, 0xff142432);
+                if (status != 16) {
+                    g.fill(150, dy, 182, dy + 1, BLUE);
+                    g.fill(dx, dy - 1, dx + 2, dy + 2, GOLD);
+                }
+                g.fill(163, 93, 169, 96, JADE);
                 return;
             }
             if (kind.fab() || kind == ASSEMBLY) {

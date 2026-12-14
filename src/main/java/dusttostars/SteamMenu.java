@@ -69,10 +69,12 @@ final class SteamMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    @Override public void setData(int index,int value){
- super.setData(index,value);
- if(index==14 && unit.kind==ASSEMBLY && value>=0 && value<Assembly.JOBS.length)unit.job=Assembly.JOBS[value];
-}
+    @Override
+    public void setData(int index, int value) {
+        super.setData(index, value);
+        if (index == 14 && unit.kind == ASSEMBLY && value >= 0 && value < Assembly.JOBS.length)
+            unit.job = Assembly.JOBS[value];
+    }
 
     private void machine(int i, int x, int y) {
         addSlot(new SlotItemHandler(unit.slots, i, x, y));
