@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:steel_ingot"
+    },
+    "P": {
+      "item": "dusttostars:steel_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steel_gear",
+    "count": 1
+  }
+}

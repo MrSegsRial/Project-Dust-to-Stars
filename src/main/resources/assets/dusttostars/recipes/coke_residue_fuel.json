@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "dusttostars:coke_residue"
+    }
+  },
+  "result": {
+    "item": "minecraft:coal",
+    "data": 1,
+    "count": 1
+  }
+}

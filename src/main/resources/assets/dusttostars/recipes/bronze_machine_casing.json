@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "B B",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:bronze_machine_casing",
+    "count": 1
+  }
+}

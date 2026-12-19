@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BAB",
+    "TCP",
+    "BDB"
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "A": {
+      "item": "minecraft:shears"
+    },
+    "P": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "C": {
+      "item": "dusttostars:bronze_machine_casing"
+    },
+    "D": {
+      "item": "dusttostars:iron_bearing"
+    },
+    "T": {
+      "item": "dusttostars:bronze_assembly"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steam_wire_cutter",
+    "count": 1
+  }
+}

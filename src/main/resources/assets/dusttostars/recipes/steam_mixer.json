@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BXB",
+    "TCA",
+    "BYB"
+  ],
+  "key": {
+    "B": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "X": {
+      "item": "dusttostars:bronze_gear"
+    },
+    "T": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "C": {
+      "item": "dusttostars:bronze_machine_casing"
+    },
+    "A": {
+      "item": "dusttostars:bronze_assembly"
+    },
+    "Y": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steam_mixer",
+    "count": 1
+  }
+}

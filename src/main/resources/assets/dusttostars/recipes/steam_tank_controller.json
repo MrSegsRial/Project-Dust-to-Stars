@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "CRC",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "dusttostars:bronze_pipe"
+    },
+    "C": {
+      "item": "dusttostars:steam_tank_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steam_tank_controller",
+    "count": 1
+  }
+}

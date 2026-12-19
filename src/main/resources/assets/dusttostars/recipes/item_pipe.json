@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "LLL",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:iron_plate"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "item": "dusttostars:item_pipe",
+    "count": 12
+  }
+}

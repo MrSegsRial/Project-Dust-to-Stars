@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    "SRS",
+    "MHM"
+  ],
+  "key": {
+    "W": {
+      "item": "dusttostars:copper_coil"
+    },
+    "C": {
+      "item": "dusttostars:bronze_valve"
+    },
+    "S": {
+      "item": "dusttostars:steel_assembly"
+    },
+    "R": {
+      "item": "dusttostars:steel_rotor"
+    },
+    "M": {
+      "item": "dusttostars:mechanical_bearing"
+    },
+    "H": {
+      "item": "dusttostars:reinforced_casing"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steam_revolution_assembly",
+    "count": 1
+  }
+}

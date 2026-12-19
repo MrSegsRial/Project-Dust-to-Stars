@@ -1,0 +1,26 @@
+package dusttostars;
+
+import dusttostars.PrimitiveSteamBoiler.BoilerTile;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.inventory.Container;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.common.network.IGuiHandler;
+
+public class BoilerGuiHandler implements IGuiHandler {
+    @Override public Container getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
+        if (id == 2 && tile instanceof Kiln.KilnTile) return new KilnContainer(player.inventory, (Kiln.KilnTile)tile);
+        if (id == 1 && tile instanceof SteamMachine.MachineTile)
+            return new MachineContainer(player.inventory, (SteamMachine.MachineTile) tile);
+        return id == 0 && tile instanceof BoilerTile ? new BoilerContainer(player.inventory, (BoilerTile) tile) : null;
+    }
+
+    @Override public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        Container container = getServerGuiElement(id, player, world, x, y, z);
+        if (container instanceof KilnContainer) return new KilnScreen((KilnContainer)container);
+        if (container instanceof MachineContainer) return new MachineScreen((MachineContainer) container);
+        return container == null ? null : new BoilerScreen((BoilerContainer) container);
+    }
+}

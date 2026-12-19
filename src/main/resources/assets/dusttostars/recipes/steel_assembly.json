@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "MPM",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "dusttostars:steel_gear"
+    },
+    "M": {
+      "item": "dusttostars:mechanical_bearing"
+    },
+    "P": {
+      "item": "dusttostars:iron_piston"
+    },
+    "D": {
+      "item": "dusttostars:dense_steel_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:steel_assembly",
+    "count": 1
+  }
+}

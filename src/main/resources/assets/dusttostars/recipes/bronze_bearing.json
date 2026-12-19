@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "I I",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "dusttostars:bronze_plate"
+    },
+    "I": {
+      "item": "dusttostars:bronze_ingot"
+    }
+  },
+  "result": {
+    "item": "dusttostars:bronze_bearing",
+    "count": 2
+  }
+}

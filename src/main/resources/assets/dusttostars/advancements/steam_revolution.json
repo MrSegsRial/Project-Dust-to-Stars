@@ -1,0 +1,23 @@
+{
+  "parent": "dusttostars:heart_of_steel",
+  "display": {
+    "icon": {
+      "item": "dusttostars:steam_revolution_assembly"
+    },
+    "title": {
+      "text": "The Steam Revolution"
+    },
+    "description": {
+      "text": "Craft the final mechanical assembly of the Steam Age."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

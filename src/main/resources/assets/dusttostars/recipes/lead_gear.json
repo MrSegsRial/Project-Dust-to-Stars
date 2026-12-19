@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:lead_ingot"
+    },
+    "P": {
+      "item": "dusttostars:lead_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:lead_gear",
+    "count": 1
+  }
+}

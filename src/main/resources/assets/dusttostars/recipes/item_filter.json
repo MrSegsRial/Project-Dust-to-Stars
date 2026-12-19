@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "GPG",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:iron_plate"
+    },
+    "G": {
+      "item": "dusttostars:bronze_gear"
+    },
+    "P": {
+      "item": "dusttostars:item_pipe"
+    }
+  },
+  "result": {
+    "item": "dusttostars:item_filter",
+    "count": 2
+  }
+}

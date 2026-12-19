@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "dusttostars:copper_ingot"
+    },
+    "P": {
+      "item": "dusttostars:copper_plate"
+    }
+  },
+  "result": {
+    "item": "dusttostars:copper_gear",
+    "count": 1
+  }
+}

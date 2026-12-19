@@ -1,0 +1,23 @@
+{
+  "parent": "dusttostars:from_dust",
+  "display": {
+    "icon": {
+      "item": "dusttostars:primitive_steam_boiler"
+    },
+    "title": {
+      "text": "Under Pressure"
+    },
+    "description": {
+      "text": "Produce steam in a primitive boiler."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
